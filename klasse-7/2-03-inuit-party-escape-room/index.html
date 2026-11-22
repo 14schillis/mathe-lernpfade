@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1f5f9">
+<title>Raus aus dem Iglu – Escape Room</title>
+<style>
+:root{
+  --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --soft:#64748b; --line:#e2e8f0;
+  --blue:#2563eb; --blue-soft:#dbeafe; --blue-dark:#1e3a8a;
+  --g:#16a34a; --gs:#dcfce7; --gd:#166534;
+  --y:#d97706; --ys:#fef3c7; --yd:#92400e;
+  --r:#b91c1c; --rs:#fee2e2; --rd:#991b1b;
+  --ui:system-ui,"Segoe UI",Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mf:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui);display:flex;flex-direction:column;
+  height:100vh;height:100dvh;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #93b4f5;outline-offset:2px}
+button:disabled{cursor:default}
+i{font-style:italic}
+sup{font-size:.7em;line-height:0;vertical-align:.55em;margin-left:.05em}
+i+sup{margin-left:.2em}
+.mf{font-family:var(--mf);white-space:pre}
+
+/* Kopf */
+header{flex:0 0 auto;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;
+  padding:calc(env(safe-area-inset-top) + 8px) clamp(10px,2vw,22px) 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:44px;height:30px;flex:0 0 auto}
+h1{font-size:1.2rem;line-height:1.2;color:var(--blue-dark)}
+h1 small{display:block;font-size:.78rem;font-weight:500;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:44px;padding:4px 12px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:650;font-size:.95rem}
+.tab .n{font-weight:500;color:var(--soft);margin-left:.4em;font-size:.82rem}
+.tab[aria-current="true"]{background:var(--blue);color:#fff;border-color:transparent}
+.tab[aria-current="true"] .n{color:#ffffffcc}
+.tab:disabled{opacity:.55}
+.tab.pass{border-color:#86efac}
+.sp{flex:1 1 auto}
+.tmode{background:var(--ys);color:var(--yd);border-radius:8px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.rst{min-height:44px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:.9rem;color:var(--soft)}
+.rst.ask{border-color:var(--y);color:var(--yd);background:var(--ys)}
+
+/* Layout */
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(210px,265px) minmax(0,1fr);
+  gap:12px;padding:0 clamp(10px,2vw,22px) 10px;width:100%;max-width:1360px;margin:0 auto}
+@media (orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}}
+.side{min-height:0;display:flex;flex-direction:column;gap:8px;overflow-y:auto}
+.flav{font-size:.9rem;color:var(--soft)}
+.list{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (orientation:portrait){.list{display:flex;flex-wrap:wrap}.side{overflow:visible}}
+.li{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;padding:4px 10px;
+  background:#fff;border:2px solid var(--line);border-left:6px solid var(--blue);border-radius:10px;text-align:left;font-weight:600;font-size:.92rem}
+.li.sel{background:var(--blue-soft);border-color:var(--blue)}
+.li .ck{display:none;color:var(--g);font-weight:800}
+.li.done .ck{display:inline}
+.li:disabled{opacity:.55}
+.li.dr{border-left-color:var(--y);grid-column:1/-1}
+@media (orientation:portrait){.li{flex:0 0 auto}}
+.keys{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 12px}
+.keys b{font-size:.78rem;font-weight:650;color:var(--soft);display:block;margin-bottom:4px}
+.kr{display:flex;gap:5px;flex-wrap:wrap}
+.kc{min-width:38px;height:42px;padding:0 4px;border-radius:10px;border:2px dashed #cbd5e1;display:flex;align-items:center;justify-content:center;
+  font:700 1.25rem var(--mf);color:#94a3b8}
+.kc.on{border:2px solid var(--y);background:var(--ys);color:var(--yd)}
+.kc small{font:600 .6rem var(--ui);display:block;margin-right:3px;color:inherit;opacity:.8}
+
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px clamp(14px,2.4vw,26px) 20px;overflow:auto;min-height:0}
+.crumb{font-size:.82rem;font-weight:650;color:var(--soft);letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}
+h2{font-size:1.25rem;color:var(--blue-dark);line-height:1.25;margin-bottom:8px}
+p{margin:6px 0}
+.task{font-size:1.05rem;margin-bottom:10px}
+.eq{display:flex;align-items:center;flex-wrap:wrap;gap:6px 4px;font:clamp(1.4rem,3vw,2.05rem) var(--mf);margin:10px 0 10px}
+.stem{font:clamp(1.5rem,3.2vw,2.15rem) var(--mf);margin:8px 0 12px;padding:10px 16px;background:#f8fafc;border-radius:12px;display:inline-block}
+.slot{min-width:62px;height:58px;padding:0 10px;border:2px solid #94a3b8;border-radius:10px;background:#fff;
+  font:inherit;font-size:1.7rem;font-family:var(--mf);text-align:center;color:var(--ink);margin:0 2px}
+.slot.sel{border-color:var(--blue);box-shadow:0 0 0 3px #bfdbfe}
+.slot.ok{border-color:var(--g);background:var(--gs)}
+.slot.bad{border-color:#e0a4a4;background:var(--rs)}
+.slot.lock{border-color:var(--g);background:var(--gs);box-shadow:none}
+.slot.cd{min-width:210px;letter-spacing:.3em}
+.pin{display:inline-flex;align-items:center;min-width:min(100%,300px);min-height:58px;padding:4px 14px;border:2px solid var(--blue);box-shadow:0 0 0 3px #bfdbfe;border-radius:10px;background:#fff;white-space:pre;flex-wrap:nowrap;color:var(--ink)}
+.pin.bad{border-color:#e0a4a4;background:var(--rs);box-shadow:none}
+.pin.part{border-color:var(--y);background:#fffbeb;box-shadow:none}
+.pin.ok{border-color:var(--g);background:var(--gs);box-shadow:none}
+.pin sup.ph{color:#94a3b8}
+.car{display:inline-block;width:2px;height:1.1em;background:var(--blue);margin-left:2px;vertical-align:-.15em;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.help{font-size:.88rem;color:var(--soft);margin:2px 0 6px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{min-height:46px;padding:6px 20px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:650}
+.btn.pri{background:var(--blue);color:#fff;border-color:transparent}
+.btn.big{min-height:56px;font-size:1.1rem;padding:8px 28px}
+.btn.gr{background:var(--g);color:#fff;border-color:transparent}
+.fb{margin-top:12px;padding:8px 14px;border-radius:10px;font-weight:600}
+.fb.ok{background:var(--gs);color:var(--gd)}
+.fb.bad{background:var(--rs);color:var(--rd)}
+.fb.part,.fb.warn{background:var(--ys);color:var(--yd)}
+.hint{margin-top:8px;padding:8px 14px;border-left:5px solid var(--y);background:#fffbeb;border-radius:0 10px 10px 0}
+.way{margin-top:10px;padding:10px 14px;background:#f8fafc;border-radius:10px}
+.key{display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:6px 16px;border-radius:12px;background:var(--ys);color:var(--yd);font-weight:700}
+.key b{font:700 1.9rem var(--mf)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;min-height:50px;padding:8px 14px;border:2px solid var(--line);border-radius:12px;background:#fff}
+.opt .l{flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:var(--blue-soft);color:var(--blue-dark);font-weight:700;display:flex;align-items:center;justify-content:center}
+.opt.bad{background:var(--rs);border-color:#e0a4a4;color:#7f1d1d;opacity:.85}
+.opt.ok{background:var(--gs);border-color:var(--g)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:10px 24px;margin-top:6px}
+.cols h3{font-size:.85rem;color:var(--soft);font-weight:650;margin-bottom:4px}
+.mc{display:flex;flex-direction:column;gap:8px}
+.mc.two{display:grid;grid-template-columns:1fr 1fr}
+.pc{min-height:52px;padding:6px 10px;border:2px solid var(--line);border-radius:12px;background:#fff;font:1.3rem var(--mf);text-align:center;white-space:pre}
+.pc.sel{border-color:var(--blue);background:var(--blue-soft)}
+.pc.ok{border-color:var(--g);background:var(--gs)}
+.pc.flash{border-color:#e0a4a4;background:var(--rs)}
+.door{display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.door svg{width:160px;height:110px;flex:0 0 auto}
+.dp{transition:transform .6s;transform-box:fill-box;transform-origin:left center}
+.open .dp{transform:scaleX(.12)}
+.code{font:700 1.2rem var(--mf)}
+.merk{display:grid;gap:10px;margin:10px 0}
+.merk div{padding:10px 16px;background:#f8fafc;border-radius:12px;border-left:6px solid var(--blue)}
+.merk .mf{font-size:1.5rem;display:block}
+details{margin-top:14px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;background:#f8fafc}
+summary{cursor:pointer;font-weight:650;min-height:32px}
+ul.tl{margin:6px 0 0 20px}
+.big0{font-size:1.1rem}
+.task .mf,.opt .mf,.hint .mf,.way .mf,.fb .mf{font-size:1.12em}
+
+/* Tastatur */
+#dock{flex:0 0 auto;background:#e8edf3;border-top:1px solid var(--line);padding:8px clamp(10px,2vw,22px) calc(env(safe-area-inset-bottom) + 8px)}
+#dock[hidden]{display:none}
+.pad{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:960px;margin:0 auto}
+.k{min-height:46px;border-radius:10px;background:#fff;border:2px solid var(--line);font:700 1.3rem var(--mf)}
+.k.f{font-family:var(--ui);font-size:1rem}
+.k.v{font-style:italic}
+.k.op{background:#f8fafc}
+.k.off{opacity:.35}
+.k.chk{grid-column:span 7;background:var(--blue);color:#fff;border-color:transparent;font-family:var(--ui);font-size:1.05rem}
+.k.chk.w{grid-column:span 10}
+.k.sg{grid-column:span 1}
+
+/* Ausgangsszene */
+.scene{display:block;width:100%;max-width:760px;height:auto;border-radius:14px;margin:6px 0 12px;background:#0f1b3d}
+.scene .dawn{animation:fade 3.6s ease-in-out 2.4s both}
+.scene .sun{animation:rise 3.6s ease-out 2.4s both}
+.scene .beam{animation:fade 1.2s ease-out .7s both}
+.scene .dp2{transform-box:fill-box;transform-origin:left center;transform:scaleX(.12);animation:opendoor 1s ease-in-out .3s both}
+.scene .fig{transform:translate(310px,0);animation:walk 4s ease-in-out 1.3s both}
+.scene .bob{animation:bob .44s ease-in-out 1.3s 9 alternate both}
+.scene .jump{animation:jump .7s ease-out 5.5s 3 both}
+.scene .armdown{opacity:0;animation:armd 4s linear 1.3s both}
+.scene .armup{opacity:1;animation:armu 4s linear 1.3s both}
+.scene .flag{animation:flagup 1.1s ease-out 5.1s both}
+.scene .gl{animation:glin .9s ease-out 5.6s both}
+.scene .spk{opacity:.9;transform-box:fill-box;transform-origin:center;animation:spark 1.7s ease-in-out infinite backwards}
+.scene .flake{animation:fall linear infinite}
+.scene .star{animation:tw 2.4s ease-in-out infinite alternate}
+.scene .aur{animation:sway 7s ease-in-out infinite alternate}
+@keyframes fade{from{opacity:0}}
+@keyframes rise{from{transform:translateY(130px)}}
+@keyframes opendoor{from{transform:scaleX(1)}}
+@keyframes walk{from{transform:translate(0,0)}}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+@keyframes armd{0%{opacity:1}97%{opacity:1}100%{opacity:0}}
+@keyframes armu{0%{opacity:0}97%{opacity:0}100%{opacity:1}}
+@keyframes flagup{from{transform:translateY(62px)}}
+@keyframes glin{from{opacity:0;transform:translateY(12px)}}
+@keyframes spark{0%{opacity:0;transform:scale(.2)}50%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.2)}}
+@keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(320px)}}
+@keyframes tw{from{opacity:.3}to{opacity:1}}
+@keyframes sway{from{transform:translateX(-14px)}to{transform:translateX(14px)}}
+@media (prefers-reduced-motion:reduce){.dp{transition:none}.scene *{animation:none!important}.car{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 48 32" aria-hidden="true"><path d="M3 29A21 21 0 0 1 45 29Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><path d="M17 29v-7a7 7 0 0 1 14 0v7" fill="#1e3a8a"/><path d="M9 21h8M31 21h8M15 13h18" stroke="#2563eb" stroke-width="1.4" fill="none"/></svg>
+    <h1>Raus aus dem Iglu<small>Escape Room · Ausmultiplizieren und Ausklammern</small></h1>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Räume"></nav>
+  <span class="sp"></span>
+  <span class="tmode" id="tmode" hidden>Lehrermodus</span>
+  <button class="rst" id="rst" type="button">Neu starten</button>
+</header>
+<main>
+  <aside class="side" id="side"></aside>
+  <section class="card" id="card" aria-live="polite"></section>
+</main>
+<div id="dock" hidden>
+  <div class="pad" id="pad"></div>
+</div>
+
+<script>
+/* ===== Rechenkern: Terme einlesen, vergleichen, Ausklammern prüfen ===== */
+var ER=(function(){
+  function mk(m){return Object.keys(m).filter(function(v){return m[v]>0}).sort().map(function(v){return v+m[v]}).join("")}
+  function num(n){return n===0?{}:{"":{c:n,m:{}}}}
+  function vr(v){var m={};m[v]=1;var o={};o[mk(m)]={c:1,m:m};return o}
+  function clean(r){for(var k in r)if(r[k].c===0)delete r[k];return r}
+  function padd(p,q,s){var r={},k;for(k in p)r[k]={c:p[k].c,m:p[k].m};
+    for(k in q){if(r[k])r[k]={c:r[k].c+s*q[k].c,m:r[k].m};else r[k]={c:s*q[k].c,m:q[k].m}}return clean(r)}
+  function pmul(p,q){var r={},a,b,m,k,v;
+    for(a in p)for(b in q){m={};for(v in p[a].m)m[v]=p[a].m[v];for(v in q[b].m)m[v]=(m[v]||0)+q[b].m[v];k=mk(m);
+      if(r[k])r[k]={c:r[k].c+p[a].c*q[b].c,m:m};else r[k]={c:p[a].c*q[b].c,m:m}}return clean(r)}
+  function ppow(p,n){var r=num(1);for(var i=0;i<n;i++)r=pmul(r,p);return r}
+  function peq(p,q){var a=Object.keys(p),b=Object.keys(q);return a.length===b.length&&a.every(function(k){return q[k]&&q[k].c===p[k].c})}
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){var t=a%b;a=b;b=t}return a}
+
+  function tok(s){
+    var t=[],i=0,c,j;
+    s=String(s).replace(/\s+/g,"").replace(/−/g,"-").replace(/[·×]/g,"*");
+    while(i<s.length){
+      c=s.charAt(i);
+      if(/\d/.test(c)){j=i;while(j<s.length&&/\d/.test(s.charAt(j)))j++;t.push({k:"n",v:parseInt(s.slice(i,j),10)});i=j}
+      else if(/[a-z]/.test(c)){t.push({k:"v",v:c});i++}
+      else if("+-*^()".indexOf(c)>=0){t.push({k:c});i++}
+      else return null;
+    }
+    return t;
+  }
+  /* Ergebnis: {poly, terms:[{sg,poly,factors:[{poly,kind,node,letter}]}]} oder null */
+  function parse(s){
+    var t=tok(s),p=0;
+    if(!t||!t.length)return null;
+    function pk(){return t[p]}
+    function fail(){throw 0}
+    function expr(){
+      var terms=[],sg=1,tm,poly={};
+      if(pk()&&(pk().k==="+"||pk().k==="-")){sg=pk().k==="-"?-1:1;p++}
+      for(;;){
+        tm=term();tm.sg=sg;terms.push(tm);
+        if(pk()&&(pk().k==="+"||pk().k==="-")){sg=pk().k==="-"?-1:1;p++}else break;
+      }
+      terms.forEach(function(x){poly=padd(poly,x.poly,x.sg)});
+      return {poly:poly,terms:terms};
+    }
+    function term(){
+      var fs=[],poly=num(1),f,n;
+      for(;;){
+        f=factor();fs.push(f);poly=pmul(poly,f.poly);
+        n=pk();
+        if(n&&n.k==="*"){p++;continue}
+        if(n&&(n.k==="n"||n.k==="v"||n.k==="("))continue;
+        break;
+      }
+      return {factors:fs,poly:poly};
+    }
+    function factor(){
+      var n=pk(),base,kind,node=null,letter=null,x,e;
+      if(!n)fail();
+      if(n.k==="n"){p++;base=num(n.v);kind="num"}
+      else if(n.k==="v"){p++;base=vr(n.v);kind="var";letter=n.v}
+      else if(n.k==="("){p++;e=expr();if(!pk()||pk().k!==")")fail();p++;base=e.poly;kind="grp";node=e}
+      else fail();
+      if(pk()&&pk().k==="^"){
+        p++;x=pk();if(!x||x.k!=="n"||x.v>12)fail();p++;
+        base=ppow(base,x.v);
+        if(kind==="var"||kind==="num")kind="pow";
+      }
+      return {poly:base,kind:kind,node:node,letter:letter};
+    }
+    try{var e=expr();if(p<t.length)fail();return e}catch(x){if(x===0)return null;throw x}
+  }
+  function polyOf(s){var e=parse(s);return e?e.poly:null}
+
+  function checkFactor(s,orig){
+    var e=parse(s),grp=[],oth=[],t0,f,b,bk,g,vars,minE,ok1,bad;
+    if(!e)return {k:"warn",t:"Das kann ich nicht lesen. Prüfe Klammern und Rechenzeichen."};
+    if(!peq(e.poly,orig))return {k:"bad",t:"Noch nicht. Multipliziere deine Eingabe wieder aus. Es kommt nicht der Ausgangsterm heraus."};
+    if(e.terms.length!==1)return {k:"part",t:"Das ist gleich viel wert, aber noch nicht ausgeklammert. Schreibe den Term als Produkt: Faktor mal Klammer."};
+    t0=e.terms[0];
+    t0.factors.forEach(function(x){(x.kind==="grp"&&x.node.terms.length>=2?grp:oth).push(x)});
+    if(grp.length!==1)return {k:"part",t:"Das ist gleich viel wert, aber noch nicht ausgeklammert. Schreibe den Term als Produkt: Faktor mal eine Klammer."};
+    b=grp[0].poly;bk=Object.keys(b);
+    ok1=grp[0].node.terms.length===bk.length&&grp[0].node.terms.every(function(x){return Object.keys(x.poly).length===1});
+    if(!ok1)return {k:"part",t:"In der Klammer stehen noch gleichartige Terme. Fasse sie zuerst zusammen."};
+    g=0;vars={};
+    bk.forEach(function(k){g=gcd(g,b[k].c);Object.keys(b[k].m).forEach(function(v){vars[v]=1})});
+    bad=g>1;
+    Object.keys(vars).forEach(function(v){
+      minE=Infinity;bk.forEach(function(k){minE=Math.min(minE,b[k].m[v]||0)});
+      if(minE>0)bad=true;
+    });
+    if(bad)return {k:"part",t:"Das stimmt, aber es geht noch mehr: Steckt in der Klammer noch eine Zahl oder ein Buchstabe in jedem Summanden? Dann klammere auch das aus."};
+    return {k:"ok"};
+  }
+  function checkExpand(s,exp,errs){
+    var e=parse(s),i,q,bad;
+    if(!e)return {k:"warn",t:"Das kann ich nicht lesen. Prüfe Klammern und Rechenzeichen."};
+    if(!peq(e.poly,exp)){
+      for(i=0;errs&&i<errs.length;i++){q=polyOf(errs[i].p);if(q&&peq(q,e.poly))return {k:"bad",t:"Noch nicht. "+errs[i].t}}
+      return {k:"bad",t:"Noch nicht. Rechne jeden Schritt noch einmal und achte auf Vorzeichen und Exponenten."};
+    }
+    if(/\(/.test(s))return {k:"part",t:"Das stimmt, aber die Klammer ist noch da. Schreibe den Term ohne Klammer."};
+    if(e.terms.length!==Object.keys(e.poly).length)return {k:"part",t:"Das stimmt, aber du kannst noch zusammenfassen: gleichartige Summanden zu einem Summanden."};
+    bad=e.terms.some(function(tm){
+      var nums=0,seen={},rep=false;
+      tm.factors.forEach(function(f){
+        if(f.kind==="num"||(f.kind==="pow"&&!f.letter&&!Object.keys(f.poly).some(function(k){return Object.keys(f.poly[k].m).length})))nums++;
+        else{Object.keys(f.poly).forEach(function(k){Object.keys(f.poly[k].m).forEach(function(v){if(seen[v])rep=true;seen[v]=1})})}
+      });
+      return nums>1||rep;
+    });
+    if(bad)return {k:"part",t:"Das stimmt, aber schreibe jeden Summanden so kurz wie möglich, zum Beispiel `x^2` statt `x · x`."};
+    return {k:"ok"};
+  }
+  return {parse:parse,polyOf:polyOf,peq:peq,checkFactor:checkFactor,checkExpand:checkExpand};
+})();
+
+/* ===== Daten: vier Räume ===== */
+var ROOMS=[
+{name:"Eingang",flavor:"Nach der Party hat es zu schneien begonnen. Die Iglutür ist zugefallen.",code:"3816",
+ puzzles:[
+ {kind:"fill",digit:3,task:"Löse die Klammer auf.",left:"4(2x + 3)",tmpl:"{0}x {1}",types:["u","c"],sol:[8,12],
+  vars:["x"],orig:function(v){return 4*(2*v.x+3)},res:function(s,v){return s[0]*v.x+s[1]},
+  hint:["Jeder außerhalb begrüßt jeden im Iglu: `4 · 2x` und `4 · 3`.","`4 · 2 = 8`, also `8x`. Jetzt noch `4 · 3`."],
+  way:"`4 · 2x = 8x` und `4 · 3 = 12`, also `4(2x + 3) = 8x + 12`."},
+ {kind:"mc",digit:8,stem:"5(x + 4) = 5x + 4",q:"Was ist hier schiefgelaufen?",
+  opts:[{t:"Die `5` hat nur `x` begrüßt. Die `4` wurde vergessen.",ok:1},
+        {t:"Das Pluszeichen müsste ein Minus sein.",note:"Das Vorzeichen in der Klammer bleibt ein Plus."},
+        {t:"Es müsste `4x + 5` heißen.",note:"Prüfe, wer wen begrüßen muss."},
+        {t:"Es ist alles richtig.",note:"Mache die Probe mit `x = 1`: links `25`, rechts `9`.",last:1}],
+  hint:["Wer muss in der Klammer alle begrüßen?","Setze zur Probe `x = 1` ein. Beide Seiten müssen gleich groß sein."],
+  way:"`5(x + 4) = 5 · x + 5 · 4 = 5x + 20`. Die `5` muss auch die `4` begrüßen."},
+ {kind:"fill",digit:1,task:"Löse die Klammer auf.",left:"3(5x - 2)",tmpl:"{0}x {1}",types:["u","c"],sol:[15,-6],
+  vars:["x"],orig:function(v){return 3*(5*v.x-2)},res:function(s,v){return s[0]*v.x+s[1]},
+  hint:["Das Minus gehört zur `2`. Rechne `3 · 5x` und `3 · (-2)`.","`3 · (-2) = -6`. Im zweiten Feld steht also ein Minus. Tippe auf ± ."],
+  way:"`3 · 5x = 15x` und `3 · (-2) = -6`, also `3(5x - 2) = 15x - 6`."},
+ {kind:"poly",mode:"expand",digit:6,task:"Löse die Klammer auf. Hier gibst du den Term selbst mit der Tastatur ein.",
+  left:"6(a + 2b)",sol:"6a + 12b",vars:["a","b"],
+  errs:[{p:"6a + 2b",t:"Die `6` muss auch die `2b` begrüßen."}],
+  hint:["Die `6` begrüßt jeden in der Klammer: `6 · a` und `6 · 2b`.","`6 · 2b = 12b`. Tippe `6a + 12b` ein."],
+  way:"`6 · a = 6a` und `6 · 2b = 12b`, also `6(a + 2b) = 6a + 12b`."}
+ ]},
+{name:"Lager",flavor:"Hier lagern die Vorräte für die Party. Achte auf jedes Vorzeichen.",code:"62947",
+ puzzles:[
+ {kind:"match",digit:6,task:"Ordne jeder Klammer den passenden aufgelösten Term zu. Vier Karten sind falsch und bleiben übrig.",
+  left:[{t:"3(x + 2)",r:6},{t:"-2(x - 5)",r:4},{t:"5(2x - 1)",r:2},{t:"-4(3x + 1)",r:1},{t:"4(2a - b)",r:8},{t:"-3(4 - 2x)",r:5}],
+  right:["3x + 2","-12x - 4","10x - 5","8a + 4b","-2x + 10","-12 + 6x","3x + 6","-12x + 4","8a - 4b","-2x - 10"],
+  hint:["Rechne eine Klammer nach der anderen aus. Beginne mit `3(x + 2)`.","Achte auf die Minuszeichen: Minus mal Minus ergibt Plus. Die falschen Karten sehen den richtigen sehr ähnlich."],
+  way:"Die vier übrigen Karten sind typische Fehler: Bei `3x + 2` wurde die `2` nicht begrüßt. Bei `-2x - 10` und `-12x + 4` stimmt ein Vorzeichen nicht. Bei `8a + 4b` ging das Minus vor `b` verloren."},
+ {kind:"fill",digit:2,task:"Löse die Klammer auf.",left:"-5(3a - 2)",tmpl:"{0}a {1}",types:["l","c"],sol:[-15,10],
+  vars:["a"],orig:function(v){return -5*(3*v.a-2)},res:function(s,v){return s[0]*v.a+s[1]},
+  hint:["Das Minus vor der Klammer gehört zur `5`. Rechne `(-5) · 3a` und `(-5) · (-2)`.","Minus mal Minus ergibt Plus. Das zweite Feld bekommt also ein Plus."],
+  way:"`(-5) · 3a = -15a` und `(-5) · (-2) = +10`, also `-5(3a - 2) = -15a + 10`."},
+ {kind:"mc",digit:9,stem:"-4(2x - 3) = -8x + 12",q:"Prüfe die Umformung. Was stimmt?",
+  opts:[{t:"Die Umformung ist richtig.",ok:1},
+        {t:"`(-4) · (-3)` ergibt `-12`, nicht `+12`.",note:"Minus mal Minus ergibt Plus. `+12` stimmt."},
+        {t:"`(-4) · 2x` ergibt `+8x`, nicht `-8x`.",note:"Minus mal Plus ergibt Minus. `-8x` stimmt."},
+        {t:"Man muss zuerst die Klammer zusammenrechnen.",note:"In der Klammer stehen `x` und `3`. Die kann man nicht zusammenrechnen."}],
+  hint:["Prüfe jede Begegnung einzeln: `(-4) · 2x` und `(-4) · (-3)`.","Setze zur Probe `x = 1` ein: links `-4 · (2 - 3)`, rechts `-8 + 12`."],
+  way:"`(-4) · 2x = -8x` und `(-4) · (-3) = +12`. Die Umformung `-4(2x - 3) = -8x + 12` ist richtig."},
+ {kind:"poly",mode:"expand",digit:4,task:"Löse die Klammer auf. Achte auf den Exponenten.",
+  left:"3x(2x - 5)",sol:"6x^2 - 15x",vars:["x"],
+  errs:[{p:"6x^2 - 5",t:"Auch die `-5` muss mit `3x` multipliziert werden."},{p:"6x - 15x",t:"Achte auf den Exponenten: `3x · 2x` ergibt `6x^2`, nicht `6x`."},{p:"6x^2 - 15",t:"Die `-5` wird mit `3x` multipliziert, nicht nur mit `3`."}],
+  hint:["`3x` begrüßt jeden in der Klammer: `3x · 2x` und `3x · (-5)`.","`3x · 2x = 6x^2`, denn `x · x = x^2`. Tippe `^` und dann die `2`."],
+  way:"`3x · 2x = 6x^2` und `3x · (-5) = -15x`, also `3x(2x - 5) = 6x^2 - 15x`."},
+ {kind:"poly",mode:"expand",digit:7,task:"Löse beide Klammern auf und fasse zusammen.",
+  left:"2(x + 3) + 4(x - 1)",sol:"6x + 2",vars:["x"],
+  errs:[{p:"6x + 10",t:"Bei `4(x - 1)` gilt `4 · (-1) = -4`, nicht `+4`."},{p:"6x + 6 - 1",t:"Die `4` muss auch die `-1` begrüßen."}],
+  hint:["Löse zuerst jede Klammer einzeln auf: `2(x + 3)` und `4(x - 1)`.","Du erhältst `2x + 6 + 4x - 4`. Fasse jetzt die `x`-Terme und die Zahlen zusammen."],
+  way:"`2(x + 3) = 2x + 6` und `4(x - 1) = 4x - 4`. Zusammen: `2x + 6 + 4x - 4 = 6x + 2`."}
+ ]},
+{name:"Umkehrung",flavor:"Der Gang führt rückwärts. Jetzt wird ausgeklammert. Welche Zahl und welche Potenz du ausklammerst, findest du selbst heraus.",code:"5048291",
+ puzzles:[
+ {kind:"mc",digit:5,stem:"8x + 12",q:"Welche Zahl kannst du aus beiden Summanden herausziehen? Gesucht ist die größtmögliche.",
+  opts:[{t:"`2`",note:"Die `2` steckt in beiden, aber es geht noch größer."},
+        {t:"`4`",ok:1},
+        {t:"`6`",note:"Die `6` steckt nicht in `8x`."},
+        {t:"`8`",note:"Die `8` steckt nicht in `12`."}],
+  hint:["Welche Zahlen teilen `8` und auch `12`? Suche die größte.","Teiler von `8`: 1, 2, 4, 8. Teiler von `12`: 1, 2, 3, 4, 6, 12."],
+  way:"Der größte gemeinsame Teiler von `8` und `12` ist `4`: `8x = 4 · 2x` und `12 = 4 · 3`."},
+ {kind:"poly",mode:"factor",digit:0,task:"Klammere den größtmöglichen Faktor aus.",
+  left:"10x + 15",sol:"5(2x + 3)",vars:["x"],
+  hint:["Welche Zahl steckt in `10` und in `15`?","Teile jeden Summanden durch `5`: `10 : 5` und `15 : 5`."],
+  way:"`10x = 5 · 2x` und `15 = 5 · 3`, also `10x + 15 = 5(2x + 3)`. Probe: `5 · 2x + 5 · 3 = 10x + 15`."},
+ {kind:"poly",mode:"factor",digit:4,task:"Klammere den größtmöglichen Faktor aus.",
+  left:"6ab + 9a",sol:"3a(2b + 3)",vars:["a","b"],
+  hint:["Was haben `6ab` und `9a` gemeinsam? Denke an die Zahlen und an die Buchstaben.","Die Zahlen `6` und `9` haben den Faktor `3`. Und `a` steckt in beiden Summanden."],
+  way:"`6ab = 3a · 2b` und `9a = 3a · 3`, also `6ab + 9a = 3a(2b + 3)`."},
+ {kind:"poly",mode:"factor",digit:8,task:"Klammere den größtmöglichen Faktor aus. Welche Potenz von `x` du herausziehen kannst, musst du selbst finden.",
+  left:"4x^2 + 6x",sol:"2x(2x + 3)",vars:["x"],
+  hint:["Zahl: Welche Zahl steckt in `4` und in `6`? Buchstabe: Was steckt in `x^2` und in `x`?","In `x^2` steckt `x · x`, in `x` steckt nur ein `x`. Du kannst also `x` herausziehen, nicht `x^2`."],
+  way:"`4x^2 = 2x · 2x` und `6x = 2x · 3`, also `4x^2 + 6x = 2x(2x + 3)`. Probe: `2x · 2x + 2x · 3 = 4x^2 + 6x`."},
+ {kind:"poly",mode:"factor",digit:2,task:"Klammere den größtmöglichen Faktor aus. Zahl und Potenz musst du selbst finden.",
+  left:"12a^3 + 8a^2",sol:"4a^2(3a + 2)",vars:["a"],
+  hint:["Zahl: der größte gemeinsame Teiler von `12` und `8`. Potenz: die kleinere der beiden Potenzen von `a` steckt in beiden.","`a^2` steckt in `a^3` und in `a^2`. Die Zahl ist `4`. Also kommt `4a^2` vor die Klammer."],
+  way:"`12a^3 = 4a^2 · 3a` und `8a^2 = 4a^2 · 2`, also `12a^3 + 8a^2 = 4a^2(3a + 2)`."},
+ {kind:"mc",digit:9,stem:"a^5 + a^3",q:"Welche Potenz von `a` kannst du aus beiden Summanden höchstens ausklammern?",
+  opts:[{t:"`a`",note:"Das geht, aber es ist nicht die höchste mögliche Potenz."},
+        {t:"`a^3`",ok:1},
+        {t:"`a^5`",note:"`a^5` steckt nicht in `a^3`."},
+        {t:"`a^8`",note:"Die Exponenten werden hier nicht addiert. Prüfe, was in beiden Summanden steckt."}],
+  hint:["Schreibe `a^5` und `a^3` als Produkt: `a · a · a · a · a` und `a · a · a`.","Wie viele `a` stecken in beiden Summanden?"],
+  way:"`a^5 = a^3 · a^2`, also `a^5 + a^3 = a^3(a^2 + 1)`. Du kannst höchstens die kleinere Potenz ausklammern."},
+ {kind:"poly",mode:"factor",digit:1,task:"Klammere den größtmöglichen Faktor aus. Zahl und beide Buchstaben musst du selbst bestimmen.",
+  left:"15x^3y - 10x^2y^2",sol:"5x^2y(3x - 2y)",vars:["x","y"],
+  hint:["Gehe der Reihe nach vor: erst die Zahl, dann `x`, dann `y`. Was steckt jeweils in beiden Summanden?","Zahl: `5`. Von `x` steckt `x^2` in beiden. Von `y` steckt nur `y` in beiden."],
+  way:"`15x^3y = 5x^2y · 3x` und `10x^2y^2 = 5x^2y · 2y`, also `15x^3y - 10x^2y^2 = 5x^2y(3x - 2y)`."}
+ ]},
+{name:"Schatzkammer",flavor:"Die letzte Tür. Hier hilft alles, was du kannst.",code:"7326059",
+ puzzles:[
+ {kind:"mc",digit:7,q:"Genau eine dieser Umformungen ist richtig. Welche?",
+  opts:[{t:"`2x(x + 3) = 2x^2 + 3`",note:"Auch die `3` muss mit `2x` multipliziert werden: `2x · 3 = 6x`."},
+        {t:"`5a(2a - 1) = 10a - 5a`",note:"`5a · 2a` ergibt `10a^2`. Aus `a · a` wird `a^2`."},
+        {t:"`x(x - 4) = x^2 - 4x`",ok:1},
+        {t:"`-2(x - 3) = -2x - 6`",note:"`(-2) · (-3)` ergibt `+6`."}],
+  hint:["Prüfe jede Umformung einzeln. Wer muss wen begrüßen?","Beachte: `x · x = x^2`, und jeder Summand in der Klammer wird mit dem Faktor vor der Klammer multipliziert."],
+  way:"`x(x - 4) = x · x + x · (-4) = x^2 - 4x`. Bei den anderen fehlt eine Multiplikation, ein Exponent oder ein Vorzeichen stimmt nicht."},
+ {kind:"mc",digit:3,stem:"12x + 8 = 4(3x + 8)",q:"Mache die Probe durch Ausmultiplizieren. Was ist falsch?",
+  opts:[{t:"Die `8` wurde nicht durch `4` geteilt. In der Klammer müsste `+ 2` stehen.",ok:1},
+        {t:"Der Faktor `4` ist falsch, es müsste `6` sein.",note:"Die `6` steckt nicht in `8`."},
+        {t:"Die Klammer müsste ein Minus enthalten.",note:"Beide Summanden sind positiv."},
+        {t:"Es ist alles richtig.",note:"Probe: `4 · 3x + 4 · 8 = 12x + 32`. Das ist nicht `12x + 8`.",last:1}],
+  hint:["Multipliziere die Klammer wieder aus. Kommt der Ausgangsterm heraus?","`4 · 3x = 12x`, aber `4 · 8 = 32`."],
+  way:"`4(3x + 8) = 12x + 32`. Richtig ist `12x + 8 = 4(3x + 2)`."},
+ {kind:"poly",mode:"factor",digit:2,task:"Klammere den größtmöglichen Faktor aus.",
+  left:"8 - 12a",sol:"4(2 - 3a)",vars:["a"],
+  hint:["Welche Zahl steckt in `8` und in `12`?","`8 : 4 = 2` und `12 : 4 = 3`. Das Minus vor `12a` bleibt in der Klammer."],
+  way:"`8 = 4 · 2` und `-12a = 4 · (-3a)`, also `8 - 12a = 4(2 - 3a)`."},
+ {kind:"poly",mode:"expand",digit:6,task:"Löse beide Klammern auf und fasse zusammen.",
+  left:"x(3x + 2) - 2(x^2 - 4x)",sol:"x^2 + 10x",vars:["x"],
+  errs:[{p:"x^2 - 6x",t:"Bei `-2(x^2 - 4x)` gilt `(-2) · (-4x) = +8x`."},{p:"x^2 + 6x",t:"Prüfe das Vorzeichen bei `(-2) · (-4x)`."}],
+  hint:["Löse die erste Klammer auf: `x · 3x` und `x · 2`. Dann die zweite: `(-2) · x^2` und `(-2) · (-4x)`.","Du erhältst `3x^2 + 2x - 2x^2 + 8x`. Fasse die `x^2`-Terme und die `x`-Terme zusammen."],
+  way:"`x(3x + 2) = 3x^2 + 2x` und `-2(x^2 - 4x) = -2x^2 + 8x`. Zusammen: `x^2 + 10x`."},
+ {kind:"poly",mode:"factor",digit:0,task:"Klammere den größtmöglichen Faktor aus. Die Summe hat drei Summanden.",
+  left:"18x^4 + 12x^3 - 6x^2",sol:"6x^2(3x^2 + 2x - 1)",vars:["x"],
+  hint:["Zahl: der größte gemeinsame Teiler von `18`, `12` und `6`. Potenz: die kleinste der drei Potenzen von `x`.","Die Zahl ist `6`, die kleinste Potenz ist `x^2`. Vor die Klammer kommt `6x^2`. Das Minus bleibt vor dem letzten Summanden in der Klammer."],
+  way:"`18x^4 = 6x^2 · 3x^2`, `12x^3 = 6x^2 · 2x` und `-6x^2 = 6x^2 · (-1)`. Also `18x^4 + 12x^3 - 6x^2 = 6x^2(3x^2 + 2x - 1)`."},
+ {kind:"mc",digit:5,stem:"24x^2 + 16x = ■(3x + 2)",q:"Was muss im Kästchen stehen?",
+  opts:[{t:"`8`",note:"Probe: `8 · 3x = 24x`. Es soll aber `24x^2` herauskommen."},
+        {t:"`8x`",ok:1},
+        {t:"`4x`",note:"Probe: `4x · 3x = 12x^2`. Es soll aber `24x^2` herauskommen."},
+        {t:"`8x^2`",note:"Probe: `8x^2 · 2 = 16x^2`. Es soll aber `16x` herauskommen."}],
+  hint:["Welcher Faktor muss vor der Klammer stehen, damit `24x^2` und `16x` herauskommen?","Klammere aus `24x^2 + 16x` den größtmöglichen Faktor aus. Oder mache bei jeder Antwort die Probe."],
+  way:"`24x^2 + 16x = 8x · 3x + 8x · 2 = 8x(3x + 2)`."},
+ {kind:"poly",mode:"factor",digit:9,task:"Der letzte Schlüssel. Klammere den größtmöglichen Faktor aus. Die Summe hat drei Summanden und zwei Buchstaben.",
+  left:"12a^3b + 18a^2b^2 - 6ab",sol:"6ab(2a^2 + 3ab - 1)",vars:["a","b"],
+  hint:["Gehe der Reihe nach vor: Zahl, dann `a`, dann `b`. Beachte alle drei Summanden.","Zahl: `6`. Von `a` steckt `a` in allen dreien, von `b` steckt `b` in allen dreien. Vor die Klammer kommt `6ab`."],
+  way:"`12a^3b = 6ab · 2a^2`, `18a^2b^2 = 6ab · 3ab` und `-6ab = 6ab · (-1)`. Also `12a^3b + 18a^2b^2 - 6ab = 6ab(2a^2 + 3ab - 1)`."}
+ ]}
+];
+</script>
+<script>
+(function(){"use strict";
+var TEACHER=/[?&]teacher=1(&|$)/.test(location.search);
+var $=function(s){return document.querySelector(s)};
+var LET="ABCDEFGH";
+var MAXD={u:2,l:2,c:2};
+var MAXCODE=Math.max.apply(null,ROOMS.map(function(r){return r.code.length}));
+var NPZ=ROOMS.reduce(function(a,r){return a+r.puzzles.length},0);
+
+/* ----- Darstellung von Termen: Buchstaben kursiv, echtes Minus, Malpunkt, Exponent hochgestellt ----- */
+function M(s){return String(s).replace(/[a-z]/g,function(c){return "<i>"+c+"</i>"}).replace(/\^(\d)/g,"<sup>$1</sup>").replace(/-/g,"−").replace(/\*/g,"·")}
+function T(s){return String(s).split("`").map(function(seg,i){return i%2?'<span class="mf" style="white-space:normal">'+M(seg)+"</span>":seg}).join("")}
+function exprHTML(s){
+  return s.replace(/\^(\d)?|[a-z]|[+*-]|\d+|[()]/g,function(m,d,off){
+    if(m.charAt(0)==="^")return d?"<sup>"+d+"</sup>":'<sup class="ph">□</sup>';
+    if(/[a-z]/.test(m))return "<i>"+m+"</i>";
+    if(m==="+"||m==="-"||m==="*"){
+      var prev=off>0?s.charAt(off-1):"",bin=prev!==""&&prev!=="("&&prev!=="^",sym=m==="+"?"+":m==="-"?"−":"·";
+      return (bin&&m!=="*")?" "+sym+" ":sym;
+    }
+    return m;
+  });
+}
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+
+/* ----- Zustand ----- */
+var S,ACTIVE=null,rstAsk=0,rstTimer=0,padKey="";
+function fresh(){return {screen:"intro",open:TEACHER?ROOMS.length-1:0,room:0,cur:0,p:{},door:ROOMS.map(function(){return false}),intro:{slots:[{n:false,d:""}],sel:0,fb:null,open:false}}}
+function ps(key){if(!S.p[key])S.p[key]={t:0,h:0,solved:false,helped:false,show:false,fb:null,sel:0,slots:null,bad:[],bads:[],selL:-1,mL:[],mR:[],flash:-1,expr:"",pstate:"",final:null,ord:null};return S.p[key]}
+function pk(r,i){return "r"+r+"p"+i}
+function roomDone(r){return ROOMS[r].puzzles.every(function(_,i){return ps(pk(r,i)).solved})}
+function doorOpen(r){return TEACHER||roomDone(r)}
+function doorIdx(){return ROOMS[S.room].puzzles.length}
+
+/* ----- Eingabefelder (Zahlenfelder) ----- */
+function slotText(sl,t){
+  var d=sl.d,n=sl.n;
+  if(t==="c"){return d?(n?"− ":"+ ")+d:(n?"−":"")}
+  if(t==="l"){return (n?"−":"")+d}
+  return d;
+}
+function slotVal(sl){return sl.d?(sl.n?-1:1)*parseInt(sl.d,10):NaN}
+function slotHTML(st,types,i,locked,cls){
+  var c="slot"+(locked?" lock":(st.sel===i?" sel":""))+(cls?" "+cls:"");
+  return '<button type="button" class="'+c+'" data-a="slot" data-i="'+i+'"'+(locked?" disabled":"")+' aria-label="Feld '+(i+1)+'">'+slotText(st.slots[i],types[i])+"</button>";
+}
+function tmplHTML(tmpl,st,types,locked,markBad){
+  return tmpl.split(/(\{\d\})/).map(function(seg){
+    var m=/^\{(\d)\}$/.exec(seg);
+    if(m){var i=+m[1];var cls=!locked&&markBad&&st.bad[i]===true?"bad":(!locked&&markBad&&st.bad[i]===false?"ok":"");return slotHTML(st,types,i,locked,cls)}
+    return seg?'<span class="mf">'+M(seg)+"</span>":"";
+  }).join("");
+}
+function fillSlots(vals){return vals.map(function(v){return {n:v<0,d:String(Math.abs(v))}})}
+
+function polyKey(st,k){
+  var s=st.expr||"";
+  if(k==="back")s=s.slice(0,-1);
+  else if(k==="clr")s="";
+  else if(s.length>=44)return;
+  else if(/\^$/.test(s)&&!/^\d$/.test(k))return;
+  else if(/^\d$/.test(k)){if(!/\^\d$/.test(s))s+=k}
+  else if(k==="^"){if(/[a-z\d)]$/.test(s)&&!/\^\d$/.test(s))s+="^"}
+  else if(/^[a-z]$/.test(k)){if(ACTIVE.vars.indexOf(k)>=0)s+=k}
+  else if("+-*()".indexOf(k)>=0&&k.length===1)s+=k;
+  st.expr=s;
+}
+function keyPress(k){
+  if(!ACTIVE)return;
+  var st=ACTIVE.st;
+  if(ACTIVE.mode==="poly"){polyKey(st,k);st.fb=null;st.pstate="";render();return}
+  var i=st.sel,sl=st.slots[i],t=ACTIVE.types[i],max=t==="d"?(ACTIVE.max||3):MAXD[t];
+  if(k==="back"){if(sl.d)sl.d=sl.d.slice(0,-1);else sl.n=false}
+  else if(k==="neg"){if(t==="l"||t==="c")sl.n=!sl.n}
+  else if(k==="next"){st.sel=(i+1)%st.slots.length}
+  else if(/^\d$/.test(k)){if(sl.d.length<max){sl.d=(sl.d==="0"?"":sl.d)+k}}
+  if(st.bad&&st.bad.length)st.bad[i]=undefined;
+  render();
+}
+
+/* ----- Tastatur unten ----- */
+function buildPad(mode,vars){
+  var key=mode+":"+(vars||[]).join("");
+  if(key===padKey)return;
+  padKey=key;
+  var h="";
+  "1234567890".split("").forEach(function(d){h+='<button type="button" class="k" data-a="key" data-k="'+d+'">'+d+"</button>"});
+  if(mode==="poly"){
+    vars.forEach(function(v){h+='<button type="button" class="k v" data-a="key" data-k="'+v+'">'+v+"</button>"});
+    h+='<button type="button" class="k op" data-a="key" data-k="^" aria-label="Exponent">^</button>';
+    h+='<button type="button" class="k op" data-a="key" data-k="+">+</button>';
+    h+='<button type="button" class="k op" data-a="key" data-k="-" aria-label="Minus">−</button>';
+    h+='<button type="button" class="k op" data-a="key" data-k="(">(</button>';
+    h+='<button type="button" class="k op" data-a="key" data-k=")">)</button>';
+    h+='<button type="button" class="k f" data-a="key" data-k="back" aria-label="Löschen">⌫</button>';
+    h+='<button type="button" class="k f" data-a="key" data-k="clr" aria-label="Alles löschen">C</button>';
+    h+='<button type="button" class="k chk w" data-a="check" id="kchk">Prüfen</button>';
+  }else{
+    h+='<button type="button" class="k f sg" data-a="key" data-k="neg" id="kneg" aria-label="Vorzeichen wechseln">±</button>';
+    h+='<button type="button" class="k f sg" data-a="key" data-k="back" aria-label="Löschen">⌫</button>';
+    h+='<button type="button" class="k f sg" data-a="key" data-k="next" id="knext" aria-label="Nächstes Feld">→</button>';
+    h+='<button type="button" class="k chk" data-a="check" id="kchk">Prüfen</button>';
+  }
+  $("#pad").innerHTML=h;
+}
+function updateDock(){
+  var d=$("#dock");
+  if(!ACTIVE){d.hidden=true;return}
+  d.hidden=false;
+  if(ACTIVE.mode==="poly"){buildPad("poly",ACTIVE.vars)}
+  else{
+    buildPad("num");
+    var t=ACTIVE.types[ACTIVE.st.sel];
+    $("#kneg").classList.toggle("off",!(t==="l"||t==="c"));
+    $("#knext").classList.toggle("off",ACTIVE.st.slots.length<2);
+  }
+  $("#kchk").textContent=ACTIVE.label||"Prüfen";
+}
+
+/* ----- Kopf, Seitenleiste ----- */
+function renderTabs(){
+  var h="";
+  ROOMS.forEach(function(r,i){
+    var can=TEACHER||i<=S.open,cur=S.screen==="play"&&S.room===i;
+    h+='<button type="button" class="tab'+(S.door[i]?" pass":"")+'" data-a="tab" data-i="'+i+'"'+(can?"":" disabled")+(cur?' aria-current="true"':"")+">"+(i+1)+" "+r.name+(S.door[i]?'<span class="n">✓</span>':"")+"</button>";
+  });
+  $("#tabs").innerHTML=h;
+}
+function keysHTML(r){
+  var h='<div class="keys"><b>Schlüsselziffern Raum '+(r+1)+'</b><div class="kr">';
+  ROOMS[r].puzzles.forEach(function(pz,i){
+    var st=ps(pk(r,i)),on=st.solved||st.show;
+    h+='<div class="kc'+(on?" on":"")+'"><small>'+LET.charAt(i)+"</small>"+(on?pz.digit:"?")+"</div>";
+  });
+  return h+"</div></div>";
+}
+function renderSide(){
+  var side=$("#side");
+  if(S.screen!=="play"){
+    side.innerHTML='<p class="flav">Vier Räume mit zusammen '+NPZ+' Rätseln. Jedes Rätsel liefert eine Schlüsselziffer.</p>';
+    return;
+  }
+  var r=S.room,n=ROOMS[r].puzzles.length,h='<p class="flav">'+ROOMS[r].flavor+'</p><div class="list">';
+  ROOMS[r].puzzles.forEach(function(pz,i){
+    var st=ps(pk(r,i));
+    h+='<button type="button" class="li'+(S.cur===i?" sel":"")+(st.solved?" done":"")+'" data-a="pz" data-i="'+i+'">Rätsel '+LET.charAt(i)+'<span class="ck">✓</span></button>';
+  });
+  var can=doorOpen(r);
+  h+='<button type="button" class="li dr'+(S.cur===n?" sel":"")+(S.door[r]?" done":"")+'" data-a="pz" data-i="'+n+'"'+(can?"":" disabled")+'>Tür<span class="ck">✓</span></button>';
+  h+="</div>"+keysHTML(r);
+  side.innerHTML=h;
+}
+
+/* ----- Karten ----- */
+function crumb(){return '<div class="crumb">Raum '+(S.room+1)+" · "+ROOMS[S.room].name+" · Rätsel "+LET.charAt(S.cur)+"</div>"}
+function digitHTML(d){return '<div class="key"><span>Schlüsselziffer</span><b>'+d+"</b></div>"}
+function hintsHTML(pz,st){var h="";for(var i=0;i<st.h;i++)h+='<div class="hint"><b>Hinweis '+(i+1)+":</b> "+T(pz.hint[i])+"</div>";return h}
+function actsHTML(pz,st,done,withCheck){
+  var h='<div class="acts">';
+  if(withCheck&&!done)h+='<button type="button" class="btn pri" data-a="check">Prüfen</button>';
+  if(!done&&st.h<pz.hint.length)h+='<button type="button" class="btn" data-a="hint">'+(st.h?"Stärkerer Hinweis":"Hinweis")+"</button>";
+  if(TEACHER){h+='<button type="button" class="btn" data-a="sol">'+(st.show?"Lösung ausblenden":"Lösung anzeigen")+"</button>"}
+  else if(!done&&st.h>=pz.hint.length){h+='<button type="button" class="btn" data-a="sol">Lösung anzeigen</button>'}
+  return h+"</div>";
+}
+function doneBox(pz,st){
+  var h="";
+  if(st.solved)h+='<div class="fb ok">'+(st.helped?"Lösung angezeigt. Lies den Lösungsweg und merke ihn dir.":"Erfolgreich gelöst.")+"</div>";
+  return h+'<div class="way"><b>Lösungsweg:</b> '+T(pz.way)+"</div>"+digitHTML(pz.digit);
+}
+function fbHTML(st){return st.fb?'<div class="fb '+st.fb.k+'">'+st.fb.t+"</div>":""}
+
+function cardFill(pz,st){
+  if(!st.slots)st.slots=pz.types.map(function(){return {n:false,d:""}});
+  var done=st.solved||st.show;
+  var view=done?{slots:fillSlots(pz.sol),sel:-1,bad:[]}:st;
+  var h=crumb();
+  h+='<div class="task">'+T(pz.task)+"</div>";
+  h+='<div class="eq"><span class="mf">'+M(pz.left)+" = </span>"+tmplHTML(pz.tmpl,view,pz.types,done,true)+"</div>";
+  h+=done?doneBox(pz,st):fbHTML(st)+hintsHTML(pz,st);
+  h+=actsHTML(pz,st,done,true);
+  if(!done)ACTIVE={st:st,types:pz.types,check:function(){checkFill(pz,st)}};
+  return h;
+}
+function eq(a,b){return a.length===b.length&&a.every(function(v,i){return v===b[i]})}
+function checkFill(pz,st){
+  var vals=st.slots.map(slotVal);
+  if(vals.some(isNaN)){st.fb={k:"warn",t:"Fülle zuerst alle Felder aus."};render();return}
+  st.t++;
+  if(eq(vals,pz.sol)){st.solved=true;st.fb=null;st.bad=[]}
+  else if(pz.alt&&pz.alt.some(function(a){return eq(vals,a)})){
+    st.bad=[];st.fb={k:"part",t:"Das stimmt rechnerisch. Es geht aber noch mehr: Klammere den größtmöglichen Faktor aus."};
+  }else{
+    st.bad=vals.map(function(v,i){return v!==pz.sol[i]});
+    st.fb={k:"bad",t:"Noch nicht. Die rot markierten Felder stimmen noch nicht."+(st.t>=2&&st.h===0?" Brauchst du einen Hinweis?":"")};
+  }
+  render();
+}
+
+/* freie Termeingabe */
+function cardPoly(pz,st){
+  var done=st.solved||st.show,box;
+  if(done){
+    box=(st.solved&&!st.helped&&st.final)?exprHTML(st.final):M(pz.sol);
+  }else{
+    box=(st.expr?exprHTML(st.expr):"")+'<span class="car"></span>';
+  }
+  var h=crumb();
+  h+='<div class="task">'+T(pz.task)+"</div>";
+  h+='<div class="eq"><span class="mf">'+M(pz.left)+" = </span><div class=\"pin mf"+(done?" ok":(st.pstate?" "+st.pstate:""))+'" aria-label="Deine Eingabe"><span>'+box+"</span></div></div>";
+  if(!done)h+='<div class="help">Eine 1 vor einem Buchstaben musst du nicht schreiben. Einen Exponenten tippst du mit der Taste <b>^</b>: Die Tasten <i>x</i>, ^, 2 ergeben <span class="mf">'+M("x^2")+"</span>.</div>";
+  h+=done?doneBox(pz,st):fbHTML(st)+hintsHTML(pz,st);
+  h+=actsHTML(pz,st,done,true);
+  if(!done)ACTIVE={st:st,mode:"poly",vars:pz.vars,check:function(){checkPoly(pz,st)}};
+  return h;
+}
+function checkPoly(pz,st){
+  if(!st.expr){st.fb={k:"warn",t:"Gib zuerst deine Lösung ein."};render();return}
+  if(!pz._p)pz._p=ER.polyOf(pz.left);
+  st.t++;
+  var res=pz.mode==="factor"?ER.checkFactor(st.expr,pz._p):ER.checkExpand(st.expr,pz._p,pz.errs);
+  if(res.k==="ok"){st.solved=true;st.final=st.expr;st.fb=null;st.pstate=""}
+  else{
+    st.pstate=res.k==="bad"?"bad":res.k==="part"?"part":"";
+    st.fb={k:res.k,t:T(res.t)+(res.k==="bad"&&st.t>=2&&st.h===0?" Brauchst du einen Hinweis?":"")};
+  }
+  render();
+}
+
+function cardMc(pz,st){
+  var done=st.solved||st.show;
+  if(!st.ord){
+    var idx=pz.opts.map(function(_,i){return i});
+    var fixed=idx.filter(function(i){return pz.opts[i].last}),free=idx.filter(function(i){return !pz.opts[i].last});
+    st.ord=shuffle(free).concat(fixed);
+  }
+  var h=crumb();
+  if(pz.stem)h+='<div class="stem mf">'+M(pz.stem)+"</div>";
+  h+='<div class="task">'+T(pz.q)+"</div>";
+  h+='<div class="opts">';
+  st.ord.forEach(function(oi,pos){
+    var o=pz.opts[oi],bad=st.bads.indexOf(oi)>=0,ok=done&&o.ok;
+    h+='<button type="button" class="opt'+(bad?" bad":"")+(ok?" ok":"")+'" data-a="opt" data-i="'+oi+'"'+((bad||done)?" disabled":"")+'><span class="l">'+"ABCD".charAt(pos)+"</span><span>"+T(o.t)+"</span></button>";
+  });
+  h+="</div>";
+  h+=done?doneBox(pz,st):fbHTML(st)+hintsHTML(pz,st);
+  h+=actsHTML(pz,st,done,false);
+  return h;
+}
+
+function cardMatch(pz,st){
+  var done=st.solved||st.show,all=pz.left.map(function(_,i){return i});
+  var ml=done?all:st.mL,mr=done?pz.left.map(function(l){return l.r}):st.mR;
+  var h=crumb();
+  h+='<div class="task">'+T(pz.task)+"</div><div class=\"cols\"><div><h3>Mit Klammer</h3><div class=\"mc\">";
+  pz.left.forEach(function(l,i){
+    h+='<button type="button" class="pc'+(ml.indexOf(i)>=0?" ok":(st.selL===i?" sel":""))+'" data-a="mL" data-i="'+i+'"'+((done||ml.indexOf(i)>=0)?" disabled":"")+">"+M(l.t)+"</button>";
+  });
+  h+='</div></div><div><h3>Aufgelöst</h3><div class="mc two">';
+  pz.right.forEach(function(r,j){
+    h+='<button type="button" class="pc'+(mr.indexOf(j)>=0?" ok":(st.flash===j?" flash":""))+'" data-a="mR" data-i="'+j+'"'+((done||mr.indexOf(j)>=0)?" disabled":"")+">"+M(r)+"</button>";
+  });
+  h+="</div></div></div>";
+  h+=done?doneBox(pz,st):fbHTML(st)+hintsHTML(pz,st);
+  h+=actsHTML(pz,st,done,false);
+  return h;
+}
+
+function doorSVG(open){
+  return '<svg viewBox="0 0 160 110" class="'+(open?"open":"")+'" aria-hidden="true"><path d="M8 104A72 72 0 0 1 152 104Z" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/><path d="M52 104V78a28 28 0 0 1 56 0v26Z" fill="#1e3a8a"/><path class="dp" d="M52 104V78a28 28 0 0 1 56 0v26Z" fill="#94a3b8" stroke="#64748b" stroke-width="2"/></svg>';
+}
+function cardDoor(){
+  var r=S.room,n=ROOMS[r].puzzles.length,code=ROOMS[r].code,st=ps("d"+r),open=S.door[r];
+  var h='<div class="crumb">Raum '+(r+1)+" · "+ROOMS[r].name+" · Tür</div>";
+  if(!st.slots)st.slots=[{n:false,d:""}];
+  if(open){
+    var last=r===ROOMS.length-1;
+    h+='<div class="door">'+doorSVG(true)+'<div><h2>Die Tür ist offen.</h2><p>Schreibe dir den Code ins Heft: <span class="code">'+code.split("").join(" ")+"</span></p><p>"+(last?"Mit diesem Code kommst du an jedem Gerät direkt zum Ausgang.":"Mit diesem Code kommst du an jedem Gerät direkt in Raum "+(r+2)+".")+"</p></div></div>";
+    h+='<div class="acts"><button type="button" class="btn gr big" data-a="go">'+(last?"Ausgang öffnen":"Weiter in Raum "+(r+2))+"</button></div>";
+    return h;
+  }
+  h+='<div class="door">'+doorSVG(false)+"<div><h2>Die Tür ist verschlossen.</h2><p>Gib die "+n+" Schlüsselziffern der Reihe nach ein: Rätsel A bis "+LET.charAt(n-1)+".</p></div></div>";
+  h+='<div class="eq"><span class="mf">Code: </span>'+slotHTML(st,["d"],0,false,"cd")+"</div>";
+  h+=fbHTML(st);
+  h+='<div class="acts"><button type="button" class="btn pri" data-a="check">Tür öffnen</button>';
+  if(TEACHER)h+='<button type="button" class="btn" data-a="tdoor">Tür direkt öffnen</button>';
+  h+="</div>";
+  if(TEACHER)h+='<p class="flav" style="margin-top:10px">Lehrermodus: Der Code dieser Tür lautet <b>'+code+"</b>.</p>";
+  ACTIVE={st:st,types:["d"],max:code.length,label:"Tür öffnen",check:function(){
+    var v=st.slots[0].d;
+    if(v===code){S.door[r]=true;if(r<ROOMS.length-1)S.open=Math.max(S.open,r+1);st.fb=null}
+    else st.fb={k:"bad",t:v.length<code.length?"Der Code hat "+code.length+" Ziffern.":"Das passt nicht. Stimmen alle Schlüsselziffern und die Reihenfolge A bis "+LET.charAt(n-1)+"?"};
+    render();
+  }};
+  return h;
+}
+
+function cardIntro(){
+  var st=S.intro;
+  var h='<div class="crumb">Escape Room</div><h2>Die Party ist vorbei. Aber die Tür klemmt.</h2>';
+  h+="<p class=\"big0\">Es schneit, und die Iglutür ist zugefallen. Nur wer Klammern auflösen und ausklammern kann, kommt wieder hinaus.</p>";
+  h+='<ul class="tl big0"><li>Jeder Raum hat mehrere <b>Rätsel</b> (A, B, C, …). Jedes liefert eine <b>Schlüsselziffer</b>.</li><li>Alle Ziffern eines Raums ergeben den <b>Code</b> für die Tür zum nächsten Raum.</li><li>Schreibe jeden Code <b>ins Heft</b>. Damit kannst du an jedem iPad wieder einsteigen.</li><li>Bei manchen Rätseln tippst du den Term <b>selbst ein</b>. Dann musst du auch selbst herausfinden, was du ausklammern kannst.</li></ul>';
+  h+='<div class="acts"><button type="button" class="btn pri big" data-a="start">Escape Room starten</button></div>';
+  h+='<details id="codeDet"'+(st.open?" open":"")+'><summary>Schon weiter? Mit Code einsteigen</summary><p>Gib den letzten Türcode aus deinem Heft ein.</p><div class="eq"><span class="mf">Code: </span>'+slotHTML(st,["d"],0,false,"cd")+'</div>'+fbHTML(st)+'<div class="acts"><button type="button" class="btn" data-a="check">Mit Code einsteigen</button></div></details>';
+  if(TEACHER){
+    h+='<details open><summary>Für Lehrkräfte</summary><p>Alle Räume, Rätsel und Türen sind frei wählbar, nichts ist vorausgefüllt. „Lösung anzeigen“ gibt es bei jedem Rätsel sofort. Es wird nichts gespeichert. Die Reihenfolge der Antworten bei den Auswahlfragen ist zufällig.</p><p>Türcodes:</p><ul class="tl">';
+    ROOMS.forEach(function(r,i){h+="<li>Raum "+(i+1)+" "+r.name+" ("+r.puzzles.length+" Rätsel): <b>"+r.code+"</b>"+(i<ROOMS.length-1?" (öffnet Raum "+(i+2)+")":" (öffnet den Ausgang)")+"</li>"});
+    h+="</ul><p>Richtwert: Gute Schüler brauchen für alle "+NPZ+" Rätsel etwa 35 bis 45 Minuten, andere deutlich länger. Wegen der Codes lässt sich der Escape Room gut auf zwei Stunden verteilen.</p></details>";
+  }
+  ACTIVE=null;
+  return h;
+}
+
+/* Ausgangsszene: Tür öffnet sich, Figur geht hinaus, Sonne geht auf, Ziel-Fahne wird gehisst */
+function sceneSVG(){
+  var i,s='<svg class="scene" viewBox="0 0 640 300" role="img" aria-label="Die Figur verlässt das Iglu. Die Sonne geht auf und die Zielfahne wird gehisst.">';
+  s+='<defs><linearGradient id="gN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1330"/><stop offset="1" stop-color="#2a4380"/></linearGradient>'
+   +'<linearGradient id="gD" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a7fd8"/><stop offset=".55" stop-color="#f6b87a"/><stop offset="1" stop-color="#fde9b0"/></linearGradient>'
+   +'<linearGradient id="gB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff2b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff2b0" stop-opacity="0"/></linearGradient></defs>';
+  s+='<rect width="640" height="300" fill="url(#gN)"/>';
+  [[40,30],[90,70],[150,22],[230,48],[300,26],[360,64],[430,34],[500,20],[560,58],[610,30],[260,90],[470,86]].forEach(function(p,k){
+    s+='<circle class="star" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(k%3?1.4:2)+'" fill="#fff" style="animation-delay:'+(k*0.23).toFixed(2)+'s"/>';
+  });
+  s+='<g class="aur" opacity=".5"><path d="M0 70Q120 20 240 62T480 50T640 70V96Q520 70 400 96T160 88T0 100Z" fill="#34d399" opacity=".45"/><path d="M0 100Q140 56 280 92T560 80T640 96V116Q500 96 360 118T120 112T0 126Z" fill="#22d3ee" opacity=".3"/></g>';
+  s+='<rect class="dawn" width="640" height="300" fill="url(#gD)"/>';
+  s+='<g class="sun"><circle cx="330" cy="150" r="64" fill="#fff4b8" opacity=".3"/><circle cx="330" cy="150" r="38" fill="#fde047"/></g>';
+  s+='<path d="M0 214Q120 176 270 206T520 190T640 204V300H0Z" fill="#c9d8ee"/>';
+  s+='<path d="M0 226Q160 208 330 224T640 214V300H0Z" fill="#f8fafc"/><path d="M0 262Q200 246 400 262T640 256V300H0Z" fill="#e2e8f0"/>';
+  /* Iglu */
+  s+='<path d="M28 228A77 77 0 0 1 182 228Z" fill="#eef4fb" stroke="#9db6d8" stroke-width="2"/>';
+  s+='<path d="M36 204Q105 182 174 204M46 180Q105 160 164 180M64 156Q105 142 146 156" fill="none" stroke="#9db6d8" stroke-width="1.6"/>';
+  s+='<path d="M78 228V200a27 27 0 0 1 54 0V228Z" fill="#fde68a"/><path class="dp2" d="M78 228V200a27 27 0 0 1 54 0V228Z" fill="#94a3b8" stroke="#64748b" stroke-width="2"/>';
+  s+='<polygon class="beam" points="132,198 132,228 440,258 440,176" fill="url(#gB)"/>';
+  /* Schild und Fahne */
+  s+='<path d="M486 228V190" stroke="#7c5a3a" stroke-width="5"/><rect x="448" y="176" width="78" height="26" rx="5" fill="#d6a76a" stroke="#7c5a3a" stroke-width="2"/><text x="487" y="194" text-anchor="middle" font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="700" font-size="13" fill="#4a3220">AUSGANG</text>';
+  s+='<path d="M586 228V118" stroke="#475569" stroke-width="3"/><circle cx="586" cy="116" r="5" fill="#fbbf24"/><g class="flag"><path d="M588 124L640 140L588 156Z" fill="#dc2626"/><path d="M588 124L640 140L588 156Z" fill="none" stroke="#991b1b" stroke-width="1.5"/></g>';
+  /* Figur */
+  s+='<g class="fig"><g class="jump"><g class="bob">'
+   +'<ellipse cx="97" cy="226" rx="8" ry="4.5" fill="#1e3a8a"/><ellipse cx="113" cy="226" rx="8" ry="4.5" fill="#1e3a8a"/>'
+   +'<ellipse cx="105" cy="204" rx="20" ry="24" fill="#2563eb"/><path d="M87 214Q105 222 123 214" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>'
+   +'<g class="armdown"><path d="M89 194L84 214M121 194L126 214" stroke="#1d4ed8" stroke-width="10" stroke-linecap="round"/><circle cx="84" cy="216" r="5" fill="#f8fafc"/><circle cx="126" cy="216" r="5" fill="#f8fafc"/></g>'
+   +'<g class="armup"><path d="M89 194L76 170M121 194L134 170" stroke="#1d4ed8" stroke-width="10" stroke-linecap="round"/><circle cx="75" cy="167" r="5" fill="#f8fafc"/><circle cx="135" cy="167" r="5" fill="#f8fafc"/></g>'
+   +'<circle cx="105" cy="172" r="19" fill="#1d4ed8"/><circle cx="105" cy="172" r="19" fill="none" stroke="#f8fafc" stroke-width="5"/>'
+   +'<circle cx="105" cy="173" r="12" fill="#f6caa5"/><circle cx="101" cy="171" r="1.7" fill="#0f172a"/><circle cx="109" cy="171" r="1.7" fill="#0f172a"/><path d="M99 177q6 5 12 0" fill="none" stroke="#0f172a" stroke-width="1.6" stroke-linecap="round"/>'
+   +'</g></g></g>';
+  /* Funken */
+  [[430,138,0],[470,104,1],[520,150,2],[560,96,3],[612,170,4],[400,100,5],[540,70,6],[340,120,7]].forEach(function(p){
+    s+='<g transform="translate('+p[0]+' '+p[1]+')"><path class="spk" d="M0-9L2.4-2.4L9 0L2.4 2.4L0 9L-2.4 2.4L-9 0L-2.4-2.4Z" fill="#fde047" style="animation-delay:'+(5.3+p[2]*0.22).toFixed(2)+'s"/></g>';
+  });
+  /* Schnee */
+  for(i=0;i<14;i++){
+    s+='<circle class="flake" cx="'+(20+i*46)+'" cy="0" r="'+(i%3?2:3)+'" fill="#fff" opacity=".85" style="animation-duration:'+(5+(i*7)%5)+'s;animation-delay:-'+((i*1.7)%6).toFixed(1)+'s"/>';
+  }
+  s+='<text class="gl" x="320" y="54" text-anchor="middle" font-family="system-ui,Segoe UI,Arial,sans-serif" font-weight="800" font-size="34" fill="#fff" stroke="#1e3a8a" stroke-width="7" paint-order="stroke" stroke-linejoin="round">Ausgang erreicht!</text>';
+  return s+"</svg>";
+}
+function cardEnd(){
+  var h='<div class="crumb">Ausgang</div><h2>Geschafft! Ihr seid aus dem Iglu draußen.</h2>';
+  h+=sceneSVG();
+  h+='<div class="merk"><div><span class="mf">'+M("a(b + c) = ab + ac")+"</span>Ausmultiplizieren: einer mit allen.</div>";
+  h+='<div><span class="mf">'+M("ab + ac = a(b + c)")+"</span>Ausklammern: den gemeinsamen Faktor herausziehen. Die größte Zahl und die kleinste Potenz jedes Buchstabens.</div>";
+  h+="<div><b>Probe:</b> Nach dem Ausklammern kannst du durch Ausmultiplizieren kontrollieren.</div></div>";
+  h+='<div class="acts"><button type="button" class="btn" data-a="replay">Animation noch einmal</button><button type="button" class="btn big" data-a="again">Noch einmal von vorn</button></div>';
+  ACTIVE=null;
+  return h;
+}
+
+/* ----- Zeichnen ----- */
+function render(){
+  ACTIVE=null;
+  var card=$("#card"),sc=card.scrollTop;
+  renderTabs();renderSide();
+  var h="";
+  if(S.screen==="intro")h=cardIntro();
+  else if(S.screen==="end")h=cardEnd();
+  else if(S.cur===doorIdx())h=cardDoor();
+  else{
+    var pz=ROOMS[S.room].puzzles[S.cur],st=ps(pk(S.room,S.cur));
+    h=pz.kind==="fill"?cardFill(pz,st):pz.kind==="mc"?cardMc(pz,st):pz.kind==="match"?cardMatch(pz,st):cardPoly(pz,st);
+  }
+  if(S.screen==="intro"&&S.intro.open){ACTIVE={st:S.intro,types:["d"],max:MAXCODE,label:"Mit Code einsteigen",check:introCode}}
+  card.innerHTML=h;
+  card.scrollTop=sc;
+  updateDock();
+}
+function introCode(){
+  var st=S.intro,v=st.slots[0].d,k=-1;
+  ROOMS.forEach(function(r,i){if(r.code===v)k=i});
+  if(k<0){st.fb={k:"bad",t:v.length<4?"Ein Code hat vier bis sieben Ziffern.":"Diesen Code kenne ich nicht. Prüfe die Ziffern in deinem Heft."};render();return}
+  for(var i=0;i<=k;i++)S.door[i]=true;
+  if(k===ROOMS.length-1){S.screen="end";S.open=ROOMS.length-1}
+  else{S.open=Math.max(S.open,k+1);S.room=k+1;S.cur=0;S.screen="play"}
+  render();
+}
+
+/* ----- Eingaben ----- */
+function act(a,b){
+  var i=+b.getAttribute("data-i");
+  var pz=S.screen==="play"&&S.cur<doorIdx()?ROOMS[S.room].puzzles[S.cur]:null,st=pz?ps(pk(S.room,S.cur)):null;
+  switch(a){
+    case "tab":S.screen="play";S.room=i;S.cur=0;break;
+    case "start":S.screen="play";S.room=0;S.cur=0;break;
+    case "pz":S.cur=i;break;
+    case "slot":if(ACTIVE&&ACTIVE.st.slots)ACTIVE.st.sel=i;break;
+    case "key":keyPress(b.getAttribute("data-k"));return;
+    case "check":if(ACTIVE)ACTIVE.check();return;
+    case "hint":if(st&&st.h<pz.hint.length)st.h++;break;
+    case "sol":
+      if(!st)break;
+      if(TEACHER)st.show=!st.show;
+      else{st.solved=true;st.helped=true;st.fb=null}
+      break;
+    case "opt":
+      if(!st)break;
+      if(pz.opts[i].ok){st.solved=true;st.fb=null}
+      else{st.bads.push(i);st.t++;st.fb={k:"bad",t:"Noch nicht. "+T(pz.opts[i].note||"")}}
+      break;
+    case "mL":if(st){st.selL=(st.selL===i?-1:i);st.flash=-1;st.fb=null}break;
+    case "mR":
+      if(!st)break;
+      st.flash=-1;
+      if(st.selL<0){st.fb={k:"warn",t:"Tippe zuerst links eine Klammer an."};break}
+      if(pz.left[st.selL].r===i){
+        st.mL.push(st.selL);st.mR.push(i);st.selL=-1;st.fb=null;
+        if(st.mL.length===pz.left.length){st.solved=true}
+      }else{st.flash=i;st.selL=-1;st.t++;st.fb={k:"bad",t:"Das passt nicht. Rechne die Klammer noch einmal aus."}}
+      break;
+    case "go":
+      if(S.room===ROOMS.length-1){S.screen="end"}
+      else{S.room++;S.open=Math.max(S.open,S.room);S.cur=0}
+      break;
+    case "tdoor":
+      S.door[S.room]=true;if(S.room<ROOMS.length-1)S.open=Math.max(S.open,S.room+1);break;
+    case "replay":break;
+    case "again":S=fresh();break;
+  }
+  render();
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-a]"):null;
+  if(b&&!b.disabled)act(b.getAttribute("data-a"),b);
+});
+document.addEventListener("keydown",function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(!ACTIVE)return;
+  var k=e.key;
+  if(ACTIVE.mode==="poly"){
+    if(k==="Backspace"){keyPress("back");e.preventDefault()}
+    else if(k==="Enter"){ACTIVE.check();e.preventDefault()}
+    else if(k==="Escape"){keyPress("clr");e.preventDefault()}
+    else if(k.length===1&&/[0-9a-z^+\-*()]/.test(k)){keyPress(k);e.preventDefault()}
+    return;
+  }
+  if(/^\d$/.test(k)){keyPress(k);e.preventDefault()}
+  else if(k==="-"||k==="+"){keyPress("neg");e.preventDefault()}
+  else if(k==="Backspace"){keyPress("back");e.preventDefault()}
+  else if(k==="Tab"||k==="ArrowRight"){if(ACTIVE.st.slots.length>1){keyPress("next");e.preventDefault()}}
+  else if(k==="Enter"){ACTIVE.check();e.preventDefault()}
+});
+document.addEventListener("toggle",function(e){
+  var t=e.target;
+  if(t&&t.id==="codeDet"&&S.intro.open!==t.open){S.intro.open=t.open;render()}
+},true);
+$("#rst").addEventListener("click",function(){
+  var b=$("#rst");
+  if(!rstAsk){rstAsk=1;b.textContent="Wirklich neu starten?";b.classList.add("ask");clearTimeout(rstTimer);
+    rstTimer=setTimeout(function(){rstAsk=0;b.textContent="Neu starten";b.classList.remove("ask")},4000);return}
+  clearTimeout(rstTimer);rstAsk=0;b.textContent="Neu starten";b.classList.remove("ask");
+  S=fresh();render();
+});
+
+/* ----- Start ----- */
+S=fresh();
+if(TEACHER)$("#tmode").hidden=false;
+render();
+})();
+</script>
+</body>
+</html>
