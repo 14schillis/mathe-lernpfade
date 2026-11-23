@@ -238,6 +238,7 @@ function go(){
 window.addEventListener('resize',draw);
 if(window.ResizeObserver)new ResizeObserver(function(){draw()}).observe($('gv'));
 ['selectstart','dragstart','contextmenu'].forEach(function(t){document.addEventListener(t,function(e){if(e.target.tagName!=='INPUT')e.preventDefault()})});
+var hm=/^#(?:tab)?([1-3])$/.exec(location.hash||'');if(hm)S.tab=+hm[1];
 go();
 })();
 </script>

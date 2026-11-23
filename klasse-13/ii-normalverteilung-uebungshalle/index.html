@@ -192,6 +192,7 @@ svg{max-width:100%;height:auto;display:block;margin:0 auto}
 .fb.ok{background:var(--ok-soft);border-left:5px solid var(--ok)}
 .fb.hint{background:var(--warn-soft);border-left:5px solid #d69220}
 .fb.sol{background:var(--blue-soft);border-left:5px solid var(--blue)}
+.lsg{margin-top:.35em}.lsg .ln{margin:.4em 0;line-height:1.55}.lsg .ln:first-child{margin-top:.2em}.lsg .mf{white-space:normal}.lsg .ln b{color:var(--blue-deep)}
 .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 2px;align-items:center}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;
@@ -1275,6 +1276,39 @@ const DP3=[];
 function dp3Int(it){ // Integral über [0;b] ohne k
   const b=it.b;return it.t==="lin"?b*b/2:it.t==="quad"?b*b*b/3:it.t==="tri"?b*b/2:b*b*b/6;
 }
+/* Ausführlicher Lösungsweg zu Stufe 3 (k bestimmen) */
+function dp3Weg(it){
+  const b=it.b,I=dp3Int(it),B=mnum(b,0),L=(lab,h)=>'<div class="ln"><b>'+lab+'</b> '+h+'</div>';
+  const INT='∫<sub>0</sub><sup>'+B+'</sup>';
+  let umf="",G="",Gb="";
+  if(it.t==="lin"){G=X+"<sup>2</sup>/2";Gb=B+"<sup>2</sup>/2 = "+ratH(b*b/2);}
+  else if(it.t==="quad"){G=X+"<sup>3</sup>/3";Gb=B+"<sup>3</sup>/3 = "+ratH(b*b*b/3);}
+  else if(it.t==="tri"){G=B+" · "+X+" − "+X+"<sup>2</sup>/2";Gb=B+" · "+B+" − "+B+"<sup>2</sup>/2 = "+mnum(b*b,0)+" − "+ratH(b*b/2)+" = "+ratH(b*b/2);
+    umf=L("Summandenweise integrieren:",M(B)+" ergibt "+M(B+" · "+X)+", "+M("−"+X)+" ergibt "+M("−"+X+"<sup>2</sup>/2")+".");}
+  else{umf=L("Ausmultiplizieren:",M(X+" · ("+B+" − "+X+") = "+B+" · "+X+" − "+X+"<sup>2</sup>"));
+    G=B+" · "+X+"<sup>2</sup>/2 − "+X+"<sup>3</sup>/3";Gb=B+" · "+B+"<sup>2</sup>/2 − "+B+"<sup>3</sup>/3 = "+ratH(b*b*b/2)+" − "+ratH(b*b*b/3)+" = "+ratH(b*b*b/6);}
+  const gTxt=it.t==="par"?(B+" · "+X+" − "+X+"<sup>2</sup>"):it.g;
+  return '<div class="lsg">'
+   +L("Bedingung:","Die Gesamtfläche unter <i>f</i> ist 1: "+M(INT+" <i>f</i>(<i>x</i>) d<i>x</i> = 1"))
+   +L("<i>k</i> vorziehen:",M("<i>k</i> · "+INT+" "+it.g+" d<i>x</i> = 1"))
+   +umf
+   +L("Stammfunktion"+(it.t==="tri"||it.t==="par"?"":" von "+M(gTxt))+":",M("<i>G</i>(<i>x</i>) = "+G))
+   +L("Grenzen einsetzen:",M("<i>G</i>("+B+") − <i>G</i>(0) = "+Gb+" − 0 = "+ratH(I)))
+   +L("Gleichung lösen:",M("<i>k</i> · "+ratH(I)+" = 1")+" ⇒ "+M("<i>k</i> = "+ratH(it.k)))
+   +'</div>';
+}
+function dp3Hints(it){
+  const b=it.b,I=dp3Int(it),B=mnum(b,0),INT='∫<sub>0</sub><sup>'+B+'</sup>';
+  const H=["Eine Dichtefunktion hat insgesamt die Fläche 1: "+M(INT+" <i>f</i>(<i>x</i>) d<i>x</i> = 1")+".",
+    "Ziehe <i>k</i> vor das Integral: "+M("<i>k</i> · "+INT+" "+it.g+" d<i>x</i> = 1")+". Berechne zuerst das Integral ohne <i>k</i>."];
+  if(it.t==="par")H.push("Multipliziere zuerst aus: "+M(X+" · ("+B+" − "+X+") = "+B+" · "+X+" − "+X+"<sup>2</sup>")+". Dann kannst du jeden Summanden einzeln integrieren.");
+  if(it.t==="tri")H.push("Integriere jeden Summanden von "+M("("+B+" − "+X+")")+" einzeln: die Stammfunktion von "+M(B)+" ist "+M(B+" · "+X)+", die von "+M("−"+X)+" ist "+M("−"+X+"<sup>2</sup>/2")+".");
+  if(it.t==="lin")H.push("Die Stammfunktion von "+M(X)+" ist "+M(X+"<sup>2</sup>/2")+".");
+  if(it.t==="quad")H.push("Die Stammfunktion von "+M(X+"<sup>2</sup>")+" ist "+M(X+"<sup>3</sup>/3")+".");
+  H.push("Setze die Grenzen ein: "+M("<i>G</i>("+B+") − <i>G</i>(0)")+". Das Integral ohne <i>k</i> ergibt "+M(ratH(I))+".");
+  H.push("Löse die Gleichung "+M("<i>k</i> · "+ratH(I)+" = 1")+" nach "+M("<i>k</i>")+" auf.");
+  return H;
+}
 function dp3Fn(it){const b=it.b;return it.t==="lin"?(x)=>it.k*x:it.t==="quad"?(x)=>it.k*x*x:it.t==="tri"?(x)=>it.k*(b-x):(x)=>it.k*x*(b-x);}
 TR.push({
   id:"dichte",name:"Dichtefunktion",art:"dichte",
@@ -1311,8 +1345,9 @@ TR.push({
         fields:[{label:M("<i>k</i> ="),ans:it.k,ok:(v)=>relOK(v,it.k,.01),aria:"Wert von k",dec:4,show:ratS(it.k)}],
         reveal:(host)=>dtGraph(host,it.b,dp3Fn(it),null,null,it.k*(it.t==="lin"||it.t==="tri"?it.b:it.t==="quad"?it.b*it.b:it.b*it.b/4)*1.18,[]),
         msg:(v)=>relOK(v,I,.01)?"Das ist der Wert des Integrals ohne <i>k</i>. Es muss gelten "+M("<i>k</i> · "+ratH(I)+" = 1")+".":"Die Fläche unter dem Graphen muss 1 sein: "+M("∫<sub>0</sub><sup>"+it.b+"</sup> <i>f</i>(<i>x</i>) d<i>x</i> = 1")+".",
-        okHtml:M("<i>k</i> · "+(isDec(I)?mnum(I,3):ratH(I))+" = 1 ⇒ <i>k</i> = "+ratH(it.k)),
-        hints:["Eine Dichtefunktion hat insgesamt die Fläche 1: "+M("∫<sub>0</sub><sup>"+it.b+"</sup> <i>f</i>(<i>x</i>) d<i>x</i> = 1")+".","Ziehe <i>k</i> vor das Integral: "+M("<i>k</i> · ∫<sub>0</sub><sup>"+it.b+"</sup> "+it.g+" d<i>x</i> = 1")+". Berechne zuerst das Integral.","Das Integral ohne <i>k</i> ergibt "+M(ratH(I))+". Also "+M("<i>k</i> · "+ratH(I)+" = 1")+"."],
+        okHtml:dp3Weg(it),
+        solHtml:dp3Weg(it),
+        hints:dp3Hints(it),
         note:"Brüche gibst du mit <b>/</b> ein, Dezimalzahlen mit mindestens drei Nachkommastellen."
       });
     }
