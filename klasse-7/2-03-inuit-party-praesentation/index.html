@@ -23,6 +23,7 @@ sup{font-size:.6em;line-height:0;vertical-align:.55em}
 .sm{font-size:30px;color:var(--mut)}
 .lab{font:600 28px var(--ui);color:var(--mut)}
 .lab2{font-size:28px;color:var(--mut)}
+.gp{display:inline-block;width:130px}
 .strat{font-size:38px;color:#d5e1f0}
 .aus{border:2px solid #2b4163;border-radius:14px;padding:6px 26px 10px;text-align:center;color:var(--mut);font-size:20px}
 .aus .m{font-size:40px;color:#b8c8dc}.aus i,.aus b{color:inherit}
@@ -57,7 +58,7 @@ sup{font-size:.6em;line-height:0;vertical-align:.55em}
 .pl{width:26px;height:26px;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 9px #ffffff30}
 .sl{opacity:0;transition:opacity .4s}.sl.on{opacity:1}
 .bt{pointer-events:auto;cursor:pointer;padding:22px 18px;border-radius:22px;background:#1b2e49;border:3px solid #34507a;font-size:30px;width:310px;white-space:normal;line-height:1.15;text-align:center}
-.bt.sel{border-color:#fff}.bt.ok{background:#14513a;border-color:var(--c3)}.bt.no{background:#5a2330;border-color:var(--c6)}.bt.dim{opacity:.35}
+.bt.sel{border-color:var(--c2);background:#21406a}.bt.ok{background:#14513a;border-color:var(--c3)}.bt.no{background:#5a2330;border-color:var(--c6)}.bt.dim{opacity:.35}
 #nav{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;gap:14px;align-items:center;padding:0 24px;background:#0a1422;border-top:1px solid #243752}
 .nb{font-family:var(--ui);height:60px;padding:0 26px;font-size:24px;border-radius:16px;border:2px solid #34507a;background:#1b2e49;color:var(--ink);cursor:pointer}
 #bn{background:#2b6cb0;border-color:#5aa0e6}
@@ -93,10 +94,11 @@ const A=s=>T('aus',`<small>Ausgangsaufgabe</small><div class=m>${M(s)}</div>`,13
 const hi=(w,x,tx,py,pr,id)=>{T(w,null,x,FL);later(()=>{const mx=(x+tx)/2;P('p'+id,mx,FL-125);T('r'+id,pr,mx,py,'m pr');later(()=>R('p'+id),1200)},650)};
 const one=(a,b,c)=>{G('g',930,860,FL);F('b',b,2,740,FL);F('c',c,3,1120,FL);T('ps','+',900,FL-130,'m dim sym');F('a',a,1,280,FL)};
 const two=(a,b,c,d,w,x,y,z)=>{G('g',1000,860,FL);F('c',c,y,800,FL);F('d',d,z,1200,FL);T('ps','+',960,FL-130,'m dim sym');F('a',a,w,170,FL);F('b',b,x,360,FL);T('p2','+',265,FL-130,'m dim sym')};
-const exl=s=>s[0]=='~'?s.slice(1):s.includes('|')?`<span class=lab>${s.split('|')[0]}</span> ${M(s.split('|')[1])}`:M(s);
+const MG=s=>s.split(/ {3,}/).map(x=>M(x)).join('<span class=gp></span>');
+const exl=s=>s[0]=='~'?s.slice(1):s.includes('|')?`<span class=lab>${s.split('|')[0]}</span> ${MG(s.split('|')[1])}`:MG(s);
 const OL=o=>/^[a-dxy0-9^]+$/.test(o)?M(o):o;
 function quiz(its,pos,q,big){return its.flatMap(it=>{
- const bt=r=>it.o.forEach((o,j)=>{const id='o'+j,p=PK[it.t];T(id,OL(o),pos[j],480,'bt');E[id].className='o bt '+(r?(j==it.c?'ok':j==p?'no':'dim'):j==p?'sel':'');E[id].onclick=()=>{if(!r){PK[it.t]=j;it.o.forEach((_,i)=>E['o'+i]&&E['o'+i].classList.toggle('sel',i==j))}}});
+ const bt=r=>it.o.forEach((o,j)=>{const id='o'+j,p=PK[cur+'|'+it.t];T(id,OL(o),pos[j],480,'bt');E[id].className='o bt '+(r?(j==it.c?'ok':j==p?'no':'dim'):j==p?'sel':'');E[id].onclick=()=>{if(!r){PK[cur+'|'+it.t]=j;it.o.forEach((_,i)=>E['o'+i]&&E['o'+i].classList.toggle('sel',i==j))}}});
  const L=i=>T('x'+i,exl(it.ex[i]),800,640+i*95,'m');
  return[()=>{clr();T('t',M(it.t),800,300,'m '+(big||'big'));Q(q);bt(0)},()=>{if(it.t2)T('t',M(it.t2));bt(1);L(0)},...it.ex.slice(1).map((_,i)=>()=>L(i+1))]})}
 const sp={1:[750,300],2:[1150,300],3:[750,620],4:[1250,620]};
@@ -187,7 +189,7 @@ const SC=[
 return[r(0,'a(b+c)=ab+ac','Ausmultiplizieren: einer mit allen'),r(1,'ab+ac=a(b+c)','Ausklammern: gemeinsamen Faktor herausziehen'),r(2,'(a+b)(c+d)=ac+ad+bc+bd','Zwei Summen: jeder mit jedem'),()=>T('sg','Struktur erkennen → multiplizieren / ausklammern → anschließend zusammenfassen',800,760,'strat')]})()}
 ];
 function ui(){$('ti').textContent=(cur+1)+' · '+SC[cur].t;$('ct').textContent=`Szene ${cur+1}/${SC.length} · Schritt ${si+1}/${SC[cur].s.length}`}
-function run(n,k,an){TM.forEach(clearTimeout);TM=[];st.innerHTML='';for(const d in E)delete E[d];cur=n;si=k;const s=SC[n].s;I=1;st.classList.add('i');
+function run(n,k,an){if(an&&!k)for(const x in PK)if(x.startsWith(n+'|'))delete PK[x];TM.forEach(clearTimeout);TM=[];st.innerHTML='';for(const d in E)delete E[d];cur=n;si=k;const s=SC[n].s;I=1;st.classList.add('i');
  for(let i=0;i<=k;i++){if(an&&i==k){I=0;void st.offsetWidth;st.classList.remove('i')}s[i]()}
  I=0;void st.offsetWidth;st.classList.remove('i');ui()}
 const next=()=>{if(si<SC[cur].s.length-1){si++;SC[cur].s[si]();ui()}else if(cur<SC.length-1)run(cur+1,0,1)};
