@@ -483,9 +483,8 @@ table.tb tr.arr th{background:var(--ink);border-bottom:0}
     <h3>Am Rechner (fx-87DE X, Anwendung Verteilungen)</h3>
     <ul>
       <li><b>Kumulierte Normalverteilung:</b> Untere Grenze, Obere Grenze, <i>σ</i>, <i>μ</i> (σ vor μ). Ergebnis: <span class="mf"><i>P</i>(Untere ≤ <i>X</i> ≤ Obere)</span>.</li>
-      <li><b>Inverse Normalverteilung:</b> Fläche, <i>σ</i>, <i>μ</i>. Die Fläche ist die Wahrscheinlichkeit <b>links</b> von der gesuchten Grenze. Probe: Fläche 0,5 liefert <i>μ</i>.</li>
+      <li><b>Kumulierte Binomialverteilung:</b> liefert <span class="mf"><i>P</i>(<i>Y</i> ≤ <i>k</i>)</span> für <i>n</i> und <i>p</i>. Daraus folgt <span class="mf"><i>P</i>(<i>Y</i> ≥ <i>k</i>) = 1 − <i>P</i>(<i>Y</i> ≤ <i>k</i> − 1)</span>.</li>
       <li>Bei einseitigen Wahrscheinlichkeiten ersetzt du die fehlende Grenze durch einen weit entfernten Wert, zum Beispiel <span class="mf"><i>μ</i> − 5<i>σ</i></span> oder <span class="mf"><i>μ</i> + 5<i>σ</i></span>.</li>
-      <li>Für <span class="mf"><i>z</i></span>: Inverse Normalverteilung mit <i>σ</i> = 1 und <i>μ</i> = 0. Dann gilt <span class="mf"><i>c</i> = <i>μ</i> + <i>z</i> · <i>σ</i></span>.</li>
     </ul>
 
     <h3>Sigma-Regeln</h3>
@@ -502,7 +501,16 @@ table.tb tr.arr th{background:var(--ink);border-bottom:0}
     <h3>Rückwärts rechnen</h3>
     <ul>
       <li>Aus einem Intervall <span class="mf">[<i>a</i> ; <i>b</i>]</span> um <i>μ</i> mit bekannter Wahrscheinlichkeit: <span class="mf"><i>μ</i> = (<i>a</i> + <i>b</i>) : 2</span> und <span class="mf"><i>kσ</i> = (<i>b</i> − <i>a</i>) : 2</span>.</li>
+      <li>Ist <i>σ</i> bekannt und ein Intervallrand gegeben, ist <i>μ</i> um <span class="mf"><i>kσ</i></span> vom Rand entfernt. Prüfe, auf welcher Seite von <i>μ</i> der Rand liegt.</li>
+      <li>Grenze <i>c</i> mit einseitiger Randfläche: Bei <span class="mf"><i>P</i>(<i>X</i> ≤ <i>c</i>) = 0,025</span> liegen außerhalb von <span class="mf"><i>μ</i> ± <i>kσ</i></span> insgesamt 0,05, also gehört <i>c</i> zu <span class="mf"><i>μ</i> − 1,96<i>σ</i></span>.</li>
       <li>Bei <span class="mf"><i>P</i>(<i>X</i> ≤ <i>c</i>) = 0,95</span> liegen rechts 0,05. Das symmetrische Intervall <span class="mf"><i>μ</i> ± <i>kσ</i></span> hat dann <span class="mf">1 − 2 · 0,05 = 0,90</span>, also <span class="mf"><i>k</i> = 1,64</span>.</li>
+    </ul>
+
+    <h3>Normal- und Binomialverteilung</h3>
+    <ul>
+      <li>Erst <i>p</i> für ein einzelnes Stück mit der Normalverteilung bestimmen, dann ist die Anzahl <i>Y</i> der passenden Stücke binomialverteilt mit <span class="mf"><i>Y</i> ~ B(<i>n</i> ; <i>p</i>)</span>.</li>
+      <li>„Mindestens <i>k</i>“: <span class="mf"><i>P</i>(<i>Y</i> ≥ <i>k</i>) = 1 − <i>P</i>(<i>Y</i> ≤ <i>k</i> − 1)</span>. „Höchstens <i>k</i>“: <span class="mf"><i>P</i>(<i>Y</i> ≤ <i>k</i>)</span>. Bereich: <span class="mf"><i>P</i>(<i>a</i> ≤ <i>Y</i> ≤ <i>b</i>) = <i>P</i>(<i>Y</i> ≤ <i>b</i>) − <i>P</i>(<i>Y</i> ≤ <i>a</i> − 1)</span>.</li>
+      <li>Bei mindestens einem Treffer: <span class="mf"><i>P</i>(<i>Y</i> ≥ 1) = 1 − (1 − <i>p</i>)<sup><i>n</i></sup></span>. Aus <span class="mf">1 − (1 − <i>p</i>)<sup><i>n</i></sup> ≥ <i>q</i></span> folgt <span class="mf"><i>n</i> ≥ ln(1 − <i>q</i>) : ln(1 − <i>p</i>)</span>.</li>
     </ul>
   </div>
 </div>
@@ -987,8 +995,9 @@ const ART=(function(){
     sigma(){
       return artWrap(base+area(-1,1,"#1f6fb2",.36)+area(-2,-1,"#1f6fb2",.18)+area(1,2,"#1f6fb2",.18)+bell()+artTxt(150,86,17,"#12233f","0,683")+artTxt(74,128,14,"#12233f","−σ")+artTxt(226,128,14,"#12233f","+σ")+artTxt(150,128,14,"#12233f","μ"));
     },
-    grenze(){
-      return artWrap(base+area(-3.6,.9,"#1f6fb2",.3)+bell()+'<path d="M'+bm(.9,0)[0]+' 116V'+bm(.9,phi(.9,0,1))[1]+'" stroke="#9b2c1f" stroke-width="2.4"/><circle cx="'+bm(.9,0)[0]+'" cy="116" r="5.5" fill="#d1432d" stroke="#fff" stroke-width="2"/>'+artTxt(bm(.9,0)[0]+4,130,15,"#9b2c1f",'<tspan font-style="italic">c</tspan> = ?')+artTxt(104,96,16,"#12233f","0,90"));
+    binom(){
+      let bars="";for(let k=0;k<=12;k++){const h=binPmf(12,.5,k)*380;bars+='<rect x="'+(44+k*17)+'" y="'+(116-h).toFixed(1)+'" width="13" height="'+h.toFixed(1)+'" fill="#1f6fb2" fill-opacity="'+(k>=8?".5":".26")+'"/>';}
+      return artWrap(base+bars+'<path d="'+cd((x)=>phi(x,0,1),-3.6,3.6,(x,y)=>[152.5+29.4*x,116-219.6*y],120)+'" stroke="#d9730d" stroke-width="3.2" fill="none" stroke-linecap="round"/>'+artTxt(236,34,16,"#12233f",'<tspan font-style="italic">B</tspan>(<tspan font-style="italic">n</tspan> ; <tspan font-style="italic">p</tspan>)'));
     },
     umkehr(){
       return artWrap(base+area(-1.3,1.3,"#d9730d",.28)+bell()+'<path d="M'+bm(-1.3,0)[0]+' 100H'+bm(1.3,0)[0]+'" stroke="#9b2c1f" stroke-width="2.4"/>'+artTxt(150,92,16,"#9b2c1f","0,95")+artTxt(150,24,20,"#12233f",'<tspan font-style="italic">σ</tspan> = ?'));
@@ -1010,7 +1019,7 @@ function showHalle(){
   const wrap=div("wrap"),tiles=div("tiles");
   const MAIN=TR.filter(t=>!t.optional),OPT=TR.filter(t=>t.optional),N=MAIN.length,nDone=MAIN.filter(t=>DAY.done[t.id]).length,all=nDone===N;
   const head=div("hhead"+(all?" done":""));
-  head.innerHTML='<div><div class="kap">Mathematik Q13 · II</div><h2>Übungshalle Normalverteilung</h2><p>Sieben Trainer rund um Dichtefunktion, Glockenkurve, Wahrscheinlichkeiten und Sigma-Regeln. Such dir einen aus. Eine Stufe öffnet sich, sobald dir eine Aufgabe sicher gelingt. Den Taschenrechner brauchst du in den Trainern „Wahrscheinlichkeiten“ und „Grenze zur Wahrscheinlichkeit“.</p></div>'+
+  head.innerHTML='<div><div class="kap">Mathematik Q13 · II</div><h2>Übungshalle Normalverteilung</h2><p>Sieben Trainer rund um Dichtefunktion, Glockenkurve, Wahrscheinlichkeiten, Binomialverteilung und Sigma-Regeln. Such dir einen aus. Eine Stufe öffnet sich, sobald dir eine Aufgabe sicher gelingt. Den Taschenrechner brauchst du in den Trainern „Wahrscheinlichkeiten“ und „Normal- und Binomialverteilung“.</p></div>'+
     '<div class="dg"><span class="tx" aria-live="polite">'+(all?'✓ Tagesziel erreicht – alle sieben Trainer bearbeitet.':'Heute: <b>'+nDone+' von '+N+'</b> Trainern bearbeitet')+'</span><span class="segs" role="img" aria-label="'+nDone+' von '+N+' Trainern bearbeitet">'+MAIN.map(t=>'<span class="seg'+(DAY.done[t.id]?' on':'')+'"></span>').join("")+'</span></div>';
   wrap.appendChild(head);
   MAIN.forEach(tr=>{
@@ -1615,13 +1624,25 @@ TR.push({
 const P6S=[[20,2],[50,5],[100,10],[8,1.5],[30,4],[12,2],[500,25],[0,3],[70,6],[15,.5]];
 TR.push({
   id:"umkehr",name:"Sigma-Regeln umkehren",art:"umkehr",
-  blurb:"Aus Intervall und Wahrscheinlichkeit auf σ und μ schließen.",
-  levels:[{n:"σ aus dem Intervall"},{n:"μ und σ aus dem Intervall"},{n:"1,64σ, 1,96σ, 2,58σ"}],
+  blurb:"Aus Wahrscheinlichkeit und Intervall auf σ, μ oder eine Grenze c schließen.",
+  levels:[{n:"σ aus dem Intervall"},{n:"μ aus einem Intervallrand"},{n:"Grenze c, σ, μ mit 1,64σ, 1,96σ, 2,58σ"}],
   start(T,lvl,stuetz){
     const eff=stuetz?Math.max(1,lvl-1):lvl,easy=stuetz&&lvl===1;
     const pp=R(P6S),m=pp[0],s=pp[1];
     if(eff===1){
       const k=R(easy?[1,2]:[1,2,3]),a=m-k*s,b=m+k*s;
+      if(!easy&&Math.random()<.45){
+        const d=k*s,out=Math.random()<.4,Pq=out?1-KS[k]:KS[k];
+        numTask(T,{
+          prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>(|<i>X</i> − "+MU+"| "+(out?"&gt;":"≤")+" "+mnum(d,2)+") ≈ "+mnum(Pq,3))+". Bestimme <i class='m'>σ</i>.",
+          reveal:(host)=>drawIn(host,bellOpts(m,s,out?[[m-4*s,a,"#d9730d",.34],[b,m+4*s,"#d9730d",.34]]:[[a,b,"#1f6fb2",.3]],{cap:"Die Glocke mit dem gefundenen σ."})),
+          fields:[{label:M(SG+" ="),ans:s,tol:Math.max(.02,.01*s),aria:"Wert von σ",dec:2}],
+          msg:(v)=>absOK(v,d,.02)?"Das ist der Abstand "+M(mnum(d,2))+" der Grenzen von "+M(MU)+", also "+M("<i>k</i>"+SG)+" mit "+M("<i>k</i> = "+k)+". Teile noch durch "+k+".":"Die Betragsschreibweise "+M("|<i>X</i> − "+MU+"| ≤ "+mnum(d,2))+" bedeutet "+M(MU+" − "+mnum(d,2)+" ≤ <i>X</i> ≤ "+MU+" + "+mnum(d,2))+". "+(out?"Außerhalb liegen "+M(mnum(Pq,3))+", im Intervall also "+M("1 − "+mnum(Pq,3)+" = "+mnum(KS[k],3))+". ":"")+"Die Wahrscheinlichkeit "+mnum(KS[k],3)+" gehört zu "+M(MU+" ± "+k+SG)+".",
+          okHtml:M((out?"1 − "+mnum(Pq,3)+" = "+mnum(KS[k],3)+" ⇒ ":"")+MU+" ± "+k+SG+" mit "+k+SG+" = "+mnum(d,2)+" ⇒ "+SG+" = "+mnum(s,2)),
+          hints:[(out?"Die Wahrscheinlichkeit "+M(mnum(Pq,3))+" gehört zum Rand außerhalb. Im Intervall liegen "+M("1 − "+mnum(Pq,3)+" = "+mnum(KS[k],3))+". ":"")+"Die Wahrscheinlichkeit "+M(mnum(KS[k],3))+" gehört zu "+M(MU+" ± "+k+SG)+". Zu welchem <i>k</i>?","Der Betrag "+M("|<i>X</i> − "+MU+"| ≤ "+mnum(d,2))+" beschreibt das Intervall "+M("["+MU+" − "+mnum(d,2)+" ; "+MU+" + "+mnum(d,2)+"]")+". Es ist also "+M(k+SG+" = "+mnum(d,2))+".","Löse "+M(k+SG+" = "+mnum(d,2))+" nach "+M(SG)+" auf."]
+        });
+        return;
+      }
       numTask(T,{
         prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>("+mnum(a,2)+" ≤ <i>X</i> ≤ "+mnum(b,2)+") ≈ "+mnum(KS[k],3))+". Bestimme <i class='m'>σ</i>.",
         reveal:(host)=>drawIn(host,bellOpts(m,s,[[a,b,"#1f6fb2",.3]],{cap:"Die Glocke mit dem gefundenen σ."})),
@@ -1631,115 +1652,218 @@ TR.push({
         hints:["Die Wahrscheinlichkeit "+M(mnum(KS[k],3))+" gehört zu einer der Sigma-Regeln. Zu welchem <i>k</i> in "+M(MU+" ± <i>k</i>"+SG)+"?","Das Intervall hat die Form "+M("["+MU+" − "+k+SG+" ; "+MU+" + "+k+SG+"]")+". Die obere Grenze ist "+M(mnum(b,2)),"Es gilt "+M(MU+" + "+k+SG+" = "+mnum(b,2))+". Löse nach "+M(SG)+" auf."]
       });
     }else if(eff===2){
-      const k=R(easy?[1,2]:[1,2,3]),a=m-k*s,b=m+k*s;
+      const k=R([1,2,3]),right=Math.random()<.5,c=right?m+k*s:m-k*s,P=KS[k]/2;
+      const pt=right?"<i>P</i>("+MU+" ≤ <i>X</i> ≤ "+mnum(c,2)+")":"<i>P</i>("+mnum(c,2)+" ≤ <i>X</i> ≤ "+MU+")";
       numTask(T,{
-        prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt. Es gilt "+M("<i>P</i>("+mnum(a,2)+" ≤ <i>X</i> ≤ "+mnum(b,2)+") ≈ "+mnum(KS[k],3))+", und das Intervall liegt symmetrisch um <i class='m'>μ</i>. Bestimme <i class='m'>μ</i> und <i class='m'>σ</i>.",
-        reveal:(host)=>drawIn(host,bellOpts(m,s,[[a,b,"#1f6fb2",.3]],{cap:"Die Glocke mit den gefundenen Werten."})),
-        fields:[{label:M(MU+" ="),ans:m,tol:.02,aria:"Wert von μ",dec:2},{label:M(SG+" ="),ans:s,tol:Math.max(.02,.01*s),aria:"Wert von σ",dec:2}],
-        msg:(v,ok)=>(!ok[1]&&absOK(v[1],(b-a),.02))?"Das ist die ganze Breite des Intervalls. Sie ist "+M("2<i>k</i>"+SG)+".":(!ok[1]&&absOK(v[1],(b-a)/2,.02)&&k>1)?"Das ist <i>k</i>·<i>σ</i>. Teile noch durch <i>k</i> = "+k+".":"<i>μ</i> ist die Mitte des Intervalls. Die Wahrscheinlichkeit "+mnum(KS[k],3)+" gehört zu "+M(MU+" ± "+k+SG)+".",
-        okHtml:M(MU+" = ("+mnum(a,2)+" + "+mnum(b,2)+") : 2 = "+mnum(m,2)+"; "+k+SG+" = "+mnum(k*s,2)+" ⇒ "+SG+" = "+mnum(s,2)),
-        hints:["Die Wahrscheinlichkeit "+M(mnum(KS[k],3))+" gehört zu "+M(MU+" ± <i>k</i>"+SG)+". Welches <i>k</i> ist das?","<i>μ</i> liegt genau in der Mitte des Intervalls.","Die halbe Breite des Intervalls ist "+M("<i>k</i>"+SG)+". Teile durch <i>k</i>."]
+        prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(SG+" = "+mnum(s,2))+". Es gilt "+M(pt+" ≈ "+mnum(P,4))+". Bestimme <i class='m'>μ</i>.",
+        reveal:(host)=>drawIn(host,bellOpts(m,s,[right?[m,c,"#1f6fb2",.3]:[c,m,"#1f6fb2",.3]],{marks:[{x:m,y:phi(m,m,s),color:"#d1432d",t:"μ = "+mnum(m,2),dy:-12}],cap:"Die Glocke mit dem gefundenen μ."})),
+        fields:[{label:M(MU+" ="),ans:m,tol:.02,aria:"Wert von μ",dec:2}],
+        msg:(v)=>absOK(v,c,.02)?"Das ist der Rand "+M(mnum(c,2))+", nicht "+M(MU)+". Der Abstand von "+M(MU)+" zum Rand beträgt "+M(k+SG+" = "+mnum(k*s,2))+".":absOK(v,right?c+k*s:c-k*s,.02)?"Prüfe die Richtung: "+(right?"Der Rand "+M(mnum(c,2))+" liegt <b>rechts</b> von "+M(MU)+". Also liegt "+M(MU)+" links vom Rand.":"Der Rand "+M(mnum(c,2))+" liegt <b>links</b> von "+M(MU)+". Also liegt "+M(MU)+" rechts vom Rand."):"Die Fläche "+mnum(P,4)+" ist die Hälfte von "+mnum(KS[k],3)+". Sie gehört zu "+M(MU+" bis "+MU+" "+(right?"+":"−")+" "+k+SG)+". Der Abstand von "+M(MU)+" zum Rand ist also "+M(k+SG+" = "+mnum(k*s,2))+".",
+        okHtml:M(mnum(P,4)+" · 2 = "+mnum(KS[k],3)+" ⇒ "+k+SG+" = "+mnum(k*s,2)+" ⇒ "+MU+" = "+mnum(c,2)+(right?" − ":" + ")+mnum(k*s,2)+" = "+mnum(m,2)),
+        hints:["Die Fläche "+M(mnum(P,4))+" ist die Hälfte von "+M(mnum(KS[k],3))+". Das gehört zu "+M(MU+" ± "+k+SG)+" mit "+M("<i>k</i> = "+k)+".","Das markierte Intervall reicht von "+M(MU)+" bis zum Rand "+M(mnum(c,2))+" "+(right?"(nach rechts)":"(nach links)")+". Der Abstand ist "+M(k+SG+" = "+k+" · "+mnum(s,2)+" = "+mnum(k*s,2))+".","Der Rand liegt "+(right?"rechts":"links")+" von "+M(MU)+": "+M(MU+" = "+mnum(c,2)+(right?" − ":" + ")+mnum(k*s,2))+"."]
       });
     }else{
-      const pr=R([.90,.95,.99]),kk=KZ[pr],ty=R(["sym","one"]);
-      if(ty==="sym"){
-        const c=kk*s,a=m-c,b=m+c;
-        numTask(T,{
-          prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>("+mnum(a,2)+" ≤ <i>X</i> ≤ "+mnum(b,2)+") ≈ "+f2(pr))+". Bestimme <i class='m'>σ</i> auf zwei Nachkommastellen.",
-          reveal:(host)=>drawIn(host,bellOpts(m,s,[[a,b,"#1f6fb2",.3]],{cap:"Die Glocke mit dem gefundenen σ."})),
-          fields:[{label:M(SG+" ≈"),ans:s,ok:(v)=>relOK(v,s,.025),aria:"Wert von σ",dec:2}],
-          msg:(v)=>relOK(v,c,.03)?"Das ist <i>k</i>·<i>σ</i>, also der Abstand der Grenzen von <i>μ</i>. Teile noch durch "+M(mnum(kk,2))+".":"Zu "+Math.round(pr*100)+" % gehört der Faktor "+M(mnum(kk,2))+". Es gilt "+M(mnum(kk,2)+SG+" = "+mnum(b,2)+" − "+mnum(m,2))+".",
-          okHtml:M(mnum(kk,2)+SG+" = "+mnum(c,2)+" ⇒ "+SG+" = "+mnum(c,2)+" : "+mnum(kk,2)+" ≈ "+mnum(s,2)),
-          hints:["Die Faktoren der Sigma-Regeln: 90 % → 1,64 · 95 % → 1,96 · 99 % → 2,58.","Das Intervall ist "+M("["+MU+" − "+mnum(kk,2)+SG+" ; "+MU+" + "+mnum(kk,2)+SG+"]")+". Der Abstand von "+M(MU)+" zur oberen Grenze ist "+M(mnum(b,2)+" − "+mnum(m,2)+" = "+mnum(c,2))+".","Löse "+M(mnum(kk,2)+" · "+SG+" = "+mnum(c,2))+" nach "+M(SG)+" auf."]
-        });
+      const pr=R([.90,.95,.99]),kk=KZ[pr],tl=(1-pr)/2,kt=mnum(kk,2),pc=f2(pr),big=mnum(1-tl,3);
+      let ty=R(["cL","cR","cM","sAbs","sOut","sTail","mTail","mTailL","tol"]);
+      if(ty==="tol"&&m<=0)ty="sAbs";
+      const tolS=Math.max(.02,.012*s),dd=kk*s;
+      let sp;
+      if(ty==="cL"||ty==="cR"||ty==="cM"){
+        const c=ty==="cL"?m-dd:m+dd;
+        const ev=ty==="cL"?"<i>P</i>(<i>X</i> ≤ <i>c</i>) = "+mnum(tl,3):ty==="cR"?"<i>P</i>(<i>X</i> ≥ <i>c</i>) = "+mnum(tl,3):"<i>P</i>("+MU+" ≤ <i>X</i> ≤ <i>c</i>) = "+mnum(pr/2,3);
+        sp={prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+" und "+M(SG+" = "+mnum(s,2))+". Bestimme mit den Sigma-Regeln die Grenze <i class='m'>c</i> so, dass "+M(ev)+" gilt.",
+          f:{label:M("<i>c</i> ="),ans:c,tol:tolS,aria:"Grenze c",dec:2},
+          shade:ty==="cL"?[[m-4*s,c,"#1f6fb2",.3]]:ty==="cR"?[[c,m+4*s,"#1f6fb2",.3]]:[[m,c,"#1f6fb2",.3]],mark:{x:c,y:0,r:6,color:"#d1432d",t:"c = "+mnum(c,2),dy:-14},
+          msg:(v)=>absOK(v,2*m-c,tolS)?"Das ist die Grenze auf der <b>anderen</b> Seite von "+M(MU)+". Prüfe, ob "+M("<i>c</i>")+" links oder rechts von "+M(MU)+" liegen muss.":(ty==="cM"?"Zu "+M("<i>P</i>("+MU+" ≤ <i>X</i> ≤ <i>c</i>) = "+mnum(pr/2,3))+" gehört die Hälfte von "+M(pc)+", also "+M(MU+" bis "+MU+" + "+kt+SG)+".":"Außerhalb von "+M(MU+" ± "+kt+SG)+" liegen "+M("1 − "+pc+" = "+f2(1-pr))+", auf jeder Seite die Hälfte "+M(mnum(tl,3))+". Daher ist "+M("<i>c</i> = "+MU+(ty==="cL"?" − ":" + ")+kt+SG)+"."),
+          ok:M((ty==="cM"?mnum(pr/2,3)+" · 2 = "+pc:mnum(tl,3)+" · 2 = "+f2(1-pr)+" ⇒ innen "+pc)+" ⇒ <i>k</i> = "+kt+" ⇒ <i>c</i> = "+mnum(m,2)+(ty==="cL"?" − ":" + ")+kt+" · "+mnum(s,2)+" = "+mnum(c,2)),
+          hints:[ty==="cM"?"Die Fläche "+M(mnum(pr/2,3))+" ist die Hälfte von "+M(pc)+". Zu "+M(pc)+" gehört "+M(MU+" ± "+kt+SG)+".":"Zu "+M(pc)+" gehört das symmetrische Intervall "+M(MU+" ± "+kt+SG)+". Außerhalb liegen "+M(f2(1-pr))+", auf jeder Seite die Hälfte, also "+M(mnum(tl,3))+".","Die Grenze "+M("<i>c</i>")+" liegt "+(ty==="cL"?"links":"rechts")+" von "+M(MU)+" im Abstand "+M(kt+SG)+" = "+M(kt+" · "+mnum(s,2)+" = "+mnum(dd,3))+".","Rechne "+M(mnum(m,2)+(ty==="cL"?" − ":" + ")+mnum(dd,3))+"."]};
+      }else if(ty==="sAbs"||ty==="sOut"){
+        const out=ty==="sOut",Pq=out?1-pr:pr;
+        sp={prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>(|<i>X</i> − "+MU+"| "+(out?"&gt;":"≤")+" "+mnum(dd,2)+") ≈ "+f2(Pq))+". Bestimme <i class='m'>σ</i> auf zwei Nachkommastellen.",
+          f:{label:M(SG+" ≈"),ans:s,ok:(v)=>relOK(v,s,.025),aria:"Wert von σ",dec:2},
+          shade:out?[[m-4*s,m-dd,"#d9730d",.34],[m+dd,m+4*s,"#d9730d",.34]]:[[m-dd,m+dd,"#1f6fb2",.3]],
+          msg:(v)=>relOK(v,dd,.03)?"Das ist "+M(kt+SG)+", also der Abstand der Grenzen von "+M(MU)+". Teile noch durch "+M(kt)+".":(out?"Außerhalb liegen "+M(f2(Pq))+", im Intervall also "+M("1 − "+f2(Pq)+" = "+pc)+". ":"")+"Zu "+pc+" gehört der Faktor "+M(kt)+". Es gilt "+M(kt+SG+" = "+mnum(dd,2))+".",
+          ok:M((out?"1 − "+f2(Pq)+" = "+pc+" ⇒ ":"")+kt+SG+" = "+mnum(dd,2)+" ⇒ "+SG+" = "+mnum(dd,2)+" : "+kt+" ≈ "+mnum(s,2)),
+          hints:["Die Faktoren der Sigma-Regeln: 90 % → 1,64 · 95 % → 1,96 · 99 % → 2,58."+(out?" Die Wahrscheinlichkeit "+M(f2(Pq))+" gehört zum Rand, im Intervall liegen "+M(pc)+".":""),"Der Betrag "+M("|<i>X</i> − "+MU+"| ≤ "+mnum(dd,2))+" bedeutet "+M(MU+" ± "+mnum(dd,2))+". Das ist "+M(kt+SG)+".","Löse "+M(kt+" · "+SG+" = "+mnum(dd,2))+" nach "+M(SG)+" auf."]};
+      }else if(ty==="sTail"){
+        const c=m+dd;
+        sp={prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>(<i>X</i> ≥ "+mnum(c,2)+") ≈ "+mnum(tl,3))+". Bestimme <i class='m'>σ</i> auf zwei Nachkommastellen.",
+          f:{label:M(SG+" ≈"),ans:s,ok:(v)=>relOK(v,s,.025),aria:"Wert von σ",dec:2},
+          shade:[[c,m+4*s,"#1f6fb2",.3]],
+          msg:(v)=>relOK(v,dd,.03)?"Das ist "+M(kt+SG)+", also der Abstand von "+M(MU)+" zur Grenze. Teile noch durch "+M(kt)+".":"Die Randfläche "+M(mnum(tl,3))+" ist die Hälfte von "+M(f2(1-pr))+". Im symmetrischen Intervall "+M(MU+" ± <i>k</i>"+SG)+" liegen also "+M(pc)+", das gehört zu "+M("<i>k</i> = "+kt)+".",
+          ok:M(mnum(tl,3)+" · 2 = "+f2(1-pr)+" ⇒ innen "+pc+" ⇒ <i>k</i> = "+kt+" ⇒ "+kt+SG+" = "+mnum(c,2)+" − "+mnum(m,2)+" = "+mnum(dd,2)+" ⇒ "+SG+" ≈ "+mnum(s,2)),
+          hints:["Rechts von "+M(mnum(c,2))+" liegt "+M(mnum(tl,3))+". Links von "+M(MU+" − <i>k</i>"+SG)+" liegt ebenso viel.","Das symmetrische Intervall "+M(MU+" ± <i>k</i>"+SG)+" hat dann "+M("1 − 2 · "+mnum(tl,3)+" = "+pc)+". Dazu gehört "+M("<i>k</i> = "+kt)+".","Es gilt "+M(kt+SG+" = "+mnum(c,2)+" − "+mnum(m,2)+" = "+mnum(dd,2))+". Löse nach "+M(SG)+" auf."]};
+      }else if(ty==="mTail"||ty==="mTailL"){
+        const lowTail=ty==="mTail",c=lowTail?m+dd:m-dd,Pq=lowTail?tl:1-tl;
+        sp={prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(SG+" = "+mnum(s,2))+". Es gilt "+M("<i>P</i>(<i>X</i> ≥ "+mnum(c,2)+") ≈ "+mnum(Pq,3))+". Bestimme <i class='m'>μ</i>.",
+          f:{label:M(MU+" ≈"),ans:m,tol:tolS,aria:"Wert von μ",dec:2},
+          shade:[[c,m+4*s,"#1f6fb2",.3]],mark:{x:m,y:phi(m,m,s),color:"#d1432d",t:"μ = "+mnum(m,2),dy:-12},
+          msg:(v)=>absOK(v,c,tolS)?"Das ist die Grenze "+M(mnum(c,2))+", nicht "+M(MU)+". Der Abstand von "+M(MU)+" zur Grenze beträgt "+M(kt+SG+" = "+mnum(dd,2))+".":absOK(v,lowTail?c+dd:c-dd,tolS)?"Prüfe die Richtung: "+(lowTail?"Rechts von "+M(mnum(c,2))+" liegt nur eine kleine Fläche, also liegt "+M(mnum(c,2))+" rechts von "+M(MU)+".":"Rechts von "+M(mnum(c,2))+" liegt fast alles, also liegt "+M(mnum(c,2))+" links von "+M(MU)+"."):"Die Randfläche "+(lowTail?M(mnum(tl,3)):M(mnum(tl,3))+" (links)")+" gehört zu "+M(MU+(lowTail?" + ":" − ")+kt+SG)+". Der Abstand von "+M(MU)+" zur Grenze ist "+M(kt+SG+" = "+mnum(dd,2))+".",
+          ok:M((lowTail?"":"1 − "+mnum(Pq,3)+" = "+mnum(tl,3)+" links ⇒ ")+"<i>k</i> = "+kt+" ⇒ "+MU+" = "+mnum(c,2)+(lowTail?" − ":" + ")+kt+" · "+mnum(s,2)+" = "+mnum(m,2)),
+          hints:[lowTail?"Rechts von "+M(mnum(c,2))+" liegt die Randfläche "+M(mnum(tl,3))+". Sie gehört zu "+M(MU+" + "+kt+SG)+" (jede Seite von "+M(MU+" ± "+kt+SG)+" hat die Hälfte von "+M(f2(1-pr))+").":"Rechts von "+M(mnum(c,2))+" liegen "+M(big)+". Dann liegt links davon die Randfläche "+M(mnum(tl,3))+": "+M(mnum(c,2)+" = "+MU+" − "+kt+SG)+".","Der Abstand von "+M(MU)+" zur Grenze ist "+M(kt+SG+" = "+kt+" · "+mnum(s,2)+" = "+mnum(dd,2))+".","Die Grenze liegt "+(lowTail?"rechts":"links")+" von "+M(MU)+": "+M(MU+" = "+mnum(c,2)+(lowTail?" − ":" + ")+mnum(dd,2))+"."]};
       }else{
-        const P1=R([[.95,1.64],[.975,1.96],[.995,2.58]]),c=m+P1[1]*s;
-        numTask(T,{
-          prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>(<i>X</i> ≤ "+mnum(c,2)+") ≈ "+mnum(P1[0],3))+". Bestimme <i class='m'>σ</i> auf zwei Nachkommastellen.",
-          reveal:(host)=>drawIn(host,bellOpts(m,s,[[m-4*s,c,"#1f6fb2",.3]],{cap:"Die Glocke mit dem gefundenen σ."})),
-          fields:[{label:M(SG+" ≈"),ans:s,ok:(v)=>relOK(v,s,.025),aria:"Wert von σ",dec:2}],
-          msg:(v)=>relOK(v,c-m,.03)?"Das ist <i>k</i>·<i>σ</i>, also der Abstand von <i>μ</i> zur Grenze. Teile noch durch <i>k</i>.":"Rechts von der Grenze liegen "+M("1 − "+mnum(P1[0],3)+" = "+mnum(1-P1[0],3))+". Das sind die Hälfte der Randfläche des symmetrischen Intervalls "+M(MU+" ± <i>k</i>"+SG)+". Welche Wahrscheinlichkeit gehört dann zu diesem Intervall?",
-          okHtml:M("1 − "+mnum(P1[0],3)+" = "+mnum(1-P1[0],3))+": Randfläche außen "+M("2 · "+mnum(1-P1[0],3)+" = "+mnum(2*(1-P1[0]),2))+", also gehört "+M(MU+" ± "+mnum(P1[1],2)+SG)+" zu "+M(mnum(1-2*(1-P1[0]),2))+". "+M(mnum(P1[1],2)+SG+" = "+mnum(c-m,2)+" ⇒ "+SG+" ≈ "+mnum(s,2)),
-          hints:["Rechts von der Grenze liegt die Randfläche "+M("1 − "+mnum(P1[0],3)+" = "+mnum(1-P1[0],3))+". Links von "+M(MU+" − <i>k</i>"+SG)+" liegt ebenso viel.","Das symmetrische Intervall "+M(MU+" ± <i>k</i>"+SG)+" hat dann die Wahrscheinlichkeit "+M("1 − 2 · "+mnum(1-P1[0],3)+" = "+mnum(1-2*(1-P1[0]),2))+". Welcher Faktor <i>k</i> gehört dazu?",M("<i>k</i> = "+mnum(P1[1],2))+": Es gilt "+M(mnum(P1[1],2)+" · "+SG+" = "+mnum(c,2)+" − "+mnum(m,2)+" = "+mnum(c-m,2))+"."]
-        });
+        const d=Math.round(dd*100)/100,sg=d/kk;
+        sp={prompt:"Die Masse (in Gramm) von Packungen ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Die Packungen sollen mit einer Wahrscheinlichkeit von mindestens "+Math.round(pr*100)+" % im Toleranzbereich "+M("["+mnum(m-d,2)+" ; "+mnum(m+d,2)+"]")+" liegen. Wie groß darf <i class='m'>σ</i> höchstens sein? Runde auf zwei Nachkommastellen.",
+          f:{label:M(SG+" ≤"),ans:sg,ok:(v)=>relOK(v,sg,.025),aria:"größtes σ",dec:2},
+          shade:[[m-d,m+d,"#1f6fb2",.3]],
+          msg:(v)=>relOK(v,d,.03)?"Das ist der halbe Toleranzbereich "+M(mnum(d,2))+", also "+M(kt+SG)+". Teile noch durch "+M(kt)+".":"Zu "+pc+" gehört "+M(MU+" ± "+kt+SG)+". Dieses Intervall darf höchstens so breit sein wie der Toleranzbereich: "+M(kt+SG+" ≤ "+mnum(d,2))+".",
+          ok:M("["+mnum(m-d,2)+" ; "+mnum(m+d,2)+"] = "+MU+" ± "+mnum(d,2)+" ⇒ "+kt+SG+" ≤ "+mnum(d,2)+" ⇒ "+SG+" ≤ "+mnum(d,2)+" : "+kt+" ≈ "+mnum(sg,2)),
+          hints:["Zu "+pc+" gehört "+M(MU+" ± "+kt+SG)+".","Der Toleranzbereich ist "+M(MU+" ± "+mnum(d,2))+". Das Intervall "+M(MU+" ± "+kt+SG)+" muss hineinpassen: "+M(kt+SG+" ≤ "+mnum(d,2))+".","Löse "+M(kt+SG+" = "+mnum(d,2))+" nach "+M(SG)+" auf. Je größer "+M(SG)+", desto breiter die Glocke."],
+          graphSigma:sg};
       }
+      const gs=sp.graphSigma||s;
+      numTask(T,{
+        prompt:sp.prompt,
+        reveal:(host)=>drawIn(host,bellOpts(m,gs,sp.shade.map(h=>h),{marks:sp.mark?[sp.mark]:[],cap:"Die Glocke mit dem gefundenen Wert."})),
+        fields:[sp.f],
+        msg:sp.msg,
+        okHtml:sp.ok,
+        hints:sp.hints,
+        note:"Dezimalzahlen mit Komma, auf zwei Nachkommastellen."
+      });
     }
   }
 });
 
 /* =========================================================
-   TRAINER 7 – Grenze zur Wahrscheinlichkeit (inverse Normalverteilung)
+   TRAINER 7 – Normal- und Binomialverteilung
    ========================================================= */
-function qn(p){let lo=-12,hi=12;for(let i=0;i<90;i++){const mid=(lo+hi)/2;if(Phi(mid,0,1)<p)lo=mid;else hi=mid;}return (lo+hi)/2;}
-const INV='Anwendung <b>Verteilungen</b> (MENU, 4), <b>Inverse Normalverteilung</b>. Eingabe: <b>Fläche</b>, <b>σ</b>, <b>μ</b>';
+function binPmf(n,p,k){if(k<0||k>n)return 0;let lc=0;for(let i=1;i<=k;i++)lc+=Math.log((n-k+i)/i);return Math.exp(lc+(k>0?k*Math.log(p):0)+(n-k>0?(n-k)*Math.log(1-p):0));}
+function binCdf(n,p,k){if(k<0)return 0;let s=0;for(let i=0;i<=Math.min(k,n);i++)s+=binPmf(n,p,i);return Math.min(1,s);}
+/* Kontexte: X normalverteilt, p = Wahrscheinlichkeit für ein einzelnes Stück, Y = Anzahl der passenden Stücke */
+const BN=[
+  {m:30,s:5,what:"Die Leuchtdauer (in Stunden) einer Taschenlampe",attr:"die Leuchtdauer",gt:"länger als",lt:"kürzer als",unit:"Stunden",objs:"Taschenlampen",one:"einer Taschenlampe"},
+  {m:55,s:5,what:"Die Masse (in Gramm) eines Eies vom Bauernhof",attr:"die Masse",gt:"größer als",lt:"kleiner als",unit:"Gramm",objs:"Eier",one:"einem Ei"},
+  {m:252,s:2,what:"Die Masse (in Gramm) einer Butterpackung",attr:"die Masse",gt:"größer als",lt:"kleiner als",unit:"Gramm",objs:"Butterpackungen",one:"einer Butterpackung"},
+  {m:40,s:6,what:"Die Montagezeit (in Minuten) eines Bauteils",attr:"die Montagezeit",gt:"länger als",lt:"kürzer als",unit:"Minuten",objs:"Bauteile",one:"einem Bauteil"},
+  {m:140,s:15,what:"Die Rückprallhöhe (in Zentimetern) eines Fußballs",attr:"die Rückprallhöhe",gt:"größer als",lt:"kleiner als",unit:"Zentimeter",objs:"Fußbälle",one:"einem Fußball"},
+  {m:1010,s:8,what:"Die Masse (in Gramm) eines Zuckerpakets",attr:"die Masse",gt:"größer als",lt:"kleiner als",unit:"Gramm",objs:"Zuckerpakete",one:"einem Zuckerpaket"}
+];
+function bnMake(ctx,zs){
+  const z=R(zs),c=Math.round(ctx.m+z*ctx.s),dir=R(["gt","lt"]);
+  const p=dir==="gt"?1-Phi(c,ctx.m,ctx.s):Phi(c,ctx.m,ctx.s);
+  return {ctx,c,dir,p,p3:Math.round(p*1000)/1000};
+}
+const bnCmp=(e)=>e.dir==="gt"?e.ctx.gt:e.ctx.lt;
+const bnSym=(e)=>e.dir==="gt"?">":"<";
+const bnCond=(e)=>e.ctx.attr+" "+bnCmp(e)+" "+mnum(e.c,0)+" "+e.ctx.unit;
+const bnIntro=(e)=>e.ctx.what+" ist normalverteilt mit "+M(MU+" = "+mnum(e.ctx.m,2))+" und "+M(SG+" = "+mnum(e.ctx.s,2))+".";
+function bnReveal(e){
+  const m=e.ctx.m,s=e.ctx.s;
+  return (host)=>drawIn(host,bellOpts(m,s,[e.dir==="gt"?[e.c,m+4*s,"#1f6fb2",.3]:[m-4*s,e.c,"#1f6fb2",.3]],{marks:[{x:e.c,y:0,r:6,color:"#d1432d",t:mnum(e.c,0),dy:-14}],cap:"Die markierte Fläche ist "+M("<i>p</i> ≈ "+mnum(e.p,3))+"."}));
+}
+const bnHintP=(e)=>"Bestimme zuerst die Wahrscheinlichkeit <i>p</i> für ein einzelnes Stück: "+M("<i>p</i> = <i>P</i>(<i>X</i> "+bnSym(e)+" "+mnum(e.c,0)+")")+" mit der kumulierten Normalverteilung. Die fehlende Grenze ersetzt du durch einen weit entfernten Wert, zum Beispiel "+(e.dir==="gt"?M(MU+" + 5"+SG):M(MU+" − 5"+SG))+".";
 TR.push({
-  id:"grenze",name:"Grenze zur Wahrscheinlichkeit",art:"grenze",
-  blurb:"P ist gegeben, die Grenze (oder μ oder σ) ist gesucht: inverse Normalverteilung.",
-  levels:[{n:"Linksseitige Grenze"},{n:"Rechtsseitig und Intervall"},{n:"μ oder σ gesucht"}],
+  id:"binom",name:"Normal- und Binomialverteilung",art:"binom",
+  blurb:"Erst p aus der Normalverteilung, dann die Anzahl der Treffer mit der Binomialverteilung.",
+  levels:[{n:"p bestimmen, dann Binomial"},{n:"Anteile und Bereiche"},{n:"Mindestanzahl n"}],
   start(T,lvl,stuetz){
     const eff=stuetz?Math.max(1,lvl-1):lvl,easy=stuetz&&lvl===1;
-    const pp=R(PAR),m=pp[0],s=pp[1];
     if(eff===1){
-      const p=R(easy?[.1,.9,.95,.05,.8]:[.05,.1,.2,.25,.3,.7,.75,.8,.9,.95,.975,.99]),z=qn(p),c=m+s*z;
+      let e,n,k,P2,g=0;
+      do{
+        e=bnMake(R(BN),easy?[-1,1]:[-1.5,-1,-.5,.5,1,1.5]);
+        n=R(easy?[10,12]:[10,12,15,20,25]);
+        k=Math.max(1,Math.min(n,Math.round(n*e.p)+R([-2,-1,0,1])));
+        P2=1-binCdf(n,e.p,k-1);
+        const P3=1-binCdf(n,e.p3,k-1);
+        if(P2>.08&&P2<.95&&Math.abs(P2-P3)<.0015&&e.p>.1&&e.p<.9)break;
+      }while(++g<400);
+      const cdf=(j)=>binCdf(n,e.p,j);
       numTask(T,{
-        prompt:normTxt(m,s)+" Bestimme die Grenze <i class='m'>c</i> mit "+M("<i>P</i>(<i>X</i> ≤ <i>c</i>) = "+f2(p))+". Runde auf zwei Nachkommastellen.",
-        reveal:(host)=>drawIn(host,bellOpts(m,s,[[m-4*s,c,"#1f6fb2",.3]],{marks:[{x:c,y:0,r:6,color:"#d1432d",t:"c ≈ "+mnum(c,2),dy:-14}],cap:"Links von c liegt die Fläche "+f2(p)+"."})),
-        fields:[{label:M("<i>c</i> ≈"),ans:c,tol:Math.max(.011,.004*s),aria:"Grenze c",dec:2}],
-        note:"Dezimalzahlen mit Komma, zum Beispiel 12,34.",
-        msg:(v)=>absOK(v,m,Math.max(.011,.004*s))?"Das ist <i>μ</i>. Das würde zur Fläche 0,5 gehören.":absOK(v,2*m-c,Math.max(.011,.004*s))?"Das liegt auf der anderen Seite von <i>μ</i>. Prüfe, ob "+f2(p)+" größer oder kleiner als 0,5 ist: Ist die Fläche links größer als 0,5, liegt <i>c</i> rechts von <i>μ</i>.":"Rechne mit der inversen Normalverteilung: "+INV+" = "+f2(p)+", "+mnum(s,2)+", "+mnum(m,2)+".",
-        okHtml:M("<i>P</i>(<i>X</i> ≤ <i>c</i>) = "+f2(p)+" ⇒ <i>c</i> ≈ "+mnum(c,2)),
-        hints:["Gesucht ist die Grenze, links von der die Wahrscheinlichkeit "+f2(p)+" liegt. Dafür gibt es am Rechner die <b>inverse</b> Normalverteilung.","Am Rechner: "+INV+". „Fläche“ ist die Wahrscheinlichkeit <b>links</b> von der gesuchten Grenze.","Gib ein: Fläche "+f2(p)+", σ = "+mnum(s,2)+", μ = "+mnum(m,2)+". Zur Kontrolle: Bei Fläche 0,5 muss "+mnum(m,2)+" herauskommen."]
+        prompt:bnIntro(e)+"<br>Bestimme die Wahrscheinlichkeit "+M("<i>p</i>")+", dass bei "+e.ctx.one+" "+bnCond(e)+" ist. Es werden "+n+" "+e.ctx.objs+" zufällig ausgewählt. "+M("<i>Y</i>")+" ist die Anzahl der "+e.ctx.objs+", bei denen "+bnCond(e)+" ist. Berechne "+M("<i>P</i>(<i>Y</i> ≥ "+k+")")+".",
+        reveal:bnReveal(e),
+        fields:[{label:M("<i>p</i> ≈"),ans:e.p,tol:.0011,aria:"Wahrscheinlichkeit p",dec:3},{label:M("<i>P</i>(<i>Y</i> ≥ "+k+") ≈"),ans:P2,tol:.0041,aria:"Wahrscheinlichkeit für Y",dec:3}],
+        note:"Dezimalzahlen mit Komma, jeweils auf drei Nachkommastellen.",
+        msg:(v,ok)=>{
+          if(!ok[0])return absOK(v[0],1-e.p,.0011)?"Das ist die Wahrscheinlichkeit des <b>Gegenereignisses</b>. Prüfe, ob "+M("<i>X</i> "+bnSym(e)+" "+mnum(e.c,0))+" gesucht ist.":"<i>p</i> ist die Wahrscheinlichkeit für <b>ein</b> Stück: "+M("<i>P</i>(<i>X</i> "+bnSym(e)+" "+mnum(e.c,0)+")")+". Rechne mit der kumulierten Normalverteilung ("+M(MU+" = "+mnum(e.ctx.m,2))+", "+M(SG+" = "+mnum(e.ctx.s,2))+").";
+          const w=v[1];
+          return absOK(w,1-cdf(k),.0041)?"Das ist "+M("<i>P</i>(<i>Y</i> &gt; "+k+")")+". „Mindestens "+k+"“ schließt "+k+" ein: "+M("<i>P</i>(<i>Y</i> ≥ "+k+") = 1 − <i>P</i>(<i>Y</i> ≤ "+(k-1)+")")+".":absOK(w,cdf(k),.0041)?"Das ist "+M("<i>P</i>(<i>Y</i> ≤ "+k+")")+", also das Gegenteil. Gesucht ist „mindestens "+k+"“.":absOK(w,binPmf(n,e.p,k),.0041)?"Das ist "+M("<i>P</i>(<i>Y</i> = "+k+")")+", also genau "+k+". Gesucht ist „mindestens “.":"<i>Y</i> ist binomialverteilt mit "+M("<i>n</i> = "+n)+" und dem <i>p</i> aus dem ersten Schritt. Es gilt "+M("<i>P</i>(<i>Y</i> ≥ "+k+") = 1 − <i>P</i>(<i>Y</i> ≤ "+(k-1)+")")+".";
+        },
+        okHtml:M("<i>p</i> = <i>P</i>(<i>X</i> "+bnSym(e)+" "+mnum(e.c,0)+") ≈ "+mnum(e.p,3))+"; "+M("<i>Y</i> ~ B("+n+" ; "+mnum(e.p3,3)+")")+": "+M("<i>P</i>(<i>Y</i> ≥ "+k+") = 1 − <i>P</i>(<i>Y</i> ≤ "+(k-1)+") ≈ "+mnum(P2,3)),
+        hints:[bnHintP(e),"Die Anzahl <i>Y</i> ist binomialverteilt: "+M("<i>Y</i> ~ B(<i>n</i> ; <i>p</i>)")+" mit "+M("<i>n</i> = "+n)+" und dem eben bestimmten <i>p</i>.","„Mindestens "+k+"“ bedeutet "+M("<i>P</i>(<i>Y</i> ≥ "+k+") = 1 − <i>P</i>(<i>Y</i> ≤ "+(k-1)+")")+". Am Rechner: kumulierte Binomialverteilung mit "+M("<i>n</i> = "+n)+" und "+M("<i>p</i>")+"."]
       });
     }else if(eff===2){
-      const ty=easy?"right":R(["right","sym"]);
-      if(ty==="right"){
-        const p=R([.05,.1,.2,.3,.4,.6,.75,.9]),z=qn(1-p),c=m+s*z;
-        numTask(T,{
-          prompt:normTxt(m,s)+" Bestimme die Grenze <i class='m'>c</i> mit "+M("<i>P</i>(<i>X</i> ≥ <i>c</i>) = "+f2(p))+". Runde auf zwei Nachkommastellen.",
-          reveal:(host)=>drawIn(host,bellOpts(m,s,[[c,m+4*s,"#1f6fb2",.3]],{marks:[{x:c,y:0,r:6,color:"#d1432d",t:"c ≈ "+mnum(c,2),dy:-14}],cap:"Rechts von c liegt die Fläche "+f2(p)+"."})),
-          fields:[{label:M("<i>c</i> ≈"),ans:c,tol:Math.max(.011,.004*s),aria:"Grenze c",dec:2}],
-          note:"Dezimalzahlen mit Komma, zum Beispiel 12,34.",
-          msg:(v)=>absOK(v,m+s*qn(p),Math.max(.011,.004*s))?"Du hast die Fläche <b>links</b> von <i>c</i> mit "+f2(p)+" eingegeben. Gesucht ist die Fläche <b>rechts</b>: Links von <i>c</i> liegen "+f2(1-p)+".":"Der Rechner kennt nur die Fläche links von der Grenze. Rechts liegen "+f2(p)+", also links "+f2(1-p)+".",
-          okHtml:M("<i>P</i>(<i>X</i> ≥ <i>c</i>) = "+f2(p)+" ⇒ <i>P</i>(<i>X</i> ≤ <i>c</i>) = "+f2(1-p)+" ⇒ <i>c</i> ≈ "+mnum(c,2)),
-          hints:["Die inverse Normalverteilung arbeitet mit der Fläche <b>links</b> der Grenze. Rechts von <i>c</i> liegen "+f2(p)+".","Links von <i>c</i> liegen dann "+M("1 − "+f2(p)+" = "+f2(1-p))+". Das ist die Fläche für den Rechner.","Gib ein: Fläche "+f2(1-p)+", σ = "+mnum(s,2)+", μ = "+mnum(m,2)+"."]
-        });
+      const ty=R(["share","atMost","between"]);
+      let e,n,k,a,b,P2,g=0,txt,conv,sol,errs;
+      const SH=[[20,75],[20,80],[20,90],[25,80],[40,75],[40,80],[50,80],[50,90]];
+      do{
+        if(ty==="atMost")e=bnMake(R(BN),R([[-1.5],[-1],[1],[1.5]]));
+        else e=bnMake(R(BN),[-1,-.5,.5,1]);
+        if(ty==="atMost"){
+          e.dir=e.c>e.ctx.m?"gt":"lt";e.p=e.dir==="gt"?1-Phi(e.c,e.ctx.m,e.ctx.s):Phi(e.c,e.ctx.m,e.ctx.s);e.p3=Math.round(e.p*1000)/1000;
+          n=R([20,25,30,40,50]);k=Math.max(1,Math.round(n*e.p)+R([0,1,2]));
+          P2=binCdf(n,e.p,k);
+          if(P2>.1&&P2<.95&&Math.abs(P2-binCdf(n,e.p3,k))<.0015&&e.p<.3)break;
+        }else if(ty==="share"){
+          const sh=R(SH);n=sh[0];k=Math.round(n*sh[1]/100);a=sh[1];
+          P2=1-binCdf(n,e.p,k-1);
+          if(P2>.06&&P2<.94&&Math.abs(P2-(1-binCdf(n,e.p3,k-1)))<.0015)break;
+        }else{
+          n=R([20,25,30,40]);const mu=Math.round(n*e.p);a=Math.max(0,mu-R([1,2,3]));b=Math.min(n,mu+R([0,1,2]));
+          if(b<=a)continue;
+          P2=binCdf(n,e.p,b)-binCdf(n,e.p,a-1);
+          if(P2>.15&&P2<.9&&Math.abs(P2-(binCdf(n,e.p3,b)-binCdf(n,e.p3,a-1)))<.0015)break;
+        }
+      }while(++g<600);
+      const cdf=(j)=>binCdf(n,e.p,j);
+      let ev,hint3,ok2,wrongs;
+      if(ty==="share"){
+        ev="mindestens "+a+" %";
+        hint3="„Mindestens "+a+" %“ von "+n+" sind "+k+" Stück. Also "+M("<i>P</i>(<i>Y</i> ≥ "+k+") = 1 − <i>P</i>(<i>Y</i> ≤ "+(k-1)+")")+".";
+        ok2=M("<i>P</i>(<i>Y</i> ≥ "+k+") = 1 − <i>P</i>(<i>Y</i> ≤ "+(k-1)+") ≈ "+mnum(P2,3));
+        wrongs=[[1-cdf(k),"Das ist "+M("<i>P</i>(<i>Y</i> &gt; "+k+")")+". „Mindestens “ schließt "+k+" ein."],[cdf(k),"Das ist "+M("<i>P</i>(<i>Y</i> ≤ "+k+")")+", also das Gegenteil von „mindestens “."]];
+      }else if(ty==="atMost"){
+        ev="höchstens "+k;
+        hint3="„Höchstens "+k+"“ bedeutet "+M("<i>P</i>(<i>Y</i> ≤ "+k+")")+". Das liefert die kumulierte Binomialverteilung direkt.";
+        ok2=M("<i>P</i>(<i>Y</i> ≤ "+k+") ≈ "+mnum(P2,3));
+        wrongs=[[cdf(k-1),"Das ist "+M("<i>P</i>(<i>Y</i> ≤ "+(k-1)+")")+". „Höchstens "+k+"“ schließt "+k+" ein."],[1-cdf(k),"Das ist "+M("<i>P</i>(<i>Y</i> &gt; "+k+")")+", also das Gegenteil von „höchstens “."]];
       }else{
-        const p=R([.5,.8,.9,.95,.99]),z=qn((1+p)/2),a=m-s*z,b=m+s*z;
-        numTask(T,{
-          prompt:normTxt(m,s)+" Das Intervall um <i class='m'>μ</i> soll mit einer Wahrscheinlichkeit von "+f2(p)+" getroffen werden. Bestimme die Grenzen <i class='m'>a</i> und <i class='m'>b</i> des Intervalls "+M("[<i>a</i> ; <i>b</i>]")+" (symmetrisch zu "+M(MU)+"). Runde auf zwei Nachkommastellen.",
-          reveal:(host)=>drawIn(host,bellOpts(m,s,[[a,b,"#1f6fb2",.3]],{marks:[{x:a,y:0,r:6,color:"#d1432d"},{x:b,y:0,r:6,color:"#d1432d"}],cap:"Die markierte Fläche ist "+f2(p)+"."})),
-          fields:[{label:M("<i>a</i> ≈"),ans:a,tol:Math.max(.011,.004*s),aria:"untere Grenze",dec:2},{label:M("<i>b</i> ≈"),ans:b,tol:Math.max(.011,.004*s),aria:"obere Grenze",dec:2}],
-          note:"Dezimalzahlen mit Komma, zum Beispiel 12,34.",
-          msg:(v,ok)=>(absOK(v[1],m+s*qn(p),Math.max(.011,.004*s))||absOK(v[0],m+s*qn(1-(1-p)/1),Math.max(.011,.004*s)))?"Die Fläche "+f2(p)+" liegt in der <b>Mitte</b>. Links und rechts bleiben zusammen "+f2(1-p)+" übrig, also je "+f2((1-p)/2)+".":"Außerhalb des Intervalls liegen "+f2(1-p)+", links und rechts je "+f2((1-p)/2)+". Links von <i>b</i> liegen also "+f2(p+(1-p)/2)+".",
-          okHtml:M("Links von <i>b</i>: "+f2(p)+" + "+f2((1-p)/2)+" = "+f2((1+p)/2)+" ⇒ <i>b</i> ≈ "+mnum(b,2)+"; <i>a</i> = 2 · "+mnum(m,2)+" − "+mnum(b,2)+" ≈ "+mnum(a,2)),
-          hints:["Außerhalb des Intervalls liegt "+M("1 − "+f2(p)+" = "+f2(1-p))+", links und rechts jeweils die Hälfte: "+f2((1-p)/2)+".","Links von <i>b</i> liegen "+M(f2(p)+" + "+f2((1-p)/2)+" = "+f2((1+p)/2))+". Das ist die Fläche für die inverse Normalverteilung: "+INV+".","Gib ein: Fläche "+f2((1+p)/2)+", σ = "+mnum(s,2)+", μ = "+mnum(m,2)+". Das ergibt <i>b</i>. Die Grenze <i>a</i> liegt symmetrisch: "+M("<i>a</i> = 2<i>μ</i> − <i>b</i>")+"."]
-        });
+        ev="mindestens "+a+" und höchstens "+b;
+        hint3="Der Bereich "+M(a+" ≤ <i>Y</i> ≤ "+b)+" ergibt sich aus zwei kumulierten Werten: "+M("<i>P</i>(<i>Y</i> ≤ "+b+") − <i>P</i>(<i>Y</i> ≤ "+(a-1)+")")+". Beachte die Grenze "+M(a-1)+".";
+        ok2=M("<i>P</i>("+a+" ≤ <i>Y</i> ≤ "+b+") = <i>P</i>(<i>Y</i> ≤ "+b+") − <i>P</i>(<i>Y</i> ≤ "+(a-1)+") ≈ "+mnum(P2,3));
+        wrongs=[[cdf(b)-cdf(a),"Das ist "+M("<i>P</i>(<i>Y</i> ≤ "+b+") − <i>P</i>(<i>Y</i> ≤ "+a+")")+" und damit "+M("<i>P</i>("+(a+1)+" ≤ <i>Y</i> ≤ "+b+")")+". Der Wert "+a+" gehört noch dazu: Ziehe "+M("<i>P</i>(<i>Y</i> ≤ "+(a-1)+")")+" ab."]];
       }
+      numTask(T,{
+        prompt:bnIntro(e)+"<br>Es werden "+n+" "+e.ctx.objs+" zufällig ausgewählt. Mit welcher Wahrscheinlichkeit ist bei "+ev+" dieser "+e.ctx.objs+" "+bnCond(e)+"?",
+        reveal:bnReveal(e),
+        fields:[{label:M("<i>P</i> ≈"),ans:P2,tol:.0041,aria:"Wahrscheinlichkeit",dec:3}],
+        note:"Dezimalzahlen mit Komma, auf drei Nachkommastellen.",
+        msg:(v)=>{
+          for(const w of wrongs)if(absOK(v,w[0],.0041))return w[1];
+          if(absOK(v,e.p,.0041))return "Das ist nur die Wahrscheinlichkeit <i>p</i> für <b>ein</b> Stück. Gesucht ist die Wahrscheinlichkeit für die Anzahl <i>Y</i> bei "+n+" "+e.ctx.objs+".";
+          return "Bestimme zuerst "+M("<i>p</i> = <i>P</i>(<i>X</i> "+bnSym(e)+" "+mnum(e.c,0)+")")+". Dann ist "+M("<i>Y</i> ~ B("+n+" ; <i>p</i>)")+" und du berechnest die gesuchte Wahrscheinlichkeit mit der kumulierten Binomialverteilung.";
+        },
+        okHtml:M("<i>p</i> = <i>P</i>(<i>X</i> "+bnSym(e)+" "+mnum(e.c,0)+") ≈ "+mnum(e.p,3))+"; "+M("<i>Y</i> ~ B("+n+" ; "+mnum(e.p3,3)+")")+": "+ok2,
+        hints:[bnHintP(e),"Die Anzahl <i>Y</i> ist binomialverteilt: "+M("<i>Y</i> ~ B("+n+" ; <i>p</i>)")+" mit dem eben bestimmten <i>p</i>.",hint3]
+      });
     }else{
-      const ty=R(["mu","sg"]),p=R([.8,.9,.95,.975,.99,.2,.1,.05]),z=qn(p);
-      if(ty==="mu"){
-        const c=Math.round((m+s*z)*10)/10,mu=c-s*z;
-        numTask(T,{
-          prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(SG+" = "+mnum(s,2))+". Es gilt "+M("<i>P</i>(<i>X</i> ≤ "+mnum(c,1)+") = "+f2(p))+". Bestimme <i class='m'>μ</i> auf eine Nachkommastelle.",
-          reveal:(host)=>drawIn(host,bellOpts(mu,s,[[mu-4*s,c,"#1f6fb2",.3]],{marks:[{x:mu,y:phi(mu,mu,s),color:"#d1432d",t:"μ ≈ "+mnum(mu,1),dy:-12}],cap:"Links von "+mnum(c,1)+" liegt die Fläche "+f2(p)+"."})),
-          fields:[{label:M(MU+" ≈"),ans:mu,tol:Math.max(.06,.01*s),aria:"Wert von μ",dec:1}],
-          note:"Dezimalzahlen mit Komma.",
-          msg:(v)=>absOK(v,c,.06)?"Das ist die Grenze selbst, nicht <i>μ</i>. Der Abstand der Grenze zu <i>μ</i> beträgt <i>z</i> · <i>σ</i>.":"Bestimme zuerst <i>z</i> mit der inversen Normalverteilung für die Fläche "+f2(p)+" (σ = 1, μ = 0). Dann gilt "+M(mnum(c,1)+" = "+MU+" + <i>z</i> · "+SG)+".",
-          okHtml:M("<i>z</i> ≈ "+mnum(z,3)+" ⇒ "+MU+" = "+mnum(c,1)+" − "+mnum(z,3)+" · "+mnum(s,2)+" ≈ "+mnum(mu,1)),
-          hints:["Die Grenze liegt <i>z</i> Standardabweichungen von <i>μ</i> entfernt: "+M("<i>c</i> = "+MU+" + <i>z</i> · "+SG)+". Das <i>z</i> gehört nur zur Fläche "+f2(p)+".","Bestimme <i>z</i> mit der Standardnormalverteilung: "+INV+" mit Fläche "+f2(p)+", σ = 1, μ = 0.","Es ist <i>z</i> ≈ "+mnum(z,3)+". Löse "+M(mnum(c,1)+" = "+MU+" + "+mnum(z,3)+" · "+mnum(s,2))+" nach "+M(MU)+" auf."]
-        });
-      }else{
-        const c=Math.round((m+s*z)*10)/10,sg=(c-m)/z;
-        numTask(T,{
-          prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>(<i>X</i> ≤ "+mnum(c,1)+") = "+f2(p))+". Bestimme <i class='m'>σ</i> auf zwei Nachkommastellen.",
-          reveal:(host)=>drawIn(host,bellOpts(m,sg,[[m-4*sg,c,"#1f6fb2",.3]],{marks:[{x:c,y:0,r:6,color:"#d1432d",t:"c = "+mnum(c,1),dy:-14}],cap:"Die Glocke mit dem gefundenen σ."})),
-          fields:[{label:M(SG+" ≈"),ans:sg,ok:(v)=>relOK(v,sg,.02),aria:"Wert von σ",dec:2}],
-          note:"Dezimalzahlen mit Komma.",
-          msg:(v)=>absOK(v,Math.abs(c-m),.06*Math.max(1,Math.abs(c-m)))?"Das ist der Abstand der Grenze zu <i>μ</i>, also <i>z</i> · <i>σ</i>. Teile noch durch <i>z</i>.":"Bestimme zuerst <i>z</i> mit der inversen Normalverteilung für die Fläche "+f2(p)+" (σ = 1, μ = 0). Dann gilt "+M(mnum(c,1)+" − "+mnum(m,2)+" = <i>z</i> · "+SG)+".",
-          okHtml:M("<i>z</i> ≈ "+mnum(z,3)+" ⇒ "+SG+" = ("+mnum(c,1)+" − "+(m<0?"("+mnum(m,2)+")":mnum(m,2))+") : "+mnum(z,3)+" ≈ "+mnum(sg,2)),
-          hints:["Die Grenze liegt <i>z</i> Standardabweichungen von <i>μ</i> entfernt: "+M("<i>c</i> − "+MU+" = <i>z</i> · "+SG)+". Das <i>z</i> gehört nur zur Fläche "+f2(p)+".","Bestimme <i>z</i> mit der Standardnormalverteilung: "+INV+" mit Fläche "+f2(p)+", σ = 1, μ = 0.","Es ist <i>z</i> ≈ "+mnum(z,3)+". Löse "+M(mnum(c,1)+" − "+(m<0?"("+mnum(m,2)+")":mnum(m,2))+" = "+mnum(z,3)+" · "+SG)+" nach "+M(SG)+" auf."]
-        });
-      }
+      let e,q,nn,x,g=0;
+      const NN=(p,qq)=>Math.ceil(Math.log(1-qq)/Math.log(1-p)-1e-9);
+      do{
+        e=bnMake(R(BN),[-2,-1.5,-1,-.5,.5,1,1.5,2]);
+        const zz=(e.c-e.ctx.m)/e.ctx.s;
+        e.dir=zz>0?"gt":"lt";e.p=e.dir==="gt"?1-Phi(e.c,e.ctx.m,e.ctx.s):Phi(e.c,e.ctx.m,e.ctx.s);e.p3=Math.round(e.p*1000)/1000;
+        q=R([.90,.95,.99]);
+        nn=NN(e.p3,q);
+        if(e.p>.03&&e.p<.4&&nn>=3&&nn<=70&&NN(e.p,q)===nn&&NN(e.p3-.0005,q)===nn&&NN(e.p3+.0005,q)===nn)break;
+      }while(++g<800);
+      x=Math.log(1-q)/Math.log(1-e.p3);
+      const pc=Math.round(q*100);
+      const Pn=(n)=>1-Math.pow(1-e.p3,n);
+      numTask(T,{
+        prompt:bnIntro(e)+"<br>Es werden zufällig "+e.ctx.objs+" ausgewählt. Bestimme "+M("<i>p</i>")+", die Wahrscheinlichkeit dafür, dass bei "+e.ctx.one+" "+bnCond(e)+" ist, und dann die <b>kleinste</b> Anzahl "+M("<i>n</i>")+" von "+e.ctx.objs+", die man auswählen muss, damit mit einer Wahrscheinlichkeit von mindestens "+pc+" % bei <b>mindestens einem</b> davon "+bnCond(e)+" ist.",
+        reveal:bnReveal(e),
+        fields:[{label:M("<i>p</i> ≈"),ans:e.p,tol:.0011,aria:"Wahrscheinlichkeit p",dec:3},{label:M("<i>n</i> ="),ans:nn,ok:(v)=>Math.abs(v-nn)<1e-9,show:String(nn),aria:"kleinste Anzahl n",dec:0}],
+        note:"p auf drei Nachkommastellen, n als ganze Zahl.",
+        msg:(v,ok)=>{
+          if(!ok[0])return absOK(v[0],1-e.p,.0011)?"Das ist die Wahrscheinlichkeit des <b>Gegenereignisses</b>. Prüfe, ob "+M("<i>X</i> "+bnSym(e)+" "+mnum(e.c,0))+" gesucht ist.":"<i>p</i> ist die Wahrscheinlichkeit für <b>ein</b> Stück: "+M("<i>P</i>(<i>X</i> "+bnSym(e)+" "+mnum(e.c,0)+")")+".";
+          const w=v[1];
+          return w===nn-1?"Mit "+M("<i>n</i> = "+(nn-1))+" erreichst du nur "+M(mnum(Pn(nn-1),3))+". Das ist noch weniger als "+M(mnum(q,2))+".":w<nn?"Das reicht noch nicht: Mit "+M("<i>n</i> = "+w)+" ist "+M("1 − (1 − <i>p</i>)<sup>"+w+"</sup> ≈ "+mnum(Pn(w),3))+" kleiner als "+M(mnum(q,2))+".":(w===nn+1?"Das stimmt auch, ist aber nicht die <b>kleinste</b> Anzahl. Prüfe "+M("<i>n</i> = "+nn)+".":"„Bei mindestens einem“ ist das Gegenereignis von „bei keinem“. Es gilt "+M("<i>P</i>(<i>Y</i> ≥ 1) = 1 − (1 − <i>p</i>)<sup><i>n</i></sup> ≥ "+mnum(q,2))+".");
+        },
+        okHtml:M("<i>p</i> ≈ "+mnum(e.p3,3))+"; "+M("1 − (1 − "+mnum(e.p3,3)+")<sup><i>n</i></sup> ≥ "+mnum(q,2)+" ⇒ (1 − "+mnum(e.p3,3)+")<sup><i>n</i></sup> ≤ "+mnum(1-q,2))+" ⇒ "+M("<i>n</i> ≥ ln "+mnum(1-q,2)+" : ln "+mnum(1-e.p3,3)+" ≈ "+mnum(x,2))+" ⇒ "+M("<i>n</i> = "+nn),
+        hints:[bnHintP(e),"„Bei mindestens einem“: Das Gegenereignis ist „bei keinem“. Mit "+M("<i>Y</i> ~ B(<i>n</i> ; <i>p</i>)")+" gilt "+M("<i>P</i>(<i>Y</i> ≥ 1) = 1 − <i>P</i>(<i>Y</i> = 0) = 1 − (1 − <i>p</i>)<sup><i>n</i></sup>")+".","Löse "+M("1 − (1 − <i>p</i>)<sup><i>n</i></sup> ≥ "+mnum(q,2))+": Es folgt "+M("(1 − <i>p</i>)<sup><i>n</i></sup> ≤ "+mnum(1-q,2))+", und mit dem Logarithmus "+M("<i>n</i> ≥ ln "+mnum(1-q,2)+" : ln(1 − <i>p</i>)")+". Du kannst auch <i>n</i> am Rechner probieren, bis zum ersten Mal "+M("≥ "+mnum(q,2))+" herauskommt."]
+      });
     }
   }
 });
