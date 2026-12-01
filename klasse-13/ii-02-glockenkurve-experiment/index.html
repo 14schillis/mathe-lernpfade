@@ -64,6 +64,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--f);touch-ac
 .vl2{stroke:var(--f);stroke-width:1.6;stroke-dasharray:5 4}
 .dh{fill:var(--F);stroke:#fff;stroke-width:2}.dw{fill:var(--sk);stroke:#fff;stroke-width:2}.dp{fill:var(--f);stroke:#fff;stroke-width:2}.do{fill:#fff;stroke:var(--fg);stroke-width:2}
 .bar{fill:rgba(31,111,235,.20);stroke:var(--f);stroke-width:1.5}
+.bar.thin{stroke-width:.7}.bar.sel{fill:rgba(214,51,108,.26);stroke:var(--F);stroke-width:2}#sg{cursor:default}
 .tn{stroke:var(--sk);stroke-width:3;stroke-linecap:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -95,9 +96,11 @@ var DS=[
  {id:'pruef',name:'Bearbeitungszeit (Buch S. 73, Nr. 18)',unit:'min',w:1,xs:[4,5,6,7,8,9,10,11],cnt:[5,9,18,27,21,11,6,3],xr:[1,14],mu:[3,12,.1],sg:[.5,4,.1],m0:5,s0:3,yr:[0,.36],yt:.05,thr:.12,cap:'Zeitbedarf in Minuten, 100 Prüflinge. Höhe der Säulen = relative Häufigkeit (Breite 1).'},
  {id:'frauen',name:'Körpergröße erwachsener Frauen (Buch S. 68)',unit:'cm',w:5,xs:[147.5,152.5,157.5,162.5,167.5,172.5,177.5,182.5,187.5],cnt:[.6,4,12.7,27,29.1,17.6,6.9,1.8,.2],xr:[140,195],mu:[155,180,.5],sg:[2,12,.1],m0:160,s0:9,yr:[0,.07],yt:.01,thr:.10,cap:'Körpergröße in cm. Höhe der Säulen = relative Häufigkeit : Breite (hier Breite 5).'}
 ];
-DS.forEach(function(d){var n=0,s=0,q=0;d.cnt.forEach(function(c,i){n+=c;s+=c*d.xs[i];q+=c*d.xs[i]*d.xs[i]});d.n=n;d.mean=s/n;d.sd=Math.sqrt(q/n-d.mean*d.mean);d.h=d.cnt.map(function(c){return c/n/d.w})});
+DS[0].ws=[1,.5,.25,.1];DS[1].ws=[5,2.5,1,.5];DS[0].sx=7.2;DS[1].sx=172.3;
+/* Idee Histogramm->Glocke mit Breitenregler: Veranschaulichung eines Kollegen (26_11_27). Feinere Breiten: Normalverteilung mit denselben Parametern wie die Messwerte. */
+DS.forEach(function(d){var n=0,s=0,q=0;d.cnt.forEach(function(c,i){n+=c;s+=c*d.xs[i];q+=c*d.xs[i]*d.xs[i]});d.n=n;d.mean=s/n;d.sd=Math.sqrt(q/n-d.mean*d.mean);d.h=d.cnt.map(function(c){return c/n/d.w});d.mm=d.id==='frauen'?166:d.mean;d.ms=d.id==='frauen'?6.5:d.sd});
 /* ---------- Zustand ---------- */
-function fresh(){return{tab:1,mu:0,sg:1,a:-1,b:1,ai:false,bi:false,ds:0,m3:5,s3:3,sh:{ax:true,hp:true,wp:true},T:{}}}
+function fresh(){return{tab:1,mu:0,sg:1,a:-1,b:1,ai:false,bi:false,ds:0,m3:5,s3:3,wi:0,sx:DS[0].sx,sh:{ax:true,hp:true,wp:true},T:{}}}
 var S=fresh();
 /* ---------- Aufgaben ---------- */
 var TASKS={
@@ -116,6 +119,7 @@ var TASKS={
  {id:'t2d',t:'num',q:'Stelle μ = 0, σ = 1 ein. Verschiebe b: Wo steigt Φ am stärksten, und wie groß ist die Steigung dort?',pre:'mu=0,sg=1,ai=1,bi=0,b=1',f:[{l:'bei x =',a:0,tol:.25},{l:'Steigung ≈',a:.399,tol:.012}],h:['Die grüne Tangente im unteren Graphen zeigt die Steigung von Φ an der Stelle b.','Die Steigung von Φ an der Stelle x ist φ(x). Wo ist φ am größten?'],sol:'Φ′(x) = φ(x), also ist die Steigung bei x = μ am größten: φ(0) ≈ 0,40.'}
 ],
 3:[
+ {id:'t3w',t:'mc',q:'Stelle die Rechteckbreite schrittweise kleiner ein. Tippe auf ein Rechteck und beobachte <i>P</i> und <i>h</i> = <i>P</i> : <i>b</i>. Was passiert?',o:['P wird kleiner, h bleibt ungefähr gleich. Die Rechtecke nähern sich der Glockenkurve.','P und h werden beide kleiner. Die Rechtecke verschwinden.','P bleibt gleich, h wird größer.'],ok:0,h:['Vergleiche P und h bei der gröbsten und der feinsten Breite für dasselbe Rechteck.','Die Höhe h = P : b ist die Wahrscheinlichkeit pro Breite. Halbe Breite bedeutet etwa halbe Wahrscheinlichkeit.'],sol:'Bei halber Breite ist auch P etwa halb so groß, deshalb bleibt h = P : b ungefähr gleich. Die Rechtecke bilden die Glockenkurve immer genauer nach.'},
  {id:'t3a',t:'num',q:'Passe die Glockenkurve an die Säulen an und trage deine Werte ein. Wähle dazu einen Datensatz.',f:[{l:'μ ≈',fit:'mean'},{l:'σ ≈',fit:'sd'}],h:['Der Hochpunkt der Glocke soll über der höchsten Säule liegen.','Wenn die Glocke zu hoch und zu schmal ist, wird σ größer.'],sol:'Passende Werte: μ ≈ Mittelwert, σ ≈ Standardabweichung der Daten.'}
 ]};
 var TAB=[null,{n:'1 Glocke'},{n:'2 Fläche'},{n:'3 Daten'}];
@@ -170,14 +174,24 @@ function draw(){
  }else{
   var d=DS[S.ds],P3=box(ml+6,mt,W-ml-mr-6,H-mt-mb,d.xr,d.yr),fd=function(x){return phi(x,S.m3,S.s3)};
   o+=axes(P3,d.w==1?1:5,d.yt,['φ',var_f()]);
-  d.xs.forEach(function(x,i){var hx=d.h[i];o+='<rect class="bar" x="'+P3.X(x-d.w/2)+'" y="'+P3.Y(hx)+'" width="'+(P3.X(x+d.w/2)-P3.X(x-d.w/2))+'" height="'+(P3.Y(0)-P3.Y(hx))+'"/>'});
+  var bs=bars(d,S.wi),sb=selBar(bs),bw=P3.X(d.xr[0]+d.ws[S.wi])-P3.X(d.xr[0]);S._P3=P3;
+  bs.forEach(function(q){var cl='bar'+(bw<6?' thin':'')+(q===sb?' sel':'');o+='<rect class="'+cl+'" x="'+P3.X(q.a)+'" y="'+P3.Y(q.h)+'" width="'+(P3.X(q.b)-P3.X(q.a))+'" height="'+(P3.Y(0)-P3.Y(q.h))+'"/>'});
   o+='<path class="cf" d="'+path(P3,fd,d.xr[0],d.xr[1],400)+'"/>';
   o+=dot(P3,S.m3,fd(S.m3),'dh');
+  if(sb){o+=txt(P3.X((sb.a+sb.b)/2),P3.Y(sb.h)-9,'h = '+fm(sb.h,3),'tl','middle')}
   var sol=S.T.showFit;
   if(sol){o+='<path d="'+path(P3,function(x){return phi(x,d.mean,d.sd)},d.xr[0],d.xr[1],300)+'" fill="none" stroke="#6b4fd8" stroke-width="2.5" stroke-dasharray="7 5"/>'}
  }
  $('sg').setAttribute('viewBox','0 0 '+W+' '+H);$('sg').innerHTML=o}
 function var_f(){return '#1f6feb'}function var_F(){return '#d6336c'}
+/* ---------- Balken (Tab 3) ---------- */
+function fz(v){return String(Math.round(v*1000)/1000).replace('.',',').replace('-','−')}
+function bars(d,wi){var o=[],i,k,a,b,p,w;
+ if(wi===0){d.xs.forEach(function(x,i){o.push({a:x-d.w/2,b:x+d.w/2,p:d.cnt[i]/d.n,h:d.h[i],real:true})});return o}
+ w=d.ws[wi];var e0=d.xs[0]-d.w/2,k0=Math.floor((d.xr[0]-e0)/w+1e-9),k1=Math.ceil((d.xr[1]-e0)/w-1e-9);
+ for(k=k0;k<k1;k++){a=e0+k*w;b=a+w;p=Phi(b,d.mm,d.ms)-Phi(a,d.mm,d.ms);if(p>2e-6)o.push({a:a,b:b,p:p,h:p/w,real:false})}
+ return o}
+function selBar(bs){var x=S.sx,r=null;bs.forEach(function(q){if(x>=q.a-1e-9&&x<q.b-1e-9)r=q});return r}
 /* ---------- Passgenauigkeit (Tab 3) ---------- */
 function fitQ(){var d=DS[S.ds],e=0,mx=0;d.xs.forEach(function(x,i){e=Math.max(e,Math.abs(d.h[i]-phi(x,S.m3,S.s3)));mx=Math.max(mx,d.h[i])});return e/mx}
 /* ---------- Bedienfeld ---------- */
@@ -185,17 +199,21 @@ function sl(id,lab,min,max,step,val){return '<div class="row"><label for="r_'+id
 function buildCtl(){var o='';
  if(S.tab===1){o=sl('mu','μ',-3,3,.1,S.mu)+sl('sg','σ',.4,2.5,.1,S.sg)+'<div class="tg"><label><input type="checkbox" data-sh="ax"'+(S.sh.ax?' checked':'')+'>Symmetrieachse</label><label><input type="checkbox" data-sh="hp"'+(S.sh.hp?' checked':'')+'>Hochpunkt</label><label><input type="checkbox" data-sh="wp"'+(S.sh.wp?' checked':'')+'>Wendepunkte</label></div><div class="read">Fläche unter dem Graphen (ganz ℝ): <b>1</b></div>'}
  else if(S.tab===2){o=sl('mu','μ',-3,3,.1,S.mu)+sl('sg','σ',.4,2.5,.1,S.sg)+sl('a','a',-6,6,.1,S.a)+'<div class="tg"><label><input type="checkbox" data-in="ai"'+(S.ai?' checked':'')+'>a = −∞</label></div>'+sl('b','b',-6,6,.1,S.b)+'<div class="tg"><label><input type="checkbox" data-in="bi"'+(S.bi?' checked':'')+'>b = +∞</label></div><div class="read" id="rd2"></div>'}
- else{var d=DS[S.ds];o='<div class="ba">'+DS.map(function(q,i){return '<button class="'+(i===S.ds?'on':'')+'" data-ds="'+i+'" style="flex:1;font-size:14px;padding:0 8px">'+(i?'Körpergröße':'Bearbeitungszeit')+'</button>'}).join('')+'</div><div class="read">'+d.cap+'</div>'+sl('mu','μ',d.mu[0],d.mu[1],d.mu[2],S.m3)+sl('sg','σ',d.sg[0],d.sg[1],d.sg[2],S.s3)+'<div class="read" id="rd3"></div>'}
+ else{var d=DS[S.ds];o='<div class="ba">'+DS.map(function(q,i){return '<button class="'+(i===S.ds?'on':'')+'" data-ds="'+i+'" style="flex:1;font-size:14px;padding:0 8px">'+(i?'Körpergröße':'Bearbeitungszeit')+'</button>'}).join('')+'</div><div class="read">'+d.cap+'</div>'+'<div class="row"><label for="r_w">Breite <span id="o_w"></span></label><input type="range" id="r_w" min="0" max="'+(d.ws.length-1)+'" step="1" value="'+S.wi+'" aria-label="Rechteckbreite"></div><div class="read" id="rd3w"></div>'+sl('mu','μ',d.mu[0],d.mu[1],d.mu[2],S.m3)+sl('sg','σ',d.sg[0],d.sg[1],d.sg[2],S.s3)+'<div class="read" id="rd3"></div>'}
  $('ctl').className='ctl';$('ctl').innerHTML=o;upd()}
 function upd(){
  var m=S.tab===3?S.m3:S.mu,s=S.tab===3?S.s3:S.sg;
  if($('o_mu'))$('o_mu').textContent=fm(m,S.tab===3&&DS[S.ds].mu[2]>=.5?1:1);
  if($('o_sg'))$('o_sg').textContent=fm(s,1);
+ if($('o_w'))$('o_w').textContent=fz(DS[S.ds].ws[S.wi])+' '+DS[S.ds].unit;
  if($('o_a'))$('o_a').textContent=S.ai?'−∞':fm(S.a,1);
  if($('o_b'))$('o_b').textContent=S.bi?'+∞':fm(S.b,1);
  if($('r_a'))$('r_a').disabled=S.ai;if($('r_b'))$('r_b').disabled=S.bi;
  draw();
  if($('rd2')){var a=S.ai?-9999:S.a,b=S.bi?9999:S.b;if(b<a){var t=a;a=b;b=t}var p=Phi(b,S.mu,S.sg)-Phi(a,S.mu,S.sg);$('rd2').innerHTML='P(a ≤ X ≤ b) = <b>'+fm(p,3)+'</b>'}
+ if($('rd3w')){var d0=DS[S.ds],bs0=bars(d0,S.wi),sb0=selBar(bs0),t='';
+  if(sb0){t='Rechteck ['+fz(sb0.a)+'; '+fz(sb0.b)+'[: <b>P = '+fm(sb0.p,3)+'</b>, Höhe <b>h = P : b = '+fm(sb0.p,3)+' : '+fz(sb0.b-sb0.a)+' ≈ '+fm(sb0.h,3)+'</b>'}
+  t+='<br><span style="font-size:13px">'+(S.wi===0?'Messwerte aus dem Buch. Tippe auf ein Rechteck.':'Feinere Rechtecke zeigt ein Modell mit gleichem μ und σ wie die Messwerte.')+'</span>';$('rd3w').innerHTML=t}
  if($('rd3')){var q=fitQ(),d=DS[S.ds];$('rd3').innerHTML=q<d.thr?'<b style="color:var(--ok)">Das passt gut.</b>':q<2*d.thr?'<b style="color:#8a6a00">Schon nah dran.</b>':'<b style="color:var(--mut)">Noch nicht.</b>'}}
 /* ---------- Aufgabenkarten ---------- */
 function st(id){return S.T[id]||(S.T[id]={tries:0,done:false,vals:[],sel:[]})}
@@ -219,7 +237,7 @@ function applyPre(str){str.split(',').forEach(function(p){var kv=p.split('='),k=
  if(k==='mu')S.mu=v;else if(k==='sg')S.sg=v;else if(k==='a')S.a=v;else if(k==='b')S.b=v;else if(k==='ai')S.ai=!!v;else if(k==='bi')S.bi=!!v});buildCtl()}
 /* ---------- Ereignisse ---------- */
 $('side').addEventListener('input',function(e){var t=e.target;if(t.type==='range'){var v=parseFloat(t.value),k=t.id.slice(2);
- if(S.tab===3){if(k==='mu')S.m3=v;else S.s3=v}else{if(k==='mu')S.mu=v;else if(k==='sg')S.sg=v;else if(k==='a')S.a=v;else if(k==='b')S.b=v}upd()}});
+ if(S.tab===3){if(k==='mu')S.m3=v;else if(k==='w')S.wi=v;else S.s3=v}else{if(k==='mu')S.mu=v;else if(k==='sg')S.sg=v;else if(k==='a')S.a=v;else if(k==='b')S.b=v}upd()}});
 $('side').addEventListener('change',function(e){var t=e.target;if(t.dataset.sh){S.sh[t.dataset.sh]=t.checked;upd()}else if(t.dataset.in){S[t.dataset.in]=t.checked;buildCtl()}});
 $('side').addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
  if(t.dataset.tab){S.tab=+t.dataset.tab;go()}
@@ -229,8 +247,11 @@ $('side').addEventListener('click',function(e){var t=e.target.closest('button');
   if(s.sel.indexOf(k)<0)s.sel.push(k);if(k===T2.ok){s.done=true;s.msg=''}else{s.tries++;s.msg='Noch nicht. '+hintFor(T2,s.tries)}renderTasks()}
  else if(t.dataset.sol){var s3=st(t.dataset.sol);s3.sol=!s3.sol;
   var T3=TASKS[S.tab].filter(function(q){return q.id===t.dataset.sol})[0];if(T3.id==='t3a')S.T.showFit=s3.sol;renderTasks();upd()}
- else if(t.dataset.ds!=null){S.ds=+t.dataset.ds;var d=DS[S.ds];S.m3=d.m0;S.s3=d.s0;S.T.showFit=false;st('t3a').vals=[];st('t3a').done=false;st('t3a').tries=0;st('t3a').bad=null;st('t3a').msg='';st('t3a').sol=false;go()}
+ else if(t.dataset.ds!=null){S.ds=+t.dataset.ds;var d=DS[S.ds];S.m3=d.m0;S.s3=d.s0;S.wi=0;S.sx=d.sx;S.T.showFit=false;st('t3a').vals=[];st('t3a').done=false;st('t3a').tries=0;st('t3a').bad=null;st('t3a').msg='';st('t3a').sol=false;go()}
  else if(t.id==='rs'){var tab=S.tab;S=fresh();S.tab=tab;go()}});
+$('sg').addEventListener('click',function(e){if(S.tab!==3||!S._P3)return;var P=S._P3,r=$('sg').getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;
+ if(px<P.x0||px>P.x0+P.w)return;var x=P.xr[0]+(px-P.x0)/P.w*(P.xr[1]-P.xr[0]);
+ var hit=bars(DS[S.ds],S.wi).filter(function(q){return x>=q.a&&x<q.b})[0];if(hit){S.sx=x;upd()}});
 $('rs').addEventListener('click',function(){var tab=S.tab;S=fresh();S.tab=tab;go()});
 function go(){
  $('tabs').innerHTML=[1,2,3].map(function(i){return '<button data-tab="'+i+'" class="'+(i===S.tab?'on':'')+'">'+TAB[i].n+'</button>'}).join('');

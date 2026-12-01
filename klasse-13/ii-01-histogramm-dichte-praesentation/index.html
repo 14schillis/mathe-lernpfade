@@ -259,7 +259,7 @@ const KP=()=>plot({xr:[143,192],yr:[0,.07],ox:143,pl:130,gx:5,gy:.01,xt:xtK,yt:y
 const ph=x=>phi(x,166,6.5);
 const P7=KP();let in7='';KL.forEach(([a,h])=>{in7+=bar(P7,a,a+5,h,'pos')});
 for(let x=146;x<190;x++)if(x%5)in7+=vln(P7,x,(KL.find(k=>x>k[0]&&x<k[0]+5)||[0,0])[1],'sp',2);
-in7+=bar(P7,170,175,.0352,'hi',1,2)+bar(P7,172,173,.0352,'hi2',2)+P7.t(172.5,.0165,'0,176','nm2',1,2)+P7.t(172.5,.0165,'0,0352','nm2',2,3)
+in7+=bar(P7,170,175,.0352,'hi',1,2)+bar(P7,172,173,.0372,'hi2',2)+P7.t(172.5,.0165,'0,176','nm2',1,2)+P7.t(172.5,.0165,'0,037','nm2',2,3)
  +P7.cv('f',ph,143.5,190.5,3)+P7.t(185,.027,'G_φ','cf',3)
  +vln(P7,166,ph(166),'dl',4)+P7.dot(159.5,ph(159.5),4)+P7.dot(172.5,ph(172.5),4)+P7.t(166,.0645,'μ=166','lg cf',4)+P7.t(159.5,ph(159.5)+.004,'μ−σ','cc',4)+P7.t(172.5,ph(172.5)+.004,'μ+σ','cc',4);
 const svg7=P7.svg(in7);
@@ -296,7 +296,7 @@ b:['Frage 1 auflösen','Frage 2 auflösen'],
 h:BODY(svg6,QB('Für $0≤x≤0,25$ sei $f(x)=4$, sonst $f(x)=0$. Ist $f$ eine Dichtefunktion?',CHP('Nein, $f(x)>1$',0,1)+CHP('Ja, die Fläche ist 1',1,1)+CHP('Nein, die Fläche ist 4',0,1),'Fläche $=0,25·4=1$. Werte über 1 sind erlaubt.',1)+QB('Wie groß ist $P(X=0,1)$?',CHP('4',0,2)+CHP('0',1,2)+CHP('0,1',0,2),'Einzelne Werte haben die Wahrscheinlichkeit 0.',2)) },
 {t:'II.3 · Körpergrößen',e:'$h={P|b}$',q:'Körpergrößen erwachsener Frauen: Intervalle immer feiner wählen',
 b:['Rechteck [170; 175[','Rechteckbreite 1','Glockenkurve','μ und σ'],
-h:BODY(svg7,C(1,'','$P(170≤X<175)=b·h=0,176$<br>$h={0,176|5}≈0,035$','Rechteckbreite 5')+C(2,'','$P(172≤X<173)=0,0352$<br>$h={0,0352|1}≈0,035$','Rechteckbreite 1: die Höhe bleibt')+C(3,'pos','Die Histogramme nähern sich der Glockenkurve $φ_{166;6,5}$.','Immer kleinere Intervalle')+C(4,'fin','$μ=166$: Erwartungswert von $X$<br>$σ=6,5$: Standardabweichung von $X$','Parameter')) },
+h:BODY(svg7,C(1,'','$P(170≤X<175)=b·h=0,176$<br>$h={0,176|5}≈0,035$','Rechteckbreite 5')+C(2,'','$P(172≤X<173)≈0,037$<br>$h={0,037|1}≈0,037$','Rechteckbreite 1: die Höhe bleibt fast gleich')+C(3,'pos','Die Histogramme nähern sich der Glockenkurve $φ_{166;6,5}$.','Immer kleinere Intervalle')+C(4,'fin','$μ=166$: Erwartungswert von $X$<br>$σ=6,5$: Standardabweichung von $X$','Parameter')) },
 {t:'II.3 · Normalverteilung',e:'$N_{μ;σ}$',q:'Wie wahrscheinlich ist es, dass eine zufällig gewählte Frau zwischen 170 cm und 175 cm groß ist?',
 b:['Fläche über [170; 175]','Wert berechnen','Fläche bis 170','Definition'],
 h:BODY(svg8,C(1,'pos','$P(170≤X≤175)=@170,175@φ_{166;6,5}(x)dx$','Fläche unter der Glockenkurve')+C(2,'fin','$≈0,186$','Taschenrechner oder Tabellenkalkulation')+C(3,'fin','$P(X≤170)=Φ_{166;6,5}(170)≈0,731$','Kumulative Verteilungsfunktion'),RULE(4,'$X$ ist normalverteilt mit $μ$ und $σ$ (kurz $N_{μ;σ}$-verteilt), wenn $φ_{μ;σ}$ ihre Dichtefunktion ist.')) },
