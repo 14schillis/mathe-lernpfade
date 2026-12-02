@@ -434,6 +434,7 @@ table.tb tr.arr th{background:var(--ink);border-bottom:0}
 .bl{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid;font:700 .86rem var(--serif)}
 .vizcard{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;text-align:center}
 .vizcard .urnrow{justify-content:center}
+.rnote{font-size:.95rem;color:#475569;margin:4px 0 8px}
 .rule2{background:var(--blue-soft);border-left:5px solid var(--blue);border-radius:12px;padding:9px 14px;margin:10px 0;font-size:1.05rem}
 </style>
 </head>
@@ -1258,17 +1259,38 @@ function runNum(T,c){
   const brow=div("btnrow");brow.appendChild(mkbtn("btn","Prüfen",check));T.body.appendChild(brow);
   Dock.use([fx],check);
   window.__x=c.x;
-  function good(v){
-    if(c.int)return v===c.x;
-    if(isFracIn(fx.val))return Math.abs(v-c.x)<1e-9;
-    return Math.abs(v-c.x)<=(c.tol||0.0006);
+  let cDec=Infinity;
+  if(!c.int)for(let k=0;k<=6;k++){if(Math.abs(c.x*Math.pow(10,k)-Math.round(c.x*Math.pow(10,k)))<1e-7){cDec=k;break;}}
+  if(!c.int&&cDec>3&&c.prompt.indexOf("Nachkommastellen")<0){
+    T.body.appendChild(div("rnote","<b>Runden:</b> Dezimalzahlen auf 3 Nachkommastellen runden – oder den genauen Bruch angeben."));
+  }
+  /* "ok" | "grob" (richtig, aber zu grob gerundet) | "rund" (nur Rundungsfehler) | "no" */
+  function beurteile(v){
+    if(c.int)return v===c.x?"ok":"no";
+    if(isFracIn(fx.val))return Math.abs(v-c.x)<1e-9?"ok":"no";
+    const d=Math.abs(v-c.x);
+    if(d<=1e-9||d<=(c.tol||0.0006))return "ok";
+    const t=fx.val.replace(/\s/g,"").replace(",",".");
+    const dec=t.indexOf(".")>=0?t.split(".")[1].length:0;
+    if(dec>=cDec||cDec<=2)return "no";
+    const Pw=Math.pow(10,dec),step=1/Pw,rc=Math.round(c.x*Pw+1e-9)/Pw;
+    if(Math.abs(v-rc)<=step*1e-6){const u=step/2;return (u<=0.005+1e-12&&u<=0.05*Math.abs(c.x)+1e-12)?"ok":"grob";}
+    if(d<Math.max(Math.min(3*step,0.01),0.01*Math.abs(c.x))&&d<=0.1*Math.abs(c.x))return "rund";
+    return "no";
   }
   function check(){
     if(T.over)return;
     const v=fx.num();
     if(isNaN(v)){T.say("hint","Trage eine Zahl ein. Brüche schreibst du mit dem Bruchstrich, Dezimalzahlen mit Komma.");return;}
-    if(good(v)){
+    const u=beurteile(v);
+    if(u==="ok"){
       T.say("ok","<b>Richtig.</b> "+c.ok);fx.lock("ok");if(c.after)c.after();T.complete("");return;
+    }
+    if(u==="grob"){
+      fx.state("");T.say("hint","<b>Das stimmt, ist aber zu grob gerundet.</b> Gib den Wert genauer an: 3 Nachkommastellen oder als Bruch.");return;
+    }
+    if(u==="rund"){
+      fx.state("no");T.say("hint","<b>Fast.</b> Dein Wert liegt sehr nah am richtigen Ergebnis. Das sieht nach einem <b>Rundungsfehler</b> aus und nicht nach einem Rechenfehler: Vermutlich hast du zwischendurch gerundet oder die letzte Stelle falsch gerundet. Rechne mit Brüchen oder ungerundeten Zahlen weiter und runde erst ganz am Ende.");return;
     }
     fx.state("no");T.miss();
     let msg=c.wrong?c.wrong(v):null;
@@ -1281,7 +1303,7 @@ function runNum(T,c){
   }
   T.setHints(c.hints,()=>{
     fx.set(c.xs);fx.lock("ok");
-    T.say("sol","<b>Lösung:</b> "+c.sol);
+    T.say("sol","<b>Lösung:</b> "+c.sol+(!c.int&&cDec>3&&String(c.sol).indexOf("≈")<0?" ≈ "+mnum(c.x,3):""));
     if(c.after)c.after();T.complete("");
   });
   return fx;

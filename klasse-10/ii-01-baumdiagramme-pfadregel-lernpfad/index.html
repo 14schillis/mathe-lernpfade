@@ -571,6 +571,7 @@ body.kb .wrap{padding-bottom:55vh}
 .simmain{align-items:flex-start}
 .simline{margin-top:0}
 
+.rnote{margin:.2rem 0 .5rem;font-size:.85rem;color:#475569}
 </style>
 </head>
 <body>
@@ -924,7 +925,8 @@ function parseVal(s){
   }
   if(!re.test(s)) return {v:NaN};
   var v=Number(s); if(pct) v=v/100;
-  return {v:v};
+  var dec=(s.indexOf(".")>=0?s.split(".")[1].length:0)+(pct?2:0);
+  return {v:v,dec:dec,pct:pct};
 }
 function measureChrome(){
   var h=document.querySelector("header.top");
@@ -1091,6 +1093,12 @@ function numTask(hostId,cfg){
   host.innerHTML="";
   if(cfg.pre){ var pp=document.createElement("div"); pp.innerHTML=cfg.pre; host.appendChild(pp); }
   if(cfg.question){ var qp=document.createElement("p"); qp.className="q"; qp.innerHTML=cfg.question; host.appendChild(qp); }
+  var cDec=Infinity; for(var kk=0;kk<=6;kk++){ if(Math.abs(cfg.correct*Math.pow(10,kk)-Math.round(cfg.correct*Math.pow(10,kk)))<1e-7){ cDec=kk; break; } }
+  if(cDec>3 && !cfg.noRound){
+    var rn=document.createElement("p"); rn.className="rnote";
+    rn.innerHTML="<strong>Runden:</strong> Dezimalzahlen auf 3 Nachkommastellen, Prozentwerte auf 1 Nachkommastelle"+(cfg.keys?" – oder gib den genauen Bruch an.":".");
+    host.appendChild(rn);
+  }
   var row=document.createElement("div"); row.className="answer";
   if(cfg.lead){ var lw=document.createElement("span"); lw.className="mf"; lw.style.fontSize="1.1rem"; lw.innerHTML=cfg.lead; row.appendChild(lw); }
   var inp=document.createElement("input");
@@ -1124,10 +1132,22 @@ function numTask(hostId,cfg){
   solBtn.type="button"; solBtn.className="btn ghost"; solBtn.textContent="Lösung anzeigen";
   solBtn.style.display=TEACHER?"inline-block":"none"; host.appendChild(solBtn);
   var fb=document.createElement("div"); fb.className="fb"; host.appendChild(fb);
-  var solved=false, wrong=0, hints=cfg.hints||[];
-  function istRichtig(r){
-    var tol=r.frac?1e-9:(cfg.tol!==undefined?cfg.tol:1e-9);
-    return Math.abs(r.v-cfg.correct)<=tol && !(cfg.correct>0 && r.v<=0);
+  var solved=false, wrong=0, rtries=0, hints=cfg.hints||[];
+  function beurteile(r){
+    var c=cfg.correct, v=r.v;
+    if(c>0 && v<=0) return "no";
+    var d=Math.abs(v-c);
+    if(r.frac) return d<=1e-9?"ok":"no";
+    if(d<=1e-9) return "ok";
+    if(cfg.tol!==undefined && d<=cfg.tol) return "ok";
+    if(r.dec>=cDec || cDec<=2) return "no";
+    var Pw=Math.pow(10,r.dec), step=1/Pw, rc=Math.round(c*Pw+1e-9)/Pw;
+    if(Math.abs(v-rc)<=step*1e-6){
+      var u=step/2;
+      return (u<=0.005+1e-12 && u<=0.05*Math.abs(c)+1e-12)?"ok":"grob";
+    }
+    if(d<Math.max(Math.min(3*step,0.01),0.01*Math.abs(c)) && d<=0.1*Math.abs(c)) return "rund";
+    return "no";
   }
   function finish(selbst){
     solved=true; try{ inp.blur(); }catch(e){} inp.disabled=true; btn.disabled=true; solBtn.style.display="none";
@@ -1138,7 +1158,10 @@ function numTask(hostId,cfg){
   solBtn.onclick=function(){
     if(solved) return;
     fb.className="fb sol show";
-    fb.innerHTML="<strong>Lösung:</strong> "+(cfg.solution||num(cfg.correct,4));
+    var sol=cfg.solution||num(cfg.correct,4);
+    if(cfg.ok && sol.indexOf("<br>")<0 && cfg.ok.indexOf("<br>")!==0) sol+="<br><em>"+(/[=·+−]/.test(cfg.ok)?"Rechenweg":"Erklärung")+":</em> "+cfg.ok;
+    else if(cfg.ok && sol.indexOf("<br>")<0) sol+=cfg.ok;
+    fb.innerHTML="<strong>Lösung:</strong> "+sol;
     finish(false);
   };
   function check(){
@@ -1149,10 +1172,22 @@ function numTask(hostId,cfg){
       fb.innerHTML="Gib eine Zahl ein, zum Beispiel <strong>3/5</strong>, <strong>0,6</strong> oder <strong>60 %</strong>.";
       measureChrome(); return;
     }
-    if(istRichtig(r)){
+    var urteil=beurteile(r);
+    if(urteil==="ok"){
       fb.className="fb ok show";
       fb.innerHTML="<strong>Richtig.</strong> "+(cfg.ok||"");
       finish(true);
+    } else if(urteil==="grob"){
+      inp.classList.remove("no");
+      fb.className="fb hint show";
+      fb.innerHTML="<strong>Das stimmt, ist aber zu grob gerundet.</strong> Gib den Wert genauer an: Dezimalzahl mit 3 Nachkommastellen, Prozentwert mit 1 Nachkommastelle"+(cfg.keys?" oder als Bruch":"")+".";
+      measureChrome();
+    } else if(urteil==="rund"){
+      rtries++; inp.classList.add("no");
+      fb.className="fb hint show";
+      fb.innerHTML="<strong>Fast.</strong> Dein Wert liegt sehr nah am richtigen Ergebnis. Das sieht nach einem <strong>Rundungsfehler</strong> aus und nicht nach einem Rechenfehler: Vermutlich hast du zwischendurch gerundet oder die letzte Stelle falsch gerundet. Rechne mit Brüchen oder ungerundeten Zahlen weiter und runde erst ganz am Ende.";
+      if(rtries>=3) solBtn.style.display="inline-block";
+      measureChrome();
     } else {
       wrong++; inp.classList.add("no");
       fb.className="fb hint show";
@@ -1678,7 +1713,7 @@ mc("mc7","Das Glücksrad wird dreimal gedreht. Welches Urnenmodell passt dazu?",
 numTask("nt7a",{keys:true,question:"Wie groß ist die Wahrscheinlichkeit für das Ergebnis <strong>(1;\u00A02;\u00A03)</strong>?",lead:P("1; 2; 3")+" = ",
   correct:1/36,tol:0.0005,
   hints:["Zeichne dir nur den Pfad 1, dann 2, dann 3 auf. Lies die Wahrscheinlichkeiten der drei Felder am Rad ab.","Das Feld 1 hat den Anteil "+F(1,3)+", das Feld 2 den Anteil "+F(1,2)+", das Feld 3 den Anteil "+F(1,6)+". Multipliziere."],
-  ok:P("1; 2; 3")+" = "+F(1,3)+" · "+F(1,2)+" · "+F(1,6)+" = "+F(1,36)+" ≈ 0,028.",solution:"1/36 (≈ 0,028)",
+  ok:P("1; 2; 3")+" = "+F(1,3)+" · "+F(1,2)+" · "+F(1,6)+" = "+F(1,36)+" ≈ 0,028 = 2,8 %.",solution:"1/36 (≈ 0,028 ≈ 2,8 %)",
   onSolved:function(){
     chainSVG($("chain7"),[{c:"1",p:{n:1,d:3}},{c:"2",p:{n:1,d:2}},{c:"3",p:{n:1,d:6}}],{W:420,H:110,cap:"Der Pfad zum Ergebnis (1;\u00A02;\u00A03)"});
     $("chain7").classList.remove("hidden");
