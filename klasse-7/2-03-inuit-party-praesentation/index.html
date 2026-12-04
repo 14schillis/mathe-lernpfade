@@ -55,6 +55,9 @@ sup{font-size:.6em;line-height:0;vertical-align:.55em}
 .ig{height:370px;transform:translate(-50%,-100%);border:5px solid #7db8e6;border-bottom:0;border-radius:50% 50% 0 0/45% 45% 0 0;background:repeating-linear-gradient(0deg,transparent 0 46px,#7db8e633 46px 48px),#7db8e61a}
 .ig::before,.ig::after{position:absolute;top:-20px;font:200 420px/1 serif;color:#7db8e6;opacity:.5}
 .ig::before{content:'(';left:-150px}.ig::after{content:')';right:-150px}
+.gk{height:370px;transform:translate(-50%,-100%)}
+.gk::before,.gk::after{position:absolute;top:53px;font:200 300px/1 serif;color:#7db8e6;opacity:.5}
+.gk::before{content:'(';left:-95px}.gk::after{content:')';right:-95px}
 .pl{width:26px;height:26px;border:4px solid #fff;border-radius:50%;box-shadow:0 0 0 9px #ffffff30}
 .sl{opacity:0;transition:opacity .4s}.sl.on{opacity:1}
 .bt{pointer-events:auto;cursor:pointer;padding:22px 18px;border-radius:22px;background:#1b2e49;border:3px solid #34507a;font-size:30px;width:310px;white-space:normal;line-height:1.15;text-align:center}
@@ -93,7 +96,7 @@ const K=(id,c,on)=>E[id]&&E[id].classList.toggle(c,on);
 const A=s=>T('aus',`<small>Ausgangsaufgabe</small><div class=m>${M(s)}</div>`,1380,88,'aus now');
 const hi=(w,x,tx,py,pr,id)=>{T(w,null,x,FL);later(()=>{const mx=(x+tx)/2;P('p'+id,mx,FL-125);T('r'+id,pr,mx,py,'m pr');later(()=>R('p'+id),1200)},650)};
 const one=(a,b,c)=>{G('g',930,860,FL);F('b',b,2,740,FL);F('c',c,3,1120,FL);T('ps','+',900,FL-130,'m dim sym');F('a',a,1,280,FL)};
-const two=(a,b,c,d,w,x,y,z)=>{G('g',1000,860,FL);F('c',c,y,800,FL);F('d',d,z,1200,FL);T('ps','+',960,FL-130,'m dim sym');F('a',a,w,170,FL);F('b',b,x,360,FL);T('p2','+',265,FL-130,'m dim sym')};
+const two=(a,b,c,d,w,x,y,z)=>{G('g',1000,860,FL);T('gk','',223,FL+90,'gk',236);F('c',c,y,800,FL);F('d',d,z,1200,FL);T('ps','+',960,FL-130,'m dim sym');F('a',a,w,138,FL);F('b',b,x,308,FL);T('p2','+',223,FL-130,'m dim sym')};
 const MG=s=>s.split(/ {3,}/).map(x=>M(x)).join('<span class=gp></span>');
 const exl=s=>s[0]=='~'?s.slice(1):s.includes('|')?`<span class=lab>${s.split('|')[0]}</span> ${MG(s.split('|')[1])}`:MG(s);
 const OL=o=>/^[a-dxy0-9^]+$/.test(o)?M(o):o;
