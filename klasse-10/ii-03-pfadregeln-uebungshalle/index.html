@@ -1212,7 +1212,7 @@ function treeSVG(U,stages,o){
   let idx=0;
   (function lay(n){n.x=x0+n.depth*dx;if(!n.kids.length){n.y=top+idx*rowH;idx++;}else{n.kids.forEach(lay);n.y=(n.kids[0].y+n.kids[n.kids.length-1].y)/2;}})(root);
   const onHl=(p)=>p.length>0&&hl.some(h=>h.indexOf(p)===0);
-  let E="",L="",N="";
+  let E="",L="",N="",HIT="";
   function fracSVG(x,y,n,d,col){
     const bw=Math.max(String(n).length,String(d).length)*4.4+5,st='text-anchor="middle" font-size="13" font-weight="600" fill="'+col+'" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round"';
     return '<line x1="'+(x-bw)+'" x2="'+(x+bw)+'" y1="'+(y-4)+'" y2="'+(y-4)+'" stroke="#fff" stroke-width="4"/><text '+st+' x="'+x+'" y="'+(y-7)+'">'+n+'</text><text '+st+' x="'+x+'" y="'+(y+10)+'">'+d+'</text><line x1="'+(x-bw+1)+'" x2="'+(x+bw-1)+'" y1="'+(y-4)+'" y2="'+(y-4)+'" stroke="'+col+'" stroke-width="1.3"/>';
@@ -1227,12 +1227,17 @@ function treeSVG(U,stages,o){
     });
     if(n.depth>0){
       const i=n.ix,h=onHl(n.path);
+      if(o.pick&&!n.kids.length){
+        if(hl.indexOf(n.path)>=0)N+='<rect x="'+(n.x-19)+'" y="'+(n.y-rowH/2+3)+'" width="'+(leafW+26)+'" height="'+(rowH-6)+'" rx="10" fill="#fff1e6" stroke="#c2410c" stroke-width="1.6"/>';
+        else N+='<rect x="'+(n.x-19)+'" y="'+(n.y-rowH/2+3)+'" width="'+(leafW+26)+'" height="'+(rowH-6)+'" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="4 3"/>';
+        HIT+='<rect class="hit" data-p="'+n.path+'" x="'+(n.x-19)+'" y="'+(n.y-rowH/2)+'" width="'+(leafW+26)+'" height="'+rowH+'" fill="transparent" style="cursor:pointer" role="button" aria-label="Pfad '+tup(n.path)+'"/>';
+      }
       N+='<circle cx="'+n.x+'" cy="'+n.y+'" r="13" fill="'+U.P.f[i]+'" stroke="'+(h?"#c2410c":U.P.s[i])+'" stroke-width="'+(h?3.4:1.6)+'"/><text x="'+n.x+'" y="'+(n.y+5)+'" text-anchor="middle" font-size="14" font-weight="700" fill="'+U.P.t[i]+'">'+n.ch+'</text>';
       if(!n.kids.length&&!o.noTup)N+='<text x="'+(n.x+21)+'" y="'+(n.y+5)+'" font-size="13.5" fill="'+(h?"#9a3412":"#1b2430")+'" font-weight="'+(h?700:500)+'">'+tup(n.path)+'</text>';
     }
   })(root);
   N+='<circle cx="'+root.x+'" cy="'+root.y+'" r="6" fill="#334155"/>';
-  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Baumdiagramm" preserveAspectRatio="xMidYMid meet">'+E+L+N+'</svg>';
+  return '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Baumdiagramm" preserveAspectRatio="xMidYMid meet">'+E+L+N+HIT+'</svg>';
 }
 function frow(labelHtml,f){
   const r=div("term");const l=document.createElement("span");l.className="mf";l.innerHTML=labelHtml;
@@ -1338,6 +1343,45 @@ TR.push({
       T.viz.innerHTML=treeSVG(U,stages,{});
       T.body.appendChild(div("",urnLine(U)+" "+ballsH(U)+drawLine(U,stages)));
       T.body.appendChild(div("rule2","Ereignis E: „"+evText(E,U)+".“"));
+      if(Math.random()<.6){
+        /* Pfade im Baum anklicken */
+        const sel=new Set(),Sset=new Set(S);
+        let done=false;
+        const draw=(hl)=>{
+          T.viz.innerHTML=treeSVG(U,stages,{pick:true,hl:hl});
+          if(done)return;
+          T.viz.querySelectorAll(".hit").forEach(r=>r.addEventListener("click",()=>{
+            if(T.over||done)return;
+            const p=r.getAttribute("data-p");
+            if(sel.has(p))sel.delete(p);else sel.add(p);
+            draw([...sel]);
+          }));
+        };
+        draw([]);
+        T.body.appendChild(div("prompt","Tippe im Baum alle Pfade an, die zum Ereignis E gehören. Tippe einen Pfad noch einmal an, um die Markierung zu entfernen. Dann klickst du auf „Prüfen“."));
+        const brow=div("btnrow");
+        brow.appendChild(mkbtn("btn","Prüfen",()=>{
+          if(T.over||done)return;
+          if(sel.size===0){T.say("hint","Tippe zuerst im Baum auf die Pfade, die zu E gehören.");return;}
+          const extra=[...sel].filter(p=>!Sset.has(p)).length,miss=S.filter(p=>!sel.has(p)).length;
+          if(!extra&&!miss){
+            done=true;draw([...sel]);
+            T.say("ok","<b>Richtig.</b> Zu E gehören "+S.length+" Pfade: "+S.map(tup).join(", ")+".");T.complete("");return;
+          }
+          T.miss();
+          let m;
+          if(extra&&miss)m="Ein Teil stimmt nicht: "+(extra===1?"Ein markierter Pfad gehört":extra+" markierte Pfade gehören")+" nicht zu E, und es fehlen noch Pfade.";
+          else if(extra)m=(extra===1?"Ein markierter Pfad gehört":extra+" markierte Pfade gehören")+" nicht zu E. Prüfe jeden markierten Pfad einzeln.";
+          else m="Es fehlen noch "+(miss===1?"ein Pfad":miss+" Pfade")+". Prüfe die Pfade, die du nicht markiert hast.";
+          T.say("hint","<b>Noch nicht.</b> "+m);
+        }));
+        T.body.appendChild(brow);
+        T.setHints(["Gehe die Pfade der Reihe nach durch und zähle bei jedem, wie oft "+U.w[E.k==="same"?0:E.col]+" vorkommt.","Bei „mindestens“ zählen auch Pfade mit mehr Treffern, bei „höchstens“ auch Pfade mit weniger. Bei „genau“ zählt nur die genannte Anzahl.","Zu E gehören "+S.length+" Pfade, zum Beispiel "+tup(S[0])+"."],()=>{
+          done=true;draw(S);
+          T.say("sol","<b>Lösung:</b> Zu E gehören "+S.length+" Pfade: "+S.map(tup).join(", ")+".");T.complete("");
+        });
+        return;
+      }
       runNum(T,{prompt:"Wie viele Pfade gehören zum Ereignis E?",label:"Anzahl =",x:S.length,xs:String(S.length),int:true,
         wrong:(v)=>v===paths.length?"Das ist die Zahl aller Pfade. Gesucht sind nur die Pfade, die zu E passen.":(v>S.length?"Das sind zu viele. Prüfe bei jedem Pfad, ob E wirklich zutrifft.":"Das sind zu wenige. Prüfe jeden Pfad einzeln."),
         ok:S.length+" Pfade: "+S.map(tup).join(", ")+".",sol:S.length+" Pfade: "+S.map(tup).join(", ")+".",
