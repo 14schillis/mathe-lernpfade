@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Summen multiplizieren – Übungswerkstatt</title>
+<style>
+:root{
+  --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --soft:#64748b; --line:#e2e8f0;
+  --blue:#2563eb; --blue-soft:#dbeafe; --blue-dark:#1e3a8a;
+  --g:#16a34a; --gs:#dcfce7; --gd:#166534;
+  --y:#d97706; --ys:#fef3c7; --yd:#92400e;
+  --r:#dc2626; --rs:#fee2e2; --rd:#991b1b;
+  --v:#7c3aed; --vs:#ede9fe; --vd:#5b21b6;
+  --mf:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);
+  font:16px/1.45 system-ui,"Segoe UI",Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  display:flex;flex-direction:column;height:100vh;height:100dvh;-webkit-text-size-adjust:100%;
+  padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #93b4f5;outline-offset:2px}
+
+/* Kopf */
+header{flex:0 0 auto;display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;
+  padding:calc(env(safe-area-inset-top) + 8px) clamp(10px,2vw,22px) 8px}
+h1{font-size:1.2rem;color:var(--blue-dark);line-height:1.2}
+h1 small{display:block;font-size:.78rem;font-weight:500;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:44px;padding:4px 14px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:650;font-size:.95rem}
+.tab .n{font-weight:500;color:var(--soft);margin-left:.4em;font-size:.85rem}
+.tab[aria-current="true"]{color:#fff;border-color:transparent}
+.tab[aria-current="true"] .n{color:#ffffffcc}
+.tab.ha[aria-current="true"]{background:var(--blue)}
+.tab.l[aria-current="true"]{background:var(--g)}
+.tab.m[aria-current="true"]{background:var(--y)}
+.tab.s[aria-current="true"]{background:var(--r)}
+.tab.x[aria-current="true"]{background:var(--v)}
+.pts{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:.92rem;color:var(--soft);font-weight:600}
+.pts b{font-size:1.15rem;color:var(--blue-dark)}
+.teach{background:var(--vs);color:var(--vd);border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;letter-spacing:.04em}
+
+/* Layout */
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(200px,250px) minmax(0,1fr);
+  gap:12px;padding:0 clamp(10px,2vw,22px) 10px;width:100%;max-width:1360px;margin:0 auto}
+@media (orientation:portrait){
+  main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+}
+.side{min-height:0;display:flex;flex-direction:column;gap:8px}
+.info{font-size:.88rem;color:var(--soft)}
+.done-banner{background:var(--gs);color:var(--gd);border-radius:10px;padding:6px 10px;font-weight:650;font-size:.9rem}
+.list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;min-height:0;padding-bottom:4px}
+@media (orientation:portrait){
+  .list{flex-direction:row;flex-wrap:wrap;overflow:visible}
+  #mos{display:none}
+}
+.li{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;padding:6px 10px;
+  background:#fff;border:2px solid var(--line);border-left-width:6px;border-radius:10px;text-align:left;font-weight:600;font-size:.9rem}
+.li.ha{border-left-color:var(--blue)}.li.l{border-left-color:var(--g)}.li.m{border-left-color:var(--y)}
+.li.s{border-left-color:var(--r)}.li.x{border-left-color:var(--v)}
+.li.sel{background:var(--blue-soft);border-color:var(--blue);border-left-width:6px}
+.li .ck{display:none;color:var(--g);font-weight:800}
+.li.done .ck{display:inline}
+.li .jg{width:11px;height:11px;border-radius:3px;flex:0 0 auto;display:inline-block;margin-left:4px}
+.jg.gruen{background:#86efac}.jg.gelb{background:#fde68a}.jg.rot{background:#fca5a5}
+@media (orientation:portrait){.li{flex:0 0 auto}}
+
+/* Flaechenmosaik */
+#mos{background:#fff;border:2px solid var(--line);border-radius:10px;padding:8px 10px 6px}
+#mos .mt{font-size:.78rem;color:var(--soft);font-weight:600;margin-bottom:5px}
+#mos svg{display:block;width:100%;height:auto}
+
+.right{min-height:0;display:flex;flex-direction:column;gap:8px}
+.cardwrap{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  background:var(--card);border-radius:14px;box-shadow:0 2px 10px #0f172a1f;padding:14px 20px 16px}
+.ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lv{font-size:.78rem;font-weight:700;border-radius:999px;padding:2px 10px;letter-spacing:.03em}
+.lv.ha{background:var(--blue-soft);color:var(--blue-dark)}.lv.l{background:var(--gs);color:var(--gd)}
+.lv.m{background:var(--ys);color:var(--yd)}.lv.s{background:var(--rs);color:var(--rd)}
+.lv.x{background:var(--vs);color:var(--vd)}
+.lab{font-weight:700;font-size:1.05rem}
+.pchip{font-size:.75rem;font-weight:700;color:var(--soft);border:2px solid var(--line);border-radius:999px;padding:1px 9px}
+.instr{color:var(--soft);font-size:.92rem;margin-top:2px}
+.frage{margin-top:10px;background:var(--blue-soft);border-left:6px solid var(--blue);border-radius:10px;padding:8px 14px;font-size:1.05rem}
+.mline{font-family:var(--mf);font-style:normal;white-space:nowrap;overflow:visible}
+.mline i{font-style:italic}
+.mline sup{font-size:.62em;vertical-align:.55em;line-height:0}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .14em;line-height:1.15;font-size:.82em;font-family:var(--mf)}
+.fr>span:first-child{border-bottom:.07em solid currentColor;padding:0 .18em}
+.fr>span:last-child{padding:0 .18em}
+.vrow sup,.vout sup,table.mt2 sup{font-size:.62em;vertical-align:.55em;line-height:0}
+.big{font-size:clamp(1.5rem,3.2vw,2.3rem);margin:12px 0 8px;line-height:1.5;background:var(--bg);border-radius:12px;padding:10px 16px;text-align:center}
+.big.err{background:var(--rs)}
+.stage{display:flex;justify-content:center;align-items:center;flex-wrap:nowrap;min-height:2.2em}
+.tk{flex:none;display:inline-block;white-space:nowrap;border-radius:.2em;padding:0 .02em}
+.tk.o.bi{margin:0 .26em}
+.tk.o.un{margin-right:.04em}
+.tk.chg{animation:chgk 2.2s}
+@keyframes chgk{0%,60%{background:#fde047;color:#b45309}}
+.tk.gh{position:fixed;pointer-events:none;margin:0;z-index:50}
+.orig{margin-top:10px;font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--soft)}
+.orig .mline{font-size:1.1rem;font-weight:400;letter-spacing:0;text-transform:none;color:#475569;margin-top:1px;display:block}
+.tip{margin-top:10px;background:var(--ys);border-left:6px solid var(--y);border-radius:10px;padding:8px 14px;font-size:.98rem}
+.tip b{color:var(--yd)}
+.res{margin-top:12px;background:var(--gs);border-left:6px solid var(--g);border-radius:10px;padding:8px 14px}
+.res small{display:block;font-size:.76rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gd)}
+.res .mline{font-size:clamp(1.3rem,2.6vw,1.9rem);margin-top:2px}
+.res .alt{font-size:.9rem;color:var(--gd);margin-top:2px}
+.steps{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.stp{display:flex;gap:12px;align-items:flex-start}
+.sn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;margin-top:4px}
+.sb{flex:1;min-width:0;border-left:3px solid var(--blue-soft);padding-left:12px}
+.sb .mline{font-size:clamp(1.1rem,2.1vw,1.5rem);line-height:1.5}
+.sb .mline+.mline{margin-top:2px}
+.why{font-size:.95rem;color:#334155;margin-top:2px}
+.why .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.1;margin:0 .1em;font-family:var(--mf)}
+.why .fr>span:first-child{border-bottom:1px solid currentColor;padding:0 .15em}
+.why .fr>span:last-child{padding:0 .15em}
+.fade{animation:fade .35s ease-out}
+.stp.wait{visibility:hidden}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+
+/* Verteilen: Boegen und Tabelle */
+.vt{margin-top:12px;border:2px solid var(--blue-soft);border-radius:12px;padding:10px 12px 12px;background:#f8fafc}
+.vhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.vhead .vti{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--blue-dark)}
+.vsw{margin-left:auto;display:flex;gap:4px}
+.vsw button{min-height:34px;padding:0 12px;border-radius:999px;border:2px solid var(--line);background:#fff;font-size:.85rem;font-weight:650}
+.vsw button[aria-pressed="true"]{background:var(--blue);color:#fff;border-color:transparent}
+.varea{position:relative;padding-top:58px}
+.varea svg.arcs{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.vrow{text-align:center;font-family:var(--mf);font-size:clamp(1.4rem,3vw,2.1rem);white-space:nowrap}
+.vs{display:inline-block;padding:1px 3px;border-radius:5px;transition:background .25s,color .25s}
+.vs.hot{background:#fde047;color:#92400e}
+.vout{margin-top:14px;text-align:center;font-family:var(--mf);font-size:clamp(1.15rem,2.4vw,1.7rem);min-height:1.6em;line-height:1.6}
+.vout span.p{opacity:0;transition:opacity .3s}
+.vout span.p.on{opacity:1}
+.vout span.p.now .pv{background:#fde047;border-radius:5px;padding:0 2px}
+.vnote{margin-top:8px;font-size:.88rem;color:var(--soft);text-align:center}
+table.mt2{margin:6px auto 0;border-collapse:collapse;font-family:var(--mf);font-size:clamp(1.05rem,2.2vw,1.5rem)}
+table.mt2 th,table.mt2 td{border:2px solid #cbd5e1;padding:5px 14px;text-align:center;min-width:3.2em}
+table.mt2 th{background:#e2e8f0;font-weight:600}
+table.mt2 td{background:#fff;color:#94a3b8}
+table.mt2 td.on{color:var(--ink);background:#fef9c3}
+@media (prefers-reduced-motion:reduce){.fade,.tk.chg,.vout span.p{animation:none;transition:none}}
+
+.bar{flex:0 0 auto;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.btn{min-height:52px;padding:0 20px;border-radius:14px;font-weight:700;font-size:1rem;background:#fff;color:var(--blue-dark);
+  box-shadow:0 1px 5px #0f172a33}
+.btn.pri{background:var(--blue);color:#fff}
+.btn.ok{background:var(--g);color:#fff}
+.btn:active{transform:scale(.97)}
+.hint0{color:var(--soft);font-size:.92rem;margin-right:auto;align-self:center}
+@media (max-width:719px){html,body{overflow:auto;height:auto}body{display:block;height:auto}main{display:block}.cardwrap{overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Summen multiplizieren<small>Übungswerkstatt · Klasse 7</small></h1>
+  <nav class="tabs" id="tabs" aria-label="Stufen"></nav>
+  <div class="pts" id="pts"></div>
+</header>
+<main>
+  <aside class="side">
+    <div class="info" id="info"></div>
+    <div id="mos"></div>
+    <div id="banner"></div>
+    <div class="list" id="list"></div>
+  </aside>
+  <section class="right">
+    <div class="cardwrap" id="card"></div>
+    <div class="bar" id="bar"></div>
+  </section>
+</main>
+
+<script>
+(function(){
+"use strict";
+var $=function(q){return document.querySelector(q)};
+var TEACHER=/[?&]teacher=1(&|$)/.test(location.search);
+
+/* ---------- Schreibweise: x^2, {3/8}, 7{3/8} ---------- */
+function fm(s){
+  return s.replace(/[a-zö]/g,"<i>$&</i>")
+    .replace(/\^(\d)/g,"<sup>$1</sup>")
+    .replace(/\{(-?\d+)\/(\d+)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>')
+    .replace(/-/g,"−");
+}
+function wm(s){
+  return s.replace(/\{(-?\d+)\/(\d+)\}/g,'<span class="fr"><span>$1</span><span>$2</span></span>');
+}
+
+/*DATA*/
+var TABS=[{"k":"ha","n":"Hausaufgabe","d":"Nr. 16 a) und b): Vergleiche mit deinem Heft."},{"k":"l","n":"Leicht","d":"Zwei Summen, Schritt für Schritt."},{"k":"m","n":"Mittel","d":"Ausmultiplizieren und danach zusammenfassen."},{"k":"s","n":"Schwer","d":"Erst genau hinschauen, dann rechnen."},{"k":"x","n":"Maximal","d":"Für Schnelle und Mutige."}];
+var TASKS=[{"id":"16a","tab":"ha","lab":"Nr. 16 a)","pts":1,"e":"(3m + 3n)·(2p + 8q)","r":"6mp + 24mq + 6np + 24nq","mul":["3m+3n","2p+8q"],"tip":"Vier Summanden, also vier Produkte: 3m mit 2p, 3m mit 8q, 3n mit 2p und 3n mit 8q.","st":[{"m":["3m·2p + 3m·8q + 3n·2p + 3n·8q"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte.","x":1},{"m":["6mp + 24mq + 6np + 24nq"],"w":"Jedes Produkt ausrechnen: 3·2 = 6, 3·8 = 24. Gleichartige Terme gibt es hier nicht, denn mp, mq, np und nq haben alle verschiedene Variablen.","x":1}]},{"id":"16b","tab":"ha","lab":"Nr. 16 b)","pts":1,"e":"(8x - 2)·(3y + 6)","r":"24xy + 48x - 6y - 12","mul":["8x-2","3y+6"],"tip":"Die linke Klammer hat die Summanden 8x und −2. Die −2 nimmst du mit Minuszeichen mit.","st":[{"m":["8x·3y + 8x·6 + (-2)·3y + (-2)·6"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["24xy + 48x - 6y - 12"],"w":"Jedes Produkt ausrechnen. Minus mal Plus ergibt Minus: (−2)·3y = −6y und (−2)·6 = −12.","x":1}]},{"id":"26g3","tab":"l","lab":"Punktejagd grün ①","pts":1,"jagd":"grün","e":"5x - 2(x + 3)","r":"3x - 6","tip":"Zuerst die Klammer auflösen: Die 2 wird mit x und mit 3 multipliziert. Das Minus davor nimmst du mit.","st":[{"m":["5x - 2x - 6"],"w":"−2 wird mit beiden Summanden der Klammer multipliziert: −2·x = −2x und −2·3 = −6.","x":1},{"m":["3x - 6"],"w":"5x − 2x = 3x. Die −6 hat kein x und bleibt stehen.","x":1}]},{"id":"26g5","tab":"l","lab":"Punktejagd grün ②","pts":1,"jagd":"grün","e":"160x - 4(4x + 36)","r":"144x - 144","tip":"Erst die Klammer auflösen, dann die x-Terme zusammenfassen.","st":[{"m":["160x - 16x - 144"],"w":"−4·4x = −16x und −4·36 = −144.","x":1},{"m":["144x - 144"],"w":"160x − 16x = 144x. Dass hier zweimal 144 steht, ist Zufall.","x":1}]},{"id":"14a","tab":"l","lab":"Nr. 14 a)","pts":1,"e":"(x + y)·(u + v)","r":"xu + xv + yu + yv","mul":["x+y","u+v"],"tip":"Vier Buchstaben, vier Produkte. Hier kann nichts zusammengefasst werden.","st":[{"m":["x·u + x·v + y·u + y·v"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte.","x":1},{"m":["xu + xv + yu + yv"],"w":"Den Malpunkt zwischen zwei Variablen lässt du weg. Alle vier Terme sind verschieden, also bleibt es bei vier Summanden.","x":1}]},{"id":"14c","tab":"l","lab":"Nr. 14 c)","pts":1,"e":"(8 + a)·(b - 4)","r":"8b - 32 + ab - 4a","mul":["8+a","b-4"],"tip":"Die rechte Klammer hat die Summanden b und −4.","st":[{"m":["8·b + 8·(-4) + a·b + a·(-4)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["8b - 32 + ab - 4a"],"w":"8·(−4) = −32 und a·(−4) = −4a.","x":1}]},{"id":"14d","tab":"l","lab":"Nr. 14 d)","pts":1,"e":"(a - 10)·(b - 3)","r":"ab - 3a - 10b + 30","mul":["a-10","b-3"],"tip":"Beide Klammern haben ein Minus. Achte besonders auf das letzte Produkt: Minus mal Minus ergibt Plus.","st":[{"m":["a·b + a·(-3) + (-10)·b + (-10)·(-3)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["ab - 3a - 10b + 30"],"w":"(−10)·(−3) = +30, denn Minus mal Minus ergibt Plus.","x":1}]},{"id":"14f","tab":"l","lab":"Nr. 14 f)","pts":1,"e":"(v - 2)·(x + 5)","r":"vx + 5v - 2x - 10","mul":["v-2","x+5"],"tip":"Die linke Klammer hat die Summanden v und −2.","st":[{"m":["v·x + v·5 + (-2)·x + (-2)·5"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["vx + 5v - 2x - 10"],"w":"v·5 schreibst du als 5v: Die Zahl kommt vor die Variable.","x":1}]},{"id":"14e","tab":"l","lab":"Nr. 14 e)","pts":1,"e":"(5 + x)·(-y - v)","r":"-5y - 5v - xy - xv","mul":["5+x","-y-v"],"tip":"In der rechten Klammer sind beide Summanden negativ: −y und −v.","st":[{"m":["5·(-y) + 5·(-v) + x·(-y) + x·(-v)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["-5y - 5v - xy - xv"],"w":"Alle vier Produkte sind negativ, denn Plus mal Minus ergibt Minus.","x":1}]},{"id":"14h","tab":"l","lab":"Nr. 14 h)","pts":1,"e":"(x - y)·(-u + v)","r":"-xu + xv + yu - yv","mul":["x-y","-u+v"],"tip":"Links steht −y, rechts −u. Beim Produkt (−y)·(−u) treffen zwei Minuszeichen aufeinander.","st":[{"m":["x·(-u) + x·v + (-y)·(-u) + (-y)·v"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["-xu + xv + yu - yv"],"w":"(−y)·(−u) = +yu, denn Minus mal Minus ergibt Plus.","x":1}]},{"id":"16c","tab":"l","lab":"Nr. 16 c)","pts":1,"e":"(4p - 1)·(-2q - 5)","r":"-8pq - 20p + 2q + 5","mul":["4p-1","-2q-5"],"tip":"Die Summanden sind 4p und −1 sowie −2q und −5. Nimm jedes Minuszeichen mit.","st":[{"m":["4p·(-2q) + 4p·(-5) + (-1)·(-2q) + (-1)·(-5)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["-8pq - 20p + 2q + 5"],"w":"Die ersten beiden Produkte sind negativ. Die letzten beiden werden positiv, denn Minus mal Minus ergibt Plus.","x":1}]},{"id":"16d","tab":"l","lab":"Nr. 16 d)","pts":1,"e":"-(8a - 7b)·(3c - 5d)","r":"-24ac + 40ad + 21bc - 35bd","mul":["8a-7b","3c-5d"],"tip":"Lass das Minus ganz vorne zunächst stehen und multipliziere erst die beiden Klammern. Ganz zum Schluss kehrst du alle Vorzeichen um.","st":[{"m":["-[8a·3c + 8a·(-5d) + (-7b)·3c + (-7b)·(-5d)]"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minus ganz vorne wartet so lange vor der eckigen Klammer.","x":1},{"m":["-[24ac - 40ad - 21bc + 35bd]"],"w":"Jedes Produkt ausrechnen. (−7b)·(−5d) = +35bd.","x":1},{"m":["-24ac + 40ad + 21bc - 35bd"],"w":"Vor der eckigen Klammer steht ein Minus: Beim Wegfallen der Klammer wechseln alle vier Vorzeichen.","x":1}]},{"id":"18a","tab":"m","lab":"Nr. 18 a)","pts":2,"e":"(x^2 + 2x)(x - 4) - (x^3 - 8x)","r":"-2x^2","mul":["x^2+2x","x-4"],"tip":"Multipliziere zuerst nur die beiden vorderen Klammern aus. Den hinteren Teil schreibst du unverändert mit.","st":[{"m":["x^2·x + x^2·(-4) + 2x·x + 2x·(-4) - (x^3 - 8x)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Der hintere Teil wird noch nicht angefasst.","x":1},{"m":["x^3 - 4x^2 + 2x^2 - 8x - (x^3 - 8x)"],"w":"Jedes Produkt ausrechnen: x²·x = x³, denn beim Multiplizieren gleicher Variablen werden die Exponenten addiert.","x":1},{"m":["x^3 - 4x^2 + 2x^2 - 8x - x^3 + 8x"],"w":"Vor der Klammer steht ein Minus: Beide Vorzeichen in der Klammer wechseln.","x":1},{"m":["-2x^2"],"w":"x³ − x³ = 0 und −8x + 8x = 0. Übrig bleibt −4x² + 2x² = −2x².","x":1}]},{"id":"18b","tab":"m","lab":"Nr. 18 b)","pts":2,"e":"-(-a^2 - a) - (4 + a)(a - 3)","r":"12","tip":"Die vordere Minusklammer kannst du sofort auflösen. Das Produkt dahinter rechnest du getrennt aus.","st":[{"m":["a^2 + a - (4 + a)(a - 3)"],"w":"Vor der ersten Klammer steht ein Minus: Beide Vorzeichen wechseln, aus −a² wird +a² und aus −a wird +a.","x":1},{"m":["a^2 + a - [4·a + 4·(-3) + a·a + a·(-3)]"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Ergebnis des Produkts kommt in eine eckige Klammer, weil davor ein Minus steht.","x":1},{"m":["a^2 + a - [a^2 + a - 12]"],"w":"In der eckigen Klammer ausrechnen und zusammenfassen: 4a − 12 + a² − 3a = a² + a − 12.","x":1},{"m":["a^2 + a - a^2 - a + 12"],"w":"Minus vor der eckigen Klammer: Alle drei Vorzeichen wechseln.","x":1},{"m":["12"],"w":"a² − a² = 0 und a − a = 0. Es bleibt nur die Zahl 12 übrig.","x":1}]},{"id":"18c","tab":"m","lab":"Nr. 18 c)","pts":2,"e":"3a(-a - 1) - (4 + a)(a - 3)","r":"-4a^2 - 4a + 12","tip":"Vorne steht Faktor mal Summe, hinten Summe mal Summe. Rechne beide Teile einzeln aus.","st":[{"m":["-3a^2 - 3a - (4 + a)(a - 3)"],"w":"3a wird mit beiden Summanden multipliziert: 3a·(−a) = −3a² und 3a·(−1) = −3a.","x":1},{"m":["-3a^2 - 3a - [4·a + 4·(-3) + a·a + a·(-3)]"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Ergebnis des Produkts kommt in eine eckige Klammer, weil davor ein Minus steht.","x":1},{"m":["-3a^2 - 3a - [a^2 + a - 12]"],"w":"In der eckigen Klammer zusammenfassen: 4a − 3a = a.","x":1},{"m":["-3a^2 - 3a - a^2 - a + 12"],"w":"Minus vor der eckigen Klammer: Alle Vorzeichen wechseln.","x":1},{"m":["-4a^2 - 4a + 12"],"w":"−3a² − a² = −4a² und −3a − a = −4a.","x":1}]},{"id":"18d","tab":"m","lab":"Nr. 18 d)","pts":2,"e":"m(m - 2) - (4 + m)(m - 6)","r":"24","tip":"Rechne beide Teile einzeln aus. Am Ende heben sich alle Terme mit m gegenseitig auf.","st":[{"m":["m^2 - 2m - (4 + m)(m - 6)"],"w":"m wird mit beiden Summanden multipliziert: m·m = m² und m·(−2) = −2m.","x":1},{"m":["m^2 - 2m - [4·m + 4·(-6) + m·m + m·(-6)]"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Ergebnis des Produkts kommt in eine eckige Klammer, weil davor ein Minus steht.","x":1},{"m":["m^2 - 2m - [m^2 - 2m - 24]"],"w":"In der eckigen Klammer zusammenfassen: 4m − 6m = −2m.","x":1},{"m":["m^2 - 2m - m^2 + 2m + 24"],"w":"Minus vor der eckigen Klammer: Alle drei Vorzeichen wechseln.","x":1},{"m":["24"],"w":"m² − m² = 0 und −2m + 2m = 0. Das Ergebnis ist die Zahl 24, ganz ohne Variable.","x":1}]},{"id":"18e","tab":"m","lab":"Nr. 18 e)","pts":2,"e":"(2 + u)(3u - 5) - 3u(u - 1)","r":"4u - 10","mul":["2+u","3u-5"],"tip":"Erst das Produkt der beiden Klammern, dann den hinteren Teil.","st":[{"m":["2·3u + 2·(-5) + u·3u + u·(-5) - 3u(u - 1)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte.","x":1},{"m":["6u - 10 + 3u^2 - 5u - 3u(u - 1)"],"w":"Jedes Produkt ausrechnen: u·3u = 3u².","x":1},{"m":["6u - 10 + 3u^2 - 5u - 3u^2 + 3u"],"w":"Nun den hinteren Teil: −3u·u = −3u² und −3u·(−1) = +3u.","x":1},{"m":["4u - 10"],"w":"3u² − 3u² = 0. Bei den u-Termen: 6 − 5 + 3 = 4, also 4u.","x":1}]},{"id":"19a","tab":"m","lab":"Nr. 19 a)","pts":2,"kind":"text","frage":"Multipliziere die Summe aus 5v und 8 mit der Summe aus 7 und 3w.","e":"(5v + 8)·(7 + 3w)","r":"35v + 15vw + 56 + 24w","mul":["5v+8","7+3w"],"tip":"„Die Summe aus 5v und 8“ heißt 5v + 8. Weil die ganze Summe multipliziert wird, braucht sie eine Klammer.","st":[{"m":["(5v + 8)·(7 + 3w)"],"w":"Beide Summen kommen in Klammern, dazwischen steht der Malpunkt.","x":1},{"m":["5v·7 + 5v·3w + 8·7 + 8·3w"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte.","x":1},{"m":["35v + 15vw + 56 + 24w"],"w":"Jedes Produkt ausrechnen. Keine zwei Terme sind gleichartig, also bleibt es bei vier Summanden.","x":1}]},{"id":"17a","tab":"m","lab":"Nr. 17 a)","pts":2,"kind":"gap","e":"(x + □)·(y + 2) = xy + 2x + 4y + 8","sol":"(x+4)·(y+2)","rhs":"xy+2x+4y+8","r":"□ = 4","tip":"Suche einen Summanden auf der rechten Seite, der nur aus dem Kästchen entstehen kann. Der Term 4y enthält ein y, aber kein x.","st":[{"m":["□·y = 4y"],"w":"Der Summand 4y entsteht nur beim Multiplizieren des Kästchens mit y. Also muss im Kästchen die 4 stehen."},{"m":["(x + 4)·(y + 2) = x·y + x·2 + 4·y + 4·2"],"w":"Probe: Setze die 4 ein und multipliziere aus."},{"m":["= xy + 2x + 4y + 8"],"w":"Das stimmt mit der rechten Seite überein. Im Kästchen steht also die 4."}]},{"id":"17d","tab":"m","lab":"Nr. 17 d)","pts":2,"kind":"gap","e":"(□)·(□ - 1) = 3mn - 3m - 2n + 2","sol":"(3m-2)·(n-1)","rhs":"3mn-3m-2n+2","r":"(3m − 2)·(n − 1)","tip":"Der Summand 3mn entsteht aus dem Produkt der beiden ersten Summanden. Welche zwei Terme ergeben multipliziert 3mn?","st":[{"m":["3m·n = 3mn"],"w":"In der ersten Klammer beginnt es mit 3m, in der zweiten mit n. Die zweite Klammer heißt also (n − 1)."},{"m":["3m·(-1) = -3m"],"w":"Kontrolle: Das passt genau zum Summanden −3m auf der rechten Seite."},{"m":["□·n = -2n"],"w":"Der Summand −2n entsteht aus dem zweiten Summanden der ersten Klammer mal n. Dort steht also −2."},{"m":["(3m - 2)·(n - 1) = 3mn - 3m - 2n + 2"],"w":"Probe: Ausmultiplizieren ergibt genau die rechte Seite. (−2)·(−1) = +2."}]},{"id":"26y3","tab":"m","lab":"Punktejagd gelb ①","pts":2,"jagd":"gelb","e":"(3a - 4b)(4a - 3b) - 12(a^2 + b^2)","r":"-25ab","mul":["3a-4b","4a-3b"],"tip":"Rechne das Produkt der Klammern aus. Am Ende heben sich alle a²- und b²-Terme auf.","st":[{"m":["3a·4a + 3a·(-3b) + (-4b)·4a + (-4b)·(-3b) - 12(a^2 + b^2)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["12a^2 - 9ab - 16ab + 12b^2 - 12(a^2 + b^2)"],"w":"Jedes Produkt ausrechnen: (−4b)·(−3b) = +12b².","x":1},{"m":["12a^2 - 9ab - 16ab + 12b^2 - 12a^2 - 12b^2"],"w":"Die hintere Klammer auflösen: −12·a² = −12a² und −12·b² = −12b².","x":1},{"m":["-25ab"],"w":"12a² − 12a² = 0 und 12b² − 12b² = 0. Übrig bleibt −9ab − 16ab = −25ab.","x":1}]},{"id":"26y1","tab":"m","lab":"Punktejagd gelb ②","pts":2,"jagd":"gelb","e":"(2ab - 3)(3 - 2ab)","r":"-4a^2b^2 + 12ab - 9","mul":["2ab-3","3-2ab"],"tip":"Die beiden Klammern sehen fast gleich aus, die Summanden stehen aber in anderer Reihenfolge und mit anderen Vorzeichen.","st":[{"m":["2ab·3 + 2ab·(-2ab) + (-3)·3 + (-3)·(-2ab)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["6ab - 4a^2b^2 - 9 + 6ab"],"w":"2ab·(−2ab) = −4a²b², denn a·a = a² und b·b = b². Außerdem (−3)·(−2ab) = +6ab.","x":1},{"m":["-4a^2b^2 + 12ab - 9"],"w":"6ab + 6ab = 12ab. Die beiden anderen Terme sind nicht gleichartig und bleiben stehen.","x":1}]},{"id":"21a","tab":"s","lab":"Nr. 21 a)","pts":3,"e":"(2ab + a - 3ab + 2a)(34 - 3ab - 31,5 + ab - 0,5)","r":"6a - 6a^2b - 2ab + 2a^2b^2","tip":"Fasse zuerst in jeder Klammer zusammen. Aus jeder Klammer werden dann nur zwei Summanden.","st":[{"m":["(3a - ab)(34 - 3ab - 31,5 + ab - 0,5)"],"w":"Linke Klammer: a + 2a = 3a und 2ab − 3ab = −ab.","x":1},{"m":["(3a - ab)(2 - 2ab)"],"w":"Rechte Klammer: 34 − 31,5 − 0,5 = 2 und −3ab + ab = −2ab.","x":1},{"m":["3a·2 + 3a·(-2ab) + (-ab)·2 + (-ab)·(-2ab)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["6a - 6a^2b - 2ab + 2a^2b^2"],"w":"3a·(−2ab) = −6a²b und (−ab)·(−2ab) = +2a²b². Keine zwei Terme sind gleichartig.","x":1}]},{"id":"21d","tab":"s","lab":"Nr. 21 d)","pts":3,"e":"(2ab + a - (3ab + 2a))(34 - 3ab - (31,5 + ab - 0,5))","r":"-3a - 3ab + 4a^2b + 4a^2b^2","tip":"Diese Aufgabe sieht aus wie a), hat aber zwei zusätzliche Klammern. Vor beiden steht ein Minus, also wechseln dort alle Vorzeichen.","st":[{"m":["(2ab + a - 3ab - 2a)(34 - 3ab - 31,5 - ab + 0,5)"],"w":"Die inneren Minusklammern auflösen: Aus +3ab wird −3ab, aus +2a wird −2a, aus +ab wird −ab und aus −0,5 wird +0,5.","x":1},{"m":["(-ab - a)(3 - 4ab)"],"w":"Jetzt zusammenfassen. Links: 2ab − 3ab = −ab und a − 2a = −a. Rechts: 34 − 31,5 + 0,5 = 3 und −3ab − ab = −4ab.","x":1},{"m":["(-ab)·3 + (-ab)·(-4ab) + (-a)·3 + (-a)·(-4ab)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["-3ab + 4a^2b^2 - 3a + 4a^2b"],"w":"(−ab)·(−4ab) = +4a²b² und (−a)·(−4ab) = +4a²b.","x":1},{"m":["-3a - 3ab + 4a^2b + 4a^2b^2"],"w":"Zum Schluss ordnen. Vergleiche mit a): Durch die zwei Klammern kommt etwas ganz anderes heraus.","x":1}]},{"id":"21b","tab":"s","lab":"Nr. 21 b)","pts":3,"e":"(3c^2 + 15,4 - 2c^2 - 10{2/5})(3 - 2c^2)","r":"-2c^4 - 7c^2 + 15","tip":"Schreibe die gemischte Zahl als Dezimalzahl: 10 2/5 = 10,4. Dann wird die linke Klammer sehr kurz.","st":[{"m":["(3c^2 + 15,4 - 2c^2 - 10,4)(3 - 2c^2)"],"w":"2/5 = 0,4, also ist 10 2/5 = 10,4."},{"m":["(c^2 + 5)(3 - 2c^2)"],"w":"Linke Klammer zusammenfassen: 3c² − 2c² = c² und 15,4 − 10,4 = 5.","x":1},{"m":["c^2·3 + c^2·(-2c^2) + 5·3 + 5·(-2c^2)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["3c^2 - 2c^4 + 15 - 10c^2"],"w":"c²·(−2c²) = −2c⁴, denn beim Multiplizieren gleicher Variablen werden die Exponenten addiert.","x":1},{"m":["-2c^4 - 7c^2 + 15"],"w":"3c² − 10c² = −7c². Nach Exponenten geordnet steht c⁴ vorn.","x":1}]},{"id":"21c","tab":"s","lab":"Nr. 21 c)","pts":3,"e":"(4{1/5}xy - y - 4,2xy + 5)(-24,7 - 5xy + 30,2 + y + 5xy - 0,5)","r":"25 - y^2","tip":"Schreibe 4 1/5 als Dezimalzahl. In beiden Klammern heben sich dann zwei Summanden vollständig auf.","st":[{"m":["(4,2xy - y - 4,2xy + 5)(-24,7 - 5xy + 30,2 + y + 5xy - 0,5)"],"w":"1/5 = 0,2, also ist 4 1/5 = 4,2."},{"m":["(5 - y)(5 + y)"],"w":"Links: 4,2xy − 4,2xy = 0, übrig bleibt 5 − y. Rechts: −5xy + 5xy = 0 und −24,7 + 30,2 − 0,5 = 5, übrig bleibt 5 + y.","x":1},{"m":["5·5 + 5·y + (-y)·5 + (-y)·y"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit.","x":1},{"m":["25 + 5y - 5y - y^2"],"w":"(−y)·y = −y².","x":1},{"m":["25 - y^2"],"w":"+5y − 5y = 0. Die beiden mittleren Terme heben sich auf.","x":1}]},{"id":"23a","tab":"s","lab":"Nr. 23 a)","pts":3,"kind":"err","e":"5(x - 7) = 5x - 7","src":"5(x - 7)","bad":"5x - 7","r":"5x - 35","tip":"Prüfe, ob wirklich jeder Summand der Klammer mit 5 multipliziert wurde.","st":[{"m":["5(x - 7) = 5·x + 5·(-7)"],"w":"Der Faktor 5 muss mit beiden Summanden der Klammer multipliziert werden."},{"m":["= 5x - 35"],"w":"Benny hat die −7 einfach abgeschrieben, statt sie mit 5 zu multiplizieren. Richtig ist −35 statt −7."}]},{"id":"23d","tab":"s","lab":"Nr. 23 d)","pts":3,"kind":"err","e":"(x^4 - x^3)(x^2 + x) = (x^6 + x^5 - x^3) = x^8","src":"(x^4 - x^3)(x^2 + x)","bad":"x^8","r":"x^6 - x^4","tip":"Zähle zuerst, wie viele Produkte es geben muss. Benny hat nur zwei davon.","st":[{"m":["x^4·x^2 + x^4·x + (-x^3)·x^2 + (-x^3)·x"],"w":"Zwei mal zwei Summanden ergeben vier Produkte. Benny hat nur zwei gebildet."},{"m":["= x^6 + x^5 - x^5 - x^4"],"w":"Beim Multiplizieren gleicher Variablen werden die Exponenten addiert: x⁴·x² = x⁶ und x⁴·x = x⁵."},{"m":["= x^6 - x^4"],"w":"x⁵ − x⁵ = 0. Bennys zweiter Fehler: Am Ende hat er die Exponenten addiert (6 + 5 − 3 = 8). Gleichartige Terme werden aber zusammengezählt, nicht ihre Exponenten."}]},{"id":"23e","tab":"s","lab":"Nr. 23 e)","pts":3,"kind":"err","e":"3ab - 2ab(a - 2) = ab(a - 2) = a^2b - 2","src":"3ab - 2ab(a - 2)","bad":"a^2b - 2","r":"7ab - 2a^2b","tip":"Was wird hier zuerst gerechnet: die Subtraktion oder das Produkt? Denk an Punkt vor Strich.","st":[{"m":["3ab - 2ab(a - 2)"],"w":"Benny rechnet 3ab − 2ab = ab. Das darf er nicht: Die 2ab gehört zum Produkt mit der Klammer, und Punkt geht vor Strich."},{"m":["= 3ab - 2ab·a - 2ab·(-2)"],"w":"Zuerst wird die Klammer ausmultipliziert. −2ab wird mit a und mit −2 multipliziert."},{"m":["= 3ab - 2a^2b + 4ab"],"w":"−2ab·a = −2a²b und −2ab·(−2) = +4ab."},{"m":["= 7ab - 2a^2b"],"w":"3ab + 4ab = 7ab. Bennys zweiter Fehler: Aus ab·(−2) wird −2ab und nicht −2."}]},{"id":"34a","tab":"s","lab":"Nr. 34 a)","pts":3,"e":"a(a + 2b)(3a - b)","r":"3a^3 + 5a^2b - 2ab^2","mul":["a+2b","3a-b"],"tip":"Drei Faktoren: Multipliziere zuerst die beiden Klammern, danach das Ergebnis mit a. Das a wird nur einmal verwendet.","st":[{"m":["a·[a·3a + a·(-b) + 2b·3a + 2b·(-b)]"],"w":"Erst die beiden Klammern miteinander multiplizieren. Der Faktor a wartet davor und wird genau einmal verwendet.","x":1},{"m":["a·[3a^2 - ab + 6ab - 2b^2]"],"w":"Jedes Produkt ausrechnen: 2b·(−b) = −2b².","x":1},{"m":["a·[3a^2 + 5ab - 2b^2]"],"w":"In der eckigen Klammer zusammenfassen: −ab + 6ab = 5ab.","x":1},{"m":["3a^3 + 5a^2b - 2ab^2"],"w":"Jetzt a mit allen drei Summanden multiplizieren: a·3a² = 3a³, a·5ab = 5a²b und a·(−2b²) = −2ab².","x":1}]},{"id":"34d","tab":"s","lab":"Nr. 34 d)","pts":3,"e":"-2(2m + 3n)(3m + 2n)","r":"-12m^2 - 26mn - 12n^2","mul":["2m+3n","3m+2n"],"tip":"Die −2 wird genau einmal verwendet, und zwar erst ganz zum Schluss. Ein beliebter Fehler ist, sie mit beiden Klammern zu multiplizieren.","st":[{"m":["-2·[2m·3m + 2m·2n + 3n·3m + 3n·2n]"],"w":"Erst die beiden Klammern multiplizieren. Die −2 wartet davor.","x":1},{"m":["-2·[6m^2 + 4mn + 9mn + 6n^2]"],"w":"Jedes Produkt ausrechnen: 2m·3m = 6m² und 3n·2n = 6n².","x":1},{"m":["-2·[6m^2 + 13mn + 6n^2]"],"w":"In der eckigen Klammer zusammenfassen: 4mn + 9mn = 13mn.","x":1},{"m":["-12m^2 - 26mn - 12n^2"],"w":"Jetzt −2 mit allen drei Summanden multiplizieren. Alle Vorzeichen werden negativ.","x":1}]},{"id":"26y5","tab":"s","lab":"Punktejagd gelb ③","pts":3,"jagd":"gelb","e":"(7a - 5b)(9a + 8b) - (12a - 5b)(17a + 8b)","r":"-141a^2","tip":"Rechne beide Produkte einzeln aus. Setze das zweite in eine eckige Klammer, denn davor steht ein Minus.","st":[{"m":["[7a·9a + 7a·8b + (-5b)·9a + (-5b)·8b]","- [12a·17a + 12a·8b + (-5b)·17a + (-5b)·8b]"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Beide Produkte kommen in eine eckige Klammer."},{"m":["[63a^2 + 56ab - 45ab - 40b^2] - [204a^2 + 96ab - 85ab - 40b^2]"],"w":"Alle acht Produkte ausrechnen.","x":1},{"m":["[63a^2 + 11ab - 40b^2] - [204a^2 + 11ab - 40b^2]"],"w":"In jeder eckigen Klammer zusammenfassen: 56ab − 45ab = 11ab und 96ab − 85ab = 11ab.","x":1},{"m":["63a^2 + 11ab - 40b^2 - 204a^2 - 11ab + 40b^2"],"w":"Minus vor der zweiten eckigen Klammer: Alle drei Vorzeichen wechseln.","x":1},{"m":["-141a^2"],"w":"11ab − 11ab = 0 und −40b² + 40b² = 0. Übrig bleibt 63a² − 204a² = −141a².","x":1}]},{"id":"26y4","tab":"s","lab":"Punktejagd gelb ④","pts":3,"jagd":"gelb","e":"(2x + 5y)(3x - 4y) + (7x - 10y)(6x - 2y)","r":"48x^2 - 67xy","tip":"Zwischen den beiden Produkten steht ein Plus, du brauchst also keine eckigen Klammern. Acht Produkte warten auf dich.","st":[{"m":["2x·3x + 2x·(-4y) + 5y·3x + 5y·(-4y)","+ 7x·6x + 7x·(-2y) + (-10y)·6x + (-10y)·(-2y)"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Hier zweimal, einmal für jedes Produkt."},{"m":["6x^2 - 8xy + 15xy - 20y^2 + 42x^2 - 14xy - 60xy + 20y^2"],"w":"Alle acht Produkte ausrechnen. (−10y)·(−2y) = +20y².","x":1},{"m":["48x^2 - 67xy"],"w":"x²-Terme: 6 + 42 = 48. y²-Terme: −20 + 20 = 0. xy-Terme: −8 + 15 − 14 − 60 = −67.","x":1}]},{"id":"37a","tab":"x","lab":"Nr. 37 a)","pts":5,"e":"(5a - 2)·a + 4x - [2(2ax + 3x - 1) + (-2a)^2 - (a - 1)·x]","r":"a^2 - 2a - 3ax - 3x + 2","tip":"Arbeite von innen nach außen. Erst alles innerhalb der eckigen Klammer ausrechnen und zusammenfassen, dann die eckige Klammer auflösen.","st":[{"m":["5a^2 - 2a + 4x - [2(2ax + 3x - 1) + 4a^2 - (a - 1)·x]"],"w":"Vorn: (5a − 2)·a = 5a² − 2a. In der Klammer: (−2a)² = (−2a)·(−2a) = +4a², denn Minus mal Minus ergibt Plus.","x":1},{"m":["5a^2 - 2a + 4x - [4ax + 6x - 2 + 4a^2 - ax + x]"],"w":"In der eckigen Klammer ausmultiplizieren: 2·(2ax + 3x − 1) = 4ax + 6x − 2 und −(a − 1)·x = −ax + x.","x":1},{"m":["5a^2 - 2a + 4x - [4a^2 + 3ax + 7x - 2]"],"w":"In der eckigen Klammer zusammenfassen: 4ax − ax = 3ax und 6x + x = 7x.","x":1},{"m":["5a^2 - 2a + 4x - 4a^2 - 3ax - 7x + 2"],"w":"Minus vor der eckigen Klammer: Alle vier Vorzeichen wechseln.","x":1},{"m":["a^2 - 2a - 3ax - 3x + 2"],"w":"5a² − 4a² = a² und 4x − 7x = −3x. Die Terme −2a und −3ax sind nicht gleichartig und bleiben stehen.","x":1}]},{"id":"37b","tab":"x","lab":"Nr. 37 b)","pts":5,"e":"(a - b)·(b + a - 2) - (b - {6/7}a)·7b - (b - a)·(a + b - 3) - 4·(a - b)·(0,5b - {1/2}a)","r":"4a^2 + 2ab - 7b^2 - 5a + 5b","tip":"Teile den Term in vier Stücke und rechne jedes einzeln auf einem Schmierzettel aus. Erst ganz zum Schluss setzt du alles zusammen.","st":[{"m":["(a - b)·(b + a - 2) = a^2 - b^2 - 2a + 2b"],"w":"Stück 1: ab + a² − 2a − b² − ab + 2b. Die Terme +ab und −ab heben sich auf."},{"m":["(b - {6/7}a)·7b = 7b^2 - 6ab"],"w":"Stück 2: Hier steht Summe mal Faktor. 7b wird mit beiden Summanden multipliziert, und 6/7 · 7 = 6."},{"m":["(b - a)·(a + b - 3) = b^2 - a^2 + 3a - 3b"],"w":"Stück 3: ab + b² − 3b − a² − ab + 3a. Auch hier heben sich +ab und −ab auf."},{"m":["4·(a - b)·(0,5b - {1/2}a) = 4ab - 2a^2 - 2b^2"],"w":"Stück 4: 0,5b − 0,5a ist die Hälfte von (b − a). Also 4 · 0,5 = 2 und (a − b)(b − a) = 2ab − a² − b², zusammen das Doppelte davon."},{"m":["a^2 - b^2 - 2a + 2b - (7b^2 - 6ab) - (b^2 - a^2 + 3a - 3b) - (4ab - 2a^2 - 2b^2)"],"w":"Die vier Teilergebnisse einsetzen. Vor den Stücken 2, 3 und 4 steht ein Minus, deshalb kommen sie in Klammern.","x":1},{"m":["a^2 - b^2 - 2a + 2b - 7b^2 + 6ab - b^2 + a^2 - 3a + 3b - 4ab + 2a^2 + 2b^2"],"w":"Alle drei Minusklammern auflösen: In jeder wechselt jedes Vorzeichen.","x":1},{"m":["4a^2 + 2ab - 7b^2 - 5a + 5b"],"w":"a²: 1 + 1 + 2 = 4. b²: −1 − 7 − 1 + 2 = −7. ab: 6 − 4 = 2. a: −2 − 3 = −5. b: 2 + 3 = 5.","x":1}]},{"id":"37c","tab":"x","lab":"Nr. 37 c)","pts":5,"e":"26y({1/13} - {1/8}x) - ({9/8}y - 1,5) - {2/3}x + 3·({5/6}xy - {2/3}y)","r":"-{3/4}xy - {9/8}y - {2/3}x + {3/2}","tip":"Multipliziere jede Klammer einzeln aus. Die 26 lässt sich gut mit beiden Brüchen kürzen.","st":[{"m":["2y - {13/4}xy - ({9/8}y - 1,5) - {2/3}x + 3({5/6}xy - {2/3}y)"],"w":"Erste Klammer: 26y · 1/13 = 2y, denn 26 : 13 = 2. Und 26y · (−1/8 x) = −26/8 xy = −13/4 xy.","x":1},{"m":["2y - {13/4}xy - {9/8}y + 1,5 - {2/3}x + {5/2}xy - 2y"],"w":"Minusklammer auflösen: Beide Vorzeichen wechseln. Letzte Klammer: 3 · 5/6 = 5/2 und 3 · (−2/3) = −2.","x":1},{"m":["-{3/4}xy - {9/8}y - {2/3}x + {3/2}"],"w":"xy-Terme: −13/4 + 5/2 = −13/4 + 10/4 = −3/4. y-Terme: 2y − 9/8 y − 2y = −9/8 y. Außerdem ist 1,5 = 3/2.","x":1}]},{"id":"27a","tab":"x","lab":"Nr. 27 a)","pts":5,"kind":"gap","e":"(2x - 5)(x + □) = 2x^2 + x - 15","sol":"(2x-5)(x+3)","rhs":"2x^2+x-15","r":"□ = 3","tip":"Suche den Summanden auf der rechten Seite, der keine Variable enthält. Er entsteht aus genau einem Produkt.","st":[{"m":["(-5)·□ = -15"],"w":"Die reine Zahl −15 kann nur aus dem Produkt der beiden hinteren Summanden entstehen. Also muss im Kästchen die 3 stehen, denn (−5)·3 = −15."},{"m":["(2x - 5)(x + 3) = 2x·x + 2x·3 + (-5)·x + (-5)·3"],"w":"Probe: Setze die 3 ein und multipliziere aus."},{"m":["= 2x^2 + 6x - 5x - 15 = 2x^2 + x - 15"],"w":"6x − 5x = x. Das stimmt mit der rechten Seite überein, im Kästchen steht also die 3."}]},{"id":"27d","tab":"x","lab":"Nr. 27 d)","pts":5,"kind":"gap","e":"(□ - 4)(□ + □) = a^2 + 3a - 28","sol":"(a-4)(a+7)","rhs":"a^2+3a-28","r":"(a − 4)·(a + 7)","tip":"Drei Kästchen, aber nur zwei Entscheidungen: Womit beginnen die Klammern, und welche Zahl steht hinten?","st":[{"m":["□·□ = a^2"],"w":"Der Summand a² entsteht aus dem Produkt der beiden vorderen Kästchen. Beide Klammern beginnen also mit a."},{"m":["(-4)·□ = -28"],"w":"Die reine Zahl −28 entsteht aus (−4) mal dem letzten Kästchen. Dort steht also +7, denn (−4)·7 = −28."},{"m":["(a - 4)(a + 7) = a·a + a·7 + (-4)·a + (-4)·7"],"w":"Probe: Setze ein und multipliziere aus."},{"m":["= a^2 + 7a - 4a - 28 = a^2 + 3a - 28"],"w":"7a − 4a = 3a. Das stimmt mit der rechten Seite überein."}]},{"id":"26r2","tab":"x","lab":"Punktejagd rot ①","pts":5,"jagd":"rot","e":"(x^3 - {2/5})(x^6 + {2/5}x^3 + {4/25})","r":"x^9 - {8/125}","mul":["x^3-{2/5}","x^6+{2/5}x^3+{4/25}"],"tip":"Die rechte Klammer hat drei Summanden. Zwei mal drei ergibt sechs Produkte. Vier davon heben sich am Ende auf.","st":[{"m":["x^3·x^6 + x^3·{2/5}x^3 + x^3·{4/25}","+ (-{2/5})·x^6 + (-{2/5})·{2/5}x^3 + (-{2/5})·{4/25}"],"w":"Jeder der beiden linken Summanden wird mit jedem der drei rechten multipliziert. Das ergibt sechs Produkte."},{"m":["x^9 + {2/5}x^6 + {4/25}x^3 - {2/5}x^6 - {4/25}x^3 - {8/125}"],"w":"Alle sechs Produkte ausrechnen: x³·x⁶ = x⁹ und 2/5 · 2/5 = 4/25 sowie 2/5 · 4/25 = 8/125.","x":1},{"m":["x^9 - {8/125}"],"w":"2/5 x⁶ − 2/5 x⁶ = 0 und 4/25 x³ − 4/25 x³ = 0. Es bleiben nur der erste und der letzte Summand übrig.","x":1}]},{"id":"26r3","tab":"x","lab":"Punktejagd rot ②","pts":5,"jagd":"rot","e":"26pq - (9p - 8q)(5p + 2q) - (4q - 3p)(15p + 4q)","r":"0","tip":"Beide Produkte stehen hinter einem Minus. Rechne sie zuerst in eckigen Klammern aus und löse die Klammern erst danach auf.","st":[{"m":["26pq - [9p·5p + 9p·2q + (-8q)·5p + (-8q)·2q]","- [4q·15p + 4q·4q + (-3p)·15p + (-3p)·4q]"],"w":"Jeder Summand der linken Klammer wird mit jedem Summanden der rechten Klammer multipliziert. Das ergibt vier Produkte. Das Minuszeichen gehört zum Summanden und geht beim Multiplizieren mit. Beide Produkte kommen in eine eckige Klammer."},{"m":["26pq - [45p^2 + 18pq - 40pq - 16q^2] - [60pq + 16q^2 - 45p^2 - 12pq]"],"w":"Alle acht Produkte ausrechnen.","x":1},{"m":["26pq - [45p^2 - 22pq - 16q^2] - [-45p^2 + 48pq + 16q^2]"],"w":"In jeder eckigen Klammer zusammenfassen: 18pq − 40pq = −22pq und 60pq − 12pq = 48pq.","x":1},{"m":["26pq - 45p^2 + 22pq + 16q^2 + 45p^2 - 48pq - 16q^2"],"w":"Beide Minusklammern auflösen: In jeder wechselt jedes Vorzeichen.","x":1},{"m":["0"],"w":"p²: −45 + 45 = 0. q²: 16 − 16 = 0. pq: 26 + 22 − 48 = 0. Der ganze Term ist null, egal welche Zahlen du einsetzt.","x":1}]}];
+/*ENDDATA*/
+
+/* ---------- Zustand (nur im Arbeitsspeicher) ---------- */
+var S={tab:"ha",cur:TASKS[0].id,done:{},ts:{}};
+function byId(id){for(var i=0;i<TASKS.length;i++){if(TASKS[i].id===id)return TASKS[i]}return TASKS[0]}
+function ts(id){return S.ts[id]||(S.ts[id]={tip:0,res:0,n:0,vt:0,vm:"b"})}
+function inTab(k){return TASKS.filter(function(t){return t.tab===k})}
+function tabName(k){for(var i=0;i<TABS.length;i++){if(TABS[i].k===k)return TABS[i].n}return ""}
+function score(){var p=0;TASKS.forEach(function(t){if(S.done[t.id])p+=t.pts});return p}
+var MAXP=TASKS.reduce(function(a,t){return a+t.pts},0);
+
+/* ---------- Zerlegung eines Terms in Bausteine ---------- */
+function varpart(t){
+  var u=t.replace(/\{[^}]*\}/g,"1"),pos=0;
+  function seq(){
+    var m={};
+    while(pos<u.length&&u[pos]!==")"&&u[pos]!=="]"){
+      var c=u[pos],f;
+      if(c==="("||c==="["){pos++;f=seq();pos++}
+      else if(/[a-zö]/.test(c)){f={};f[c]=1;pos++}
+      else{pos++;continue}
+      var e=1;
+      if(u[pos]==="^"){e=parseInt(u[pos+1],10);pos+=2}
+      for(var k in f)m[k]=(m[k]||0)+f[k]*e;
+    }
+    return m;
+  }
+  var mm=seq();
+  return Object.keys(mm).sort().map(function(k){return k+"^"+mm[k]}).join("");
+}
+function matchClose(m,i){
+  var d=0,j;
+  for(j=i;j<m.length;j++){
+    if(m[j]==="("||m[j]==="[")d++;
+    else if(m[j]===")"||m[j]==="]"){d--;if(d===0)return j}
+  }
+  return m.length-1;
+}
+function nextCh(m,j){while(j<m.length&&m[j]===" ")j++;return j<m.length?m[j]:""}
+function parse(m){
+  var toks=[],terms=[],groups=[],stack=[],i=0,n=m.length,c,p,j;
+  while(i<n){
+    c=m[i];
+    if(c===" "){i++;continue}
+    p=toks.length?toks[toks.length-1]:null;
+    if(c==="+"||c==="-"){toks.push({k:"o",s:c,un:(!p||(p.k==="b"&&p.open))});i++;continue}
+    if(c==="("||c==="["){
+      j=matchClose(m,i);
+      var after=nextCh(m,j+1),tsq=(!p||p.k==="o"||(p.k==="b"&&p.open));
+      if(tsq&&(after===""||"+-)]".indexOf(after)>=0)){
+        var g={open:toks.length,close:-1,lead:(p&&p.k==="o")?toks.length-1:null,terms:[]};
+        groups.push(g);stack.push(groups.length-1);
+        toks.push({k:"b",s:c,open:true,g:groups.length-1});i++;continue;
+      }
+    }
+    if(c===")"||c==="]"){
+      var gi=stack.pop();groups[gi].close=toks.length;
+      toks.push({k:"b",s:c,open:false,g:gi});i++;continue;
+    }
+    j=i;var d=0;
+    while(j<n){
+      var ch=m[j];
+      if(ch==="{"){j=m.indexOf("}",j)+1;continue}
+      if(ch==="("||ch==="["){d++}
+      else if(ch===")"||ch==="]"){if(d===0)break;d--}
+      else if((ch==="+"||ch==="-")&&d===0){break}
+      j++;
+    }
+    var txt=m.slice(i,j).replace(/\s+$/,"");
+    var own=(p&&p.k==="o")?toks.length-1:null;
+    terms.push({tok:toks.length,key:txt,own:own,enc:stack.slice(),vp:varpart(txt)});
+    toks.push({k:"t",s:txt});
+    i=j;
+  }
+  terms.forEach(function(t,ti){
+    var sg=(t.own!==null&&toks[t.own].s==="-")?-1:1;
+    t.enc.forEach(function(g){groups[g].terms.push(ti);var l=groups[g].lead;if(l!==null&&toks[l].s==="-")sg=-sg});
+    t.eff=sg;
+  });
+  return {toks:toks,terms:terms,groups:groups};
+}
+var _pc={};
+function parsed(str){return _pc[str]||(_pc[str]=parse(str))}
+function stageHtml(P){
+  var h="";
+  P.toks.forEach(function(t,i){
+    if(t.k==="o")h+='<span class="tk o '+(t.un?"un":"bi")+'" data-i="'+i+'">'+(t.s==="-"?"−":"+")+'</span>';
+    else if(t.k==="b")h+='<span class="tk b" data-i="'+i+'">'+t.s+'</span>';
+    else h+='<span class="tk t" data-i="'+i+'">'+fm(t.s)+'</span>';
+  });
+  return h;
+}
+
+/* Zuordnung der Bausteine zweier aufeinanderfolgender Zeilen */
+function align(A,B){
+  var plan=[],used={},tmA=[],tmB=[],gmA=[],gmB=[],srcOfB={},i;
+  B.terms.forEach(function(bt,bi){
+    for(var ai=0;ai<A.terms.length;ai++){
+      var at=A.terms[ai];
+      if(tmA[ai]===undefined&&at.key===bt.key&&at.eff===bt.eff){tmA[ai]=bi;tmB[bi]=ai;break}
+    }
+  });
+  var cand=[];
+  B.groups.forEach(function(bg,bi){
+    A.groups.forEach(function(ag,ai){
+      if(A.toks[ag.open].s!==B.toks[bg.open].s)return;
+      var com=0;
+      bg.terms.forEach(function(bt){var at=tmB[bt];if(at!==undefined&&ag.terms.indexOf(at)>=0)com++});
+      if(com>0)cand.push({a:ai,b:bi,sc:com/(ag.terms.length+bg.terms.length-com)});
+    });
+  });
+  cand.sort(function(x,y){return y.sc-x.sc});
+  cand.forEach(function(c){if(gmA[c.a]===undefined&&gmB[c.b]===undefined){gmA[c.a]=c.b;gmB[c.b]=c.a}});
+  B.groups.forEach(function(bg,bi){
+    if(gmB[bi]!==undefined)return;
+    for(var ai=0;ai<A.groups.length;ai++){
+      if(gmA[ai]===undefined&&A.toks[A.groups[ai].open].s===B.toks[bg.open].s){gmA[ai]=bi;gmB[bi]=ai;break}
+    }
+  });
+
+  B.terms.forEach(function(bt,bi){
+    if(tmB[bi]!==undefined){plan[bt.tok]={mode:"move",src:[A.terms[tmB[bi]].tok]}}
+  });
+  var vps={};
+  B.terms.forEach(function(bt,bi){if(tmB[bi]===undefined){(vps[bt.vp]=vps[bt.vp]||{a:[],b:[]}).b.push(bi)}});
+  A.terms.forEach(function(at,ai){if(tmA[ai]===undefined&&vps[at.vp]){vps[at.vp].a.push(ai)}});
+  Object.keys(vps).forEach(function(k){
+    var g=vps[k];
+    g.b.forEach(function(bi,idx){
+      var src=[];
+      if(g.a.length===g.b.length){src=[g.a[idx]]}
+      else if(idx===0){src=g.a.slice()}
+      srcOfB[bi]=src;
+      plan[B.terms[bi].tok]={mode:src.length?"merge":"new",src:src.map(function(ai){return A.terms[ai].tok})};
+    });
+  });
+
+  function opPlan(list,bs){
+    if(!list.length)return {mode:"new",src:[]};
+    if(list.length===1)return {mode:(A.toks[list[0]].s===bs?"move":"flip"),src:list};
+    return {mode:"merge",src:list};
+  }
+  function firstTerm(g){return g.terms.length?Math.min.apply(null,g.terms):-1}
+  B.terms.forEach(function(bt,bi){
+    if(bt.own===null)return;
+    var list=[];
+    if(tmB[bi]!==undefined){
+      var ai=tmB[bi],at=A.terms[ai];
+      if(at.own!==null)list.push(at.own);
+      for(var q=at.enc.length-1;q>=0;q--){
+        var g=at.enc[q],ag=A.groups[g];
+        if(gmA[g]===undefined&&ag.lead!==null&&firstTerm(ag)===ai)list.push(ag.lead);
+      }
+    } else if(srcOfB[bi]){
+      srcOfB[bi].forEach(function(ai){var a=A.terms[ai];if(a.own!==null)list.push(a.own)});
+    }
+    plan[bt.own]=opPlan(list,B.toks[bt.own].s);
+  });
+  B.groups.forEach(function(bg,bi){
+    var ai=gmB[bi];
+    if(ai!==undefined){
+      var ag=A.groups[ai];
+      plan[bg.open]={mode:"move",src:[ag.open]};
+      plan[bg.close]={mode:"move",src:[ag.close]};
+      if(bg.lead!==null)plan[bg.lead]=opPlan(ag.lead!==null?[ag.lead]:[],B.toks[bg.lead].s);
+    } else {
+      plan[bg.open]={mode:"new",src:[]};
+      plan[bg.close]={mode:"new",src:[]};
+      if(bg.lead!==null)plan[bg.lead]={mode:"new",src:[]};
+    }
+  });
+  for(i=0;i<B.toks.length;i++){
+    if(!plan[i])plan[i]={mode:"new",src:[]};
+    plan[i].src.forEach(function(a){used[a]=1});
+  }
+  var ghosts=[];
+  for(i=0;i<A.toks.length;i++){if(!used[i])ghosts.push(i)}
+  return {plan:plan,ghosts:ghosts};
+}
+
+/* ---------- Animation der Umformung ---------- */
+var last=null,pending=null,revealT=null,fresh=false,backFlag=false;
+var reduce=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+function snapshot(el){
+  var sp=el.children,r=[],h=[],c=[],i;
+  for(i=0;i<sp.length;i++){r.push(sp[i].getBoundingClientRect());h.push(sp[i].innerHTML);c.push(sp[i].className)}
+  return {rects:r,html:h,cls:c,fs:getComputedStyle(el).fontSize};
+}
+function mkGhost(snap,i){
+  var o=snap.rects[i],g=document.createElement("span");
+  g.className=snap.cls[i].replace(/\bchg\b/,"")+" gh mline";
+  g.innerHTML=snap.html[i];
+  g.style.cssText="left:"+o.left+"px;top:"+o.top+"px;font-size:"+snap.fs;
+  document.body.appendChild(g);
+  return g;
+}
+function animateStage(pd){
+  if(reduce)return;
+  var snap=pd.snap,A=pd.A,B=pd.B,al=align(A,B),st=document.getElementById("stage"),sp=st.children,i;
+  for(i=0;i<B.toks.length;i++){
+    var el=sp[i],pl=al.plan[i],r=el.getBoundingClientRect(),o;
+    if(pl.mode==="move"||pl.mode==="flip"){
+      o=snap.rects[pl.src[0]];
+      var dx=o.left-r.left,dy=o.top-r.top;
+      if(Math.abs(dx)+Math.abs(dy)>1)el.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"none"}],{duration:700,delay:200,easing:"ease-in-out",fill:"backwards"});
+      if(pl.mode==="flip"){
+        el.classList.add("chg");
+        el.animate([{transform:"rotateX(90deg) scale(1.4)",opacity:0},{transform:"none",opacity:1}],{duration:600,delay:500,fill:"backwards"});
+      }
+    } else if(pl.mode==="merge"){
+      el.classList.add("chg");
+      el.animate([{transform:"scale(.5)",opacity:0},{transform:"scale(1.2)",opacity:1,offset:.75},{transform:"none",opacity:1}],{duration:750,delay:350,fill:"backwards"});
+      pl.src.forEach(function(a){
+        var g=mkGhost(snap,a),q=snap.rects[a];
+        var tx=r.left+r.width/2-q.left-q.width/2,ty=r.top+r.height/2-q.top-q.height/2;
+        g.animate([{transform:"none",opacity:1},{transform:"translate("+tx+"px,"+ty+"px) scale(.4)",opacity:0}],{duration:800,delay:150,easing:"ease-in",fill:"forwards"}).onfinish=function(){g.remove()};
+      });
+    } else {
+      if(B.toks[i].k==="t")el.classList.add("chg");
+      el.animate([{opacity:0,transform:"scale(.6)"},{opacity:1,transform:"none"}],{duration:500,delay:350,fill:"backwards"});
+    }
+  }
+  al.ghosts.forEach(function(a){
+    var g=mkGhost(snap,a);
+    g.animate([{opacity:1,transform:"none"},{opacity:0,transform:"scale(.5)"}],{duration:500,easing:"ease-in",fill:"forwards"}).onfinish=function(){g.remove()};
+  });
+}
+
+/* ---------- Jeder mit jedem: Summanden, Boegen, Tabelle ---------- */
+function summanden(s){
+  var out=[],d=0,start=0,i,c;
+  for(i=0;i<s.length;i++){
+    c=s[i];
+    if(c==="("||c==="[")d++;
+    else if(c===")"||c==="]")d--;
+    else if((c==="+"||c==="-")&&d===0&&i>start){out.push(s.slice(start,i));start=i}
+  }
+  out.push(s.slice(start));
+  return out.map(function(x){return x.trim()}).filter(function(x){return x.length});
+}
+function fak(s){
+  s=s.trim();
+  if(s.charAt(0)==="+")s=s.slice(1);
+  return (s.charAt(0)==="-")?"("+s+")":s;
+}
+function vz(s){return s.trim().charAt(0)==="-"}
+function sumTxt(s,k){var raw=s.trim(),neg=raw.charAt(0)==="-",body=raw.replace(/^[+-]\s*/,"");return k?((neg?"\u00a0−\u00a0":"\u00a0+\u00a0")+body):((neg?"-":"")+body)}
+var VC=["#2563eb","#16a34a","#d97706","#7c3aed","#dc2626","#0891b2"];
+
+function verteilHtml(T){
+  var L=summanden(T.mul[0]),R=summanden(T.mul[1]),i,j,h="";
+  h+='<div class="vt"><div class="vhead"><span class="vti">Jeder mit jedem</span><span class="vsw">'+
+     '<button data-act="vm" data-m="b" aria-pressed="'+(ts(T.id).vm==="b")+'">Bögen</button>'+
+     '<button data-act="vm" data-m="t" aria-pressed="'+(ts(T.id).vm==="t")+'">Tabelle</button></span></div>';
+  if(ts(T.id).vm==="b"){
+    h+='<div class="varea" id="varea"><svg class="arcs" id="arcs"></svg><div class="vrow" id="vrow" data-fit="1">';
+    h+='<span class="kl">(</span>';
+    L.forEach(function(s,k){h+='<span class="vs" data-l="'+k+'">'+fm(sumTxt(s,k))+'</span>'});
+    h+='<span class="kl">)&middot;(</span>';
+    R.forEach(function(s,k){h+='<span class="vs" data-r="'+k+'">'+fm(sumTxt(s,k))+'</span>'});
+    h+='<span class="kl">)</span></div>';
+    h+='<div class="vout" id="vout" data-fit="1">';
+    for(i=0;i<L.length;i++)for(j=0;j<R.length;j++){
+      h+='<span class="p" data-p="'+(i*R.length+j)+'">'+(i+j?'<span class="pl">\u00a0+\u00a0</span>':'')+'<span class="pv">'+fm(fak(L[i])+"·"+fak(R[j]))+'</span></span>';
+    }
+    h+='</div></div>';
+    h+='<div class="vnote">'+L.length+' &middot; '+R.length+' = '+(L.length*R.length)+' Produkte. Jedes Vorzeichen geht mit.</div>';
+  } else {
+    h+='<table class="mt2"><tr><th>&middot;</th>';
+    R.forEach(function(s){h+="<th>"+fm(fak(s))+"</th>"});
+    h+="</tr>";
+    L.forEach(function(a,i){
+      h+="<tr><th>"+fm(fak(a))+"</th>";
+      R.forEach(function(b,j){h+='<td data-c="'+(i*R.length+j)+'">'+fm(fak(a)+"·"+fak(b))+"</td>"});
+      h+="</tr>";
+    });
+    h+="</table>";
+    h+='<div class="vnote">Rechne jedes Feld aus und addiere alle Felder.</div>';
+  }
+  h+="</div>";
+  return h;
+}
+var vT=[];
+function stopV(){vT.forEach(clearTimeout);vT=[]}
+function playV(T){
+  stopV();
+  var L=summanden(T.mul[0]),R=summanden(T.mul[1]),n=L.length*R.length,k;
+  if(ts(T.id).vm==="t"){
+    var tds=document.querySelectorAll("table.mt2 td");
+    for(k=0;k<tds.length;k++)tds[k].classList.remove("on");
+    for(k=0;k<tds.length;k++)(function(k){vT.push(setTimeout(function(){tds[k].classList.add("on")},reduce?0:420*k))})(k);
+    return;
+  }
+  var svg=document.getElementById("arcs"),row=document.getElementById("vrow"),out=document.getElementById("vout");
+  if(!svg||!row)return;
+  var ps=out.querySelectorAll("span.p"),i;
+  for(i=0;i<ps.length;i++){ps[i].className="p"}
+  svg.innerHTML="";
+  var area=document.getElementById("varea"),ab=area.getBoundingClientRect();
+  function mid(el){var r=el.getBoundingClientRect();return [r.left+r.width/2-ab.left,r.top-ab.top]}
+  for(k=0;k<n;k++)(function(k){
+    var li=Math.floor(k/R.length),ri=k%R.length;
+    vT.push(setTimeout(function(){
+      var a=row.querySelector('[data-l="'+li+'"]'),b=row.querySelector('[data-r="'+ri+'"]');
+      if(!a||!b)return;
+      var pa=mid(a),pb=mid(b),dx=Math.abs(pb[0]-pa[0]),hh=Math.min(46,16+dx*.16);
+      for(var q2=0;q2<svg.childNodes.length;q2++)svg.childNodes[q2].setAttribute("opacity",".22");
+      var path=document.createElementNS("http://www.w3.org/2000/svg","path");
+      path.setAttribute("d","M"+pa[0]+","+(pa[1]-2)+" Q"+((pa[0]+pb[0])/2)+","+(pa[1]-2-hh*1.9)+" "+pb[0]+","+(pb[1]-2));
+      path.setAttribute("fill","none");
+      path.setAttribute("stroke",VC[li%VC.length]);
+      path.setAttribute("stroke-width","3");
+      path.setAttribute("stroke-linecap","round");
+      path.setAttribute("marker-end","");
+      svg.appendChild(path);
+      var len=path.getTotalLength();
+      if(!reduce){
+        path.style.strokeDasharray=len;path.style.strokeDashoffset=len;
+        path.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:420,fill:"forwards"});
+      }
+      var old=row.querySelectorAll(".vs.hot");
+      for(var q=0;q<old.length;q++)old[q].classList.remove("hot");
+      a.classList.add("hot");b.classList.add("hot");
+      var pv=out.querySelector('[data-p="'+k+'"]');
+      vT.push(setTimeout(function(){
+        var nw=out.querySelectorAll("span.p.now");
+        for(var q=0;q<nw.length;q++)nw[q].classList.remove("now");
+        if(pv){pv.classList.add("on");pv.classList.add("now")}
+        if(k===n-1)vT.push(setTimeout(function(){
+          var hs=row.querySelectorAll(".vs.hot");
+          for(var q=0;q<hs.length;q++)hs[q].classList.remove("hot");
+          var nn=out.querySelectorAll("span.p.now");
+          for(q=0;q<nn.length;q++)nn[q].classList.remove("now");
+        },900));
+      },reduce?0:380));
+    },reduce?0:800*k));
+  })(k);
+}
+
+/* ---------- Flaechenmosaik ---------- */
+function mosaik(){
+  if(TEACHER)return "";
+  var COL={ha:"#2563eb",l:"#16a34a",m:"#d97706",s:"#dc2626",x:"#7c3aed"};
+  var W=220,rh=13,gap=4,H=TABS.length*(rh+gap)-gap;
+  var out='<div class="mt">Jede gel\u00f6ste Aufgabe f\u00fcllt ein St\u00fcck der Fl\u00e4che.</div>'+
+          '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">';
+  TABS.forEach(function(T,ti){
+    var all=inTab(T.k),cw=W/all.length,y=ti*(rh+gap);
+    all.forEach(function(t,i){
+      out+='<rect x="'+(i*cw+.5)+'" y="'+y+'" width="'+(cw-1)+'" height="'+rh+
+           '" rx="2" fill="'+(S.done[t.id]?COL[T.k]:"#e2e8f0")+'"/>';
+    });
+  });
+  return out+"</svg>";
+}
+
+/* ---------- Anzeige ---------- */
+function renderTabs(){
+  var h="";
+  TABS.forEach(function(T){
+    var all=inTab(T.k),d=all.filter(function(t){return S.done[t.id]}).length;
+    h+='<button class="tab '+T.k+'" data-act="tab" data-k="'+T.k+'" aria-current="'+(S.tab===T.k?"true":"false")+'">'+T.n+'<span class="n">'+d+'/'+all.length+'</span></button>';
+  });
+  $("#tabs").innerHTML=h;
+  $("#pts").innerHTML=TEACHER?'<span class="teach">Lehrermodus</span>'
+    :('<span>Punkte</span><b>'+score()+'</b><span>von '+MAXP+'</span>');
+}
+function renderSide(){
+  var tb=TABS.filter(function(t){return t.k===S.tab})[0],all=inTab(S.tab);
+  $("#info").textContent=tb.d;
+  var mo=$("#mos");mo.innerHTML=mosaik();mo.style.display=TEACHER?"none":"";
+  var d=all.filter(function(t){return S.done[t.id]}).length;
+  var msg="";
+  if(!TEACHER){
+    if(d===all.length)msg="✓ Alles bearbeitet. Probiere die nächste Stufe!";
+    else if(score()>=MAXP*.75)msg="Stark! Über drei Viertel der Punkte sind geschafft.";
+    else if(score()>=MAXP*.5)msg="Die Hälfte ist geschafft.";
+    else if(score()>=MAXP*.25)msg="Ein Viertel ist geschafft. Weiter so!";
+  }
+  $("#banner").innerHTML=msg?'<div class="done-banner">'+msg+"</div>":"";
+  var h="";
+  all.forEach(function(t){
+    h+='<button class="li '+t.tab+(t.id===S.cur?" sel":"")+(S.done[t.id]?" done":"")+'" data-act="pick" data-id="'+t.id+'"><span>'+t.lab+
+       (t.jagd?'<span class="jg '+({"grün":"gruen","gelb":"gelb","rot":"rot"})[t.jagd]+'"></span>':"")+
+       '</span><span class="ck">✓</span></button>';
+  });
+  $("#list").innerHTML=h;
+}
+function stageIndex(T,s){var k=-1,i;for(i=0;i<s.n;i++){if(T.st[i].x)k=i}return k}
+function renderCard(){
+  var T=byId(S.cur),s=ts(T.id),h="";
+  var gap=(T.kind==="gap"),ierr=(T.kind==="err");
+  var idx=(gap||ierr)?-1:stageIndex(T,s),str=(idx<0)?T.e:T.st[idx].m[0],P=parsed(str);
+  var snap=null,old=document.getElementById("stage");
+  var wasFresh=fresh,wasBack=backFlag;fresh=false;backFlag=false;
+  if(revealT){clearTimeout(revealT);revealT=null}
+  if(!wasBack&&old&&last&&last.id===T.id&&last.idx!==idx)snap=snapshot(old);
+  var delayLast=!!snap&&!reduce;
+  h+='<div class="ch"><span class="lv '+T.tab+'">'+tabName(T.tab)+'</span><span class="lab">'+T.lab+'</span>'+
+     '<span class="pchip">'+T.pts+(T.pts===1?" Punkt":" Punkte")+'</span></div>';
+  h+='<div class="instr">'+(ierr?"Benny hat sich verrechnet. Finde seinen Fehler und rechne richtig."
+      :gap?"Finde heraus, was in die Kästchen gehört. Rechne im Heft."
+      :T.kind==="text"?"Stelle den Term auf und multipliziere ihn aus."
+      :"Multipliziere aus und fasse so weit wie möglich zusammen. Rechne im Heft.")+'</div>';
+  if(T.frage)h+='<div class="frage">'+wm(T.frage)+'</div>';
+  if(idx>=0)h+='<div class="orig">Ausgangsaufgabe<div class="mline" data-fit="1">'+fm(T.e)+'</div></div>';
+  h+='<div class="mline big stage'+(ierr?" err":"")+'" id="stage" data-fit="1">'+stageHtml(P)+'</div>';
+  if(s.vt&&T.mul)h+=verteilHtml(T);
+  if(s.tip){h+='<div class="tip fade"><b>Tipp:</b> '+wm(T.tip)+'</div>'}
+  if(s.res){
+    h+='<div class="res fade"><small>'+(gap?"Lösung":ierr?"Richtig ist":"Ergebnis")+'</small><div class="mline" data-fit="1">'+fm(T.r)+'</div>';
+    if(T.alt){h+='<div class="alt">gleichwertig: <span class="mline">'+fm(T.alt)+'</span></div>'}
+    h+='</div>';
+  }
+  if(s.n>0){
+    h+='<div class="steps">';
+    for(var i=0;i<s.n;i++){
+      var st=T.st[i];
+      h+='<div class="stp'+(i===s.n-1?(delayLast?" wait":(wasFresh?" fade":"")):"")+'"><div class="sn">'+(i+1)+'</div><div class="sb">';
+      st.m.forEach(function(m){h+='<div class="mline" data-fit="1">'+fm(m)+'</div>'});
+      h+='<div class="why">'+wm(st.w)+'</div></div></div>';
+    }
+    h+='</div>';
+  }
+  $("#card").innerHTML=h;
+  if(delayLast){
+    revealT=setTimeout(function(){
+      revealT=null;
+      var el=document.querySelector(".stp.wait");
+      if(el){el.classList.remove("wait");el.classList.add("fade");if(el.scrollIntoView)el.scrollIntoView({block:"nearest"})}
+    },1400);
+  }
+  pending=snap?{snap:snap,A:last.P,B:P}:null;
+  last={id:T.id,idx:idx,P:P};
+  var b="";
+  if(!s.res){
+    b+='<span class="hint0">Erst im Heft rechnen, dann Ergebnis zeigen.</span>';
+    if(!s.tip){b+='<button class="btn" data-act="tip">💡 Tipp</button>'}
+    if(T.mul){b+='<button class="btn" data-act="vt">'+(s.vt?"↻ Nochmal zeigen":"🔗 Jeder mit jedem")+'</button>'}
+    b+='<button class="btn pri" data-act="res">'+(gap?"Lösung zeigen":"Ergebnis zeigen")+'</button>';
+  } else if(s.n===0){
+    b+='<span class="hint0">'+(ierr?"Hast du Bennys Fehler gefunden?":"Stimmt dein Ergebnis?")+'</span>';
+    b+='<button class="btn" data-act="steps">Rechenweg ansehen</button>';
+    b+='<button class="btn ok" data-act="ok">✓ Stimmt – weiter</button>';
+  } else if(s.n<T.st.length){
+    b+='<button class="btn" data-act="back">◀ Zurück</button>';
+    b+='<button class="btn pri" data-act="steps">Nächster Schritt ▶</button>';
+  } else {
+    b+='<button class="btn" data-act="back">◀ Zurück</button>';
+    b+='<button class="btn ok" data-act="ok">✓ Verstanden – weiter</button>';
+  }
+  $("#bar").innerHTML=b;
+}
+function fit(){
+  var els=document.querySelectorAll("[data-fit]");
+  for(var i=0;i<els.length;i++){
+    var n=els[i];n.style.fontSize="";
+    var fs=parseFloat(getComputedStyle(n).fontSize);
+    while(n.scrollWidth>n.clientWidth+1&&fs>11){fs*=.95;n.style.fontSize=fs+"px"}
+  }
+}
+function render(){renderTabs();renderSide();renderCard();fit();if(pending){var pd=pending;pending=null;animateStage(pd)}}
+
+/* ---------- Bedienung ---------- */
+function pick(id){
+  var T=byId(id);S.cur=T.id;S.tab=T.tab;stopV();
+  try{history.replaceState(null,"","#"+T.id)}catch(e){}
+  render();$("#card").scrollTop=0;
+}
+function next(){
+  var all=inTab(S.tab),i=all.map(function(t){return t.id}).indexOf(S.cur),j;
+  for(j=1;j<=all.length;j++){
+    var t=all[(i+j)%all.length];
+    if(!S.done[t.id]&&t.id!==S.cur){pick(t.id);return}
+  }
+  render();
+}
+document.addEventListener("click",function(e){
+  var el=e.target;
+  while(el&&el!==document&&!(el.getAttribute&&el.getAttribute("data-act")))el=el.parentNode;
+  if(!el||el===document)return;
+  var act=el.getAttribute("data-act"),T=byId(S.cur),s=ts(T.id);
+  if(act==="tab"){
+    var k=el.getAttribute("data-k"),all=inTab(k),t=all.filter(function(x){return !S.done[x.id]})[0]||all[0];
+    pick(t.id);return;
+  }
+  if(act==="pick"){pick(el.getAttribute("data-id"));return}
+  if(act==="vm"){s.vm=el.getAttribute("data-m");render();playV(T);return}
+  if(act==="vt"){s.vt=1;render();playV(T);return}
+  if(act==="tip"){s.tip=1}
+  else if(act==="res"){s.res=1}
+  else if(act==="steps"){s.n=Math.min(s.n+1,T.st.length);fresh=true}
+  else if(act==="back"){s.n=Math.max(0,s.n-1);backFlag=true}
+  else if(act==="ok"){if(!TEACHER)S.done[T.id]=1;next();return}
+  render();
+});
+window.addEventListener("resize",function(){fit();stopV();var sv=document.getElementById("arcs");if(sv)sv.innerHTML=""});
+window.addEventListener("hashchange",function(){
+  var id=(location.hash||"").replace("#","");
+  if(id&&id!==S.cur&&TASKS.some(function(t){return t.id===id}))pick(id);
+});
+(function start(){
+  var id=(location.hash||"").replace("#","");
+  if(id&&TASKS.some(function(t){return t.id===id})){var T=byId(id);S.cur=T.id;S.tab=T.tab}
+  render();
+})();
+})();
+</script>
+</body>
+</html>
