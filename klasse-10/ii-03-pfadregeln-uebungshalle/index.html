@@ -1413,10 +1413,10 @@ TR.push({
    TRAINER 2 – 1. Pfadregel
    ========================================================= */
 const CONTEXTS=[
-  {n:"Beim Elfmeter trifft eine Spielerin mit der Wahrscheinlichkeit 0,8.",y:"trifft",x:"verschießt"},
-  {n:"Ein Basketballspieler trifft beim Freiwurf mit der Wahrscheinlichkeit 0,7.",y:"trifft",x:"trifft nicht"},
-  {n:"Eine Verkehrsampel zeigt mit der Wahrscheinlichkeit 0,6 Grün.",y:"Grün",x:"nicht Grün"},
-  {n:"Ein Sportschütze trifft die Scheibe mit der Wahrscheinlichkeit 0,9.",y:"trifft",x:"verfehlt"}
+  {n:(p)=>"Beim Elfmeter trifft eine Spielerin mit der Wahrscheinlichkeit "+mnum(p,1)+".",y:"trifft",x:"verschießt"},
+  {n:(p)=>"Ein Basketballspieler trifft beim Freiwurf mit der Wahrscheinlichkeit "+mnum(p,1)+".",y:"trifft",x:"trifft nicht"},
+  {n:(p)=>"Eine Verkehrsampel zeigt mit der Wahrscheinlichkeit "+mnum(p,1)+" Grün.",y:"Grün",x:"nicht Grün"},
+  {n:(p)=>"Ein Sportschütze trifft die Scheibe mit der Wahrscheinlichkeit "+mnum(p,1)+".",y:"trifft",x:"verfehlt"}
 ];
 TR.push({
   id:"pfad1",name:"1. Pfadregel",art:"prod",noViz:false,
@@ -1434,7 +1434,7 @@ TR.push({
       const xr=Math.round(x*1e6)/1e6;
       const outc=seq.map(c=>c==="y"?C.y:C.x);
       T.viz.innerHTML=chainSVGp(seq.map(c=>c==="y"?p:q),seq,C);
-      T.body.appendChild(div("",C.n+" Die Versuche sind voneinander unabhängig."));
+      T.body.appendChild(div("",C.n(p)+" Die Versuche sind voneinander unabhängig."));
       const facs=seq.map(c=>mnum(c==="y"?p:q,1)).join(" · ");
       runNum(T,{prompt:"Wie groß ist die Wahrscheinlichkeit für den Ablauf <b>„"+outc.join(", ")+"“</b> in dieser Reihenfolge?",label:Pr("Ablauf")+" =",x:xr,xs:mnum(xr,4),tol:0.0006,
         wrong:(v)=>Math.abs(v-seq.reduce((a,c)=>a+(c==="y"?p:q),0))<1e-6?"Entlang eines Pfades werden die Wahrscheinlichkeiten <b>multipliziert</b>, nicht addiert.":null,
