@@ -182,14 +182,14 @@ const S=[
  ${RES(3,'-3x^2+x+2')}
  <div class="note rv" data-s="4">Nimm <b>Weg 1</b>, wenn du gern sofort ausmultiplizierst. Nimm <b>Weg 2</b>, wenn du das Produkt erst sauber ausrechnen und dann umdrehen willst. <b>Probe:</b> Setze eine Zahl ein, zum Beispiel $x=1$, und prüfe beide Seiten.</div>`},
 
-{t:'So sieht es in der Schulaufgabe aus',e:'$(2x-2)(x+y)-…$',q:'Zwei Produkte, dazwischen ein Minus. Schau zuerst in die Klammern.',d:1,
- b:['In der Klammer aufräumen','Vorderes Produkt','Minus hineinziehen','Hinteres Produkt','Zusammenfassen'],
- h:`<div class="stack xs">${PT(0,'_ ( c1:2x c2:- c3:2 ) ( c4:x c5:+ c6:y ) mi:- ( d1:3x d2:+ d3:x ) ( d4:-2x d5:+ d6:y )')}
- ${PT(1,'= ( c1:2x c2:- c3:2 ) ( c4:x c5:+ c6:y ) mi:- f4<d1,d2,d3:4x ( d4:-2x d5:+ d6:y )','$3x+x=4x$')}
- ${PT(2,'= v1:2x^2 v2:+ v3:2xy v4:- v5:2x v6:- v7:2y mi:- f4:4x ( d4:-2x d5:+ d6:y )','Vorderes Produkt ausmultiplizieren')}
- ${PT(3,'= v1:2x^2 v2:+ v3:2xy v4:- v5:2x v6:- v7:2y pl<mi:+ g4<mi,f4:(-4x) ( d4:-2x d5:+ d6:y )','Minus in den Faktor ziehen')}
- ${PT(4,'= v1:2x^2 v2:+ v3:2xy v4:- v5:2x v6:- v7:2y pl:+ h1<g4,d4:8x^2 h2<g4,d6:-4xy','Hinteres Produkt ausmultiplizieren')}
- ${PT(5,'= k1<v1,h1:10x^2 k2<v3,h2:-2xy v4:- v5:2x v6:- v7:2y','$2x^2+8x^2=10x^2$ und $2xy-4xy=-2xy$')}</div>`},
+{t:'So sieht es in der Schulaufgabe aus',e:'$(2x-2)(x+y)-…$',q:'In keiner der vier Klammern lässt sich etwas zusammenfassen. Für das Minus brauchst du also einen der beiden Wege.',d:1,
+ b:['Vorderes Produkt','Weg 1 anwenden','Hinteres Produkt','Zusammenfassen','Und mit Weg 2?'],
+ h:`<div class="stack xs">${PT(0,'_ ( c1:2x c2:- c3:2 ) ( c4:x c5:+ c6:y ) mi:- ( d1:3x d2:+ d3:1 ) ( d4:-2x d5:+ d6:y )')}
+ ${PT(1,'= v1<c1,c4:2x^2 v2<c5:+ v3<c1,c6:2xy v4<c2:- v5<c3,c4:2x v6<c2:- v7<c3,c6:2y mi:- ( d1:3x d2:+ d3:1 ) ( d4:-2x d5:+ d6:y )','Vorderes Produkt ausmultiplizieren')}
+ ${PT(2,'= v1:2x^2 v2:+ v3:2xy v4:- v5:2x v6:- v7:2y pl<mi:+ ( n1<mi,d1:-3x n2<mi,d2:- d3:1 ) ( d4:-2x d5:+ d6:y )','Weg 1: Minus in die vordere Klammer, davor wird Plus')}
+ ${PT(3,'= v1:2x^2 v2:+ v3:2xy v4:- v5:2x v6:- v7:2y pl:+ h1<n1,d4:6x^2 s1:- h2<n1,d6:3xy s2:+ h3<n2,d3,d4:2x s3:- h4<n2,d3,d6:y','Hinteres Produkt ausmultiplizieren')}
+ ${PT(4,'= k1<v1,h1:8x^2 e1:- k2<v3,h2:xy e2:- k3<v7,h4:3y','$-2x+2x=0$, die x-Terme heben sich auf')}</div>
+ <div class="note rv" data-s="5">Mit <b>Weg 2</b> geht es genauso: $(3x+1)(-2x+y)=-6x^2+3xy-2x+y$, dann jedes Vorzeichen umdrehen und man erhält wieder $6x^2-3xy+2x-y$.</div>`},
 
 {t:'Ausblick: noch ein Faktor',e:'$-2(3x+2)(x-1)$',q:'Vor dem Produkt steht jetzt zusätzlich die Zahl −2. Darf man sie mit beiden Klammern multiplizieren?',
  b:['Vermutungen zeigen','Auflösung','Weg A','Weg B','Merke'],
