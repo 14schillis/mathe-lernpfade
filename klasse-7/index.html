@@ -24,9 +24,10 @@
   <span class="st">Werkstatt</span>
   <span class="sp">Spiel</span>
 </div>
+<div class="kap-tools"><button type="button" class="toggle-all" id="toggleAll">Alle aufklappen</button></div>
 
-<section>
-  <h2>1. Terme mit Variablen</h2>
+<details class="kapitel">
+  <summary><h2>1. Terme mit Variablen</h2><span class="count">2 Themen</span></summary>
   <div class="rows">
 
     <div class="row">
@@ -45,10 +46,10 @@
     </div>
 
   </div>
-</section>
+</details>
 
-<section>
-  <h2>2. Umformen von Termen</h2>
+<details class="kapitel">
+  <summary><h2>2. Umformen von Termen</h2><span class="count">4 Themen</span></summary>
   <div class="rows">
 
     <div class="row">
@@ -86,8 +87,32 @@
     </div>
 
   </div>
-</section>
+</details>
+
+<details class="kapitel" open>
+  <summary><h2>3. Symmetrie von Figuren</h2><span class="count">1 Thema</span></summary>
+  <div class="rows">
+
+    <div class="row">
+      <div class="row-title"><span class="nr">3.1</span>Achsensymmetrische Figuren</div>
+      <div class="pills">
+        <a class="pill lp" href="3-01-achsensymmetrie-lernpfad/" title="Achsensymmetrie entdecken">Lernpfad</a>
+      </div>
+    </div>
+
+  </div>
+</details>
 
 </main>
+<script>
+/* Alle Kapitel auf- bzw. zuklappen */
+(function(){
+  var b=document.getElementById("toggleAll"); if(!b) return;
+  var ks=document.querySelectorAll("details.kapitel");
+  function upd(){ var allOpen=[].every.call(ks,function(d){return d.open;}); b.textContent=allOpen?"Alle zuklappen":"Alle aufklappen"; return allOpen; }
+  b.onclick=function(){ var o=!upd(); ks.forEach(function(d){ d.open=o; }); upd(); };
+  ks.forEach(function(d){ d.addEventListener("toggle",upd); }); upd();
+})();
+</script>
 </body>
 </html>

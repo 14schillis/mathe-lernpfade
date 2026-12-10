@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f4e79">
+<title>3.1 Achsensymmetrie entdecken</title>
+<style>
+:root{
+  --bg:#f5f6f8; --card:#fff; --ink:#1b2430; --soft:#4a5566; --line:#dde2e9;
+  --accent:#1f4e79; --accent-soft:#eaf1f8; --note:#eef4fa;
+  --hl:#e09a2c; --hl-dark:#9a6200; --axis:#c0392b; --img:#2b8a3e; --orig:#2463a6;
+  --mfont:"Cambria Math",Cambria,"STIX Two Math","Times New Roman",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:17px;line-height:1.5;-webkit-text-size-adjust:100%;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+[hidden]{display:none!important}
+
+/* ---------- Kopf ---------- */
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top)}
+.head{max-width:1360px;margin:0 auto;padding:8px clamp(12px,2vw,22px) 8px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.titles{flex:0 1 auto;min-width:0;margin-right:8px}
+.kap{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:600}
+h1{margin:0;font-size:clamp(1.08rem,2vw,1.32rem);color:var(--accent);line-height:1.3}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{min-height:44px;min-width:44px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:#fff;
+  color:var(--soft);font-weight:600;font-size:.88rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent}
+.chip .nr{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:var(--line);color:var(--soft);font-size:.78rem}
+.chip.cur{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.chip.cur .nr{background:var(--accent);color:#fff}
+.chip.done .nr{background:#2b8a3e;color:#fff}
+.chip:disabled{opacity:.45;cursor:default}
+.chip:focus-visible{outline:3px solid #7ba9d0;outline-offset:2px}
+.chip .lbl{white-space:nowrap}
+@media (max-width:1280px){ .chip .lbl{display:none} .chip.cur .lbl{display:inline} }
+
+/* ---------- Layout ---------- */
+main{max-width:1360px;margin:0 auto;padding:10px clamp(10px,2vw,22px) 28px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:clamp(12px,1.6vw,20px);align-items:start}
+@media (max-width:899px){ .layout{grid-template-columns:minmax(0,1fr)} }
+.work{min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:0}
+.gcard{padding:6px 8px 8px}
+.gtitle{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:.78rem;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);font-weight:650;padding:2px 4px 4px;min-height:36px}
+.gtitle .drag-hint{font-size:.78rem;color:var(--soft);text-transform:none;letter-spacing:0;font-weight:400}
+.panel{min-width:0}
+.panel>*+*{margin-top:10px}
+h2{margin:0 0 4px;font-size:1.05rem;color:var(--accent);line-height:1.3}
+p{margin:.35em 0}
+.small{font-size:.9rem;color:var(--soft)}
+.m{font-family:var(--mfont);font-style:italic;white-space:nowrap}
+
+/* ---------- Buttons ---------- */
+button{font-family:inherit;font-size:1rem}
+.btn{border:1.5px solid var(--accent);background:var(--accent);color:#fff;border-radius:8px;padding:9px 16px;
+  min-height:46px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.quiet{background:#fff;color:var(--soft);border-color:#c3ccd7;font-weight:500}
+.btn.sm{min-height:44px;padding:6px 12px;font-size:.92rem}
+.btn:disabled{opacity:.45;cursor:default}
+.btn[aria-pressed="true"]{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.btn:focus-visible{outline:3px solid #7ba9d0;outline-offset:2px}
+@media (hover:hover){.btn:hover:not(:disabled){filter:brightness(1.08)} .btn.ghost:hover:not(:disabled),.btn.quiet:hover:not(:disabled){background:var(--accent-soft);filter:none}}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+
+/* ---------- Grafik ---------- */
+svg.g{display:block;width:100%;height:auto;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+svg text{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+svg .mt{font-family:var(--mfont);font-style:italic}
+.handle{touch-action:none;cursor:grab}
+.handle:active{cursor:grabbing}
+.lbl-halo{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+
+/* ---------- Karten / Feedback ---------- */
+.reveal{background:var(--note);border:1px solid #c9dcec;border-left:5px solid var(--accent)}
+.merk{background:#fff;border:2px solid var(--accent);border-radius:10px}
+.merk .ttl{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.merk ol{margin:.4em 0 .2em;padding-left:1.3em}
+.merk li{margin:.25em 0}
+.fade{animation:fade .25s ease-out}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.fade{animation:none}}
+.qnr{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);font-weight:650}
+.qtext{font-size:1.02rem;font-weight:600;margin:.3em 0 .2em}
+.opts{display:flex;flex-direction:column;gap:7px;margin-top:6px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:7px 12px;text-align:left;
+  border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;font-size:.97rem;line-height:1.35}
+.opt .k{flex:0 0 auto;font-weight:700;color:var(--accent);min-width:1.3em}
+@media (hover:hover){.opt:hover:not(:disabled){border-color:#9fb8cd;background:#fbfcfe}}
+.opt:focus-visible{outline:3px solid #7ba9d0;outline-offset:2px}
+.opt.ok{border-color:#2b8a3e;background:#eaf6ee}
+.opt.no{border-color:#dcb4b4;background:#fbf3f3;color:#7a5a5a}
+.opt:disabled{cursor:default}
+.fb{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:.95rem}
+.fb.ok{background:#eaf6ee;border-left:4px solid #2b8a3e}
+.fb.hint{background:#fdf6e7;border-left:4px solid #d6a23a}
+.fb.info{background:var(--note);border-left:4px solid var(--accent)}
+
+/* Falten- und Schilderraster */
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:640px){ .grid3{grid-template-columns:repeat(2,minmax(0,1fr))} .grid4{grid-template-columns:repeat(2,minmax(0,1fr))} }
+.tile{border:1.5px solid var(--line);border-radius:10px;background:#fff;padding:6px;min-width:0;transition:border-color .2s,background .2s}
+.tile.good{border-color:#2b8a3e;background:#f3faf5}
+.tile.bad{border-color:#d6a23a;background:#fffaf0}
+.tile .cap{font-size:.82rem;color:var(--soft);text-align:center;min-height:1.3em}
+.seg{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.seg button{min-height:44px;border:1.5px solid var(--line);background:#fff;border-radius:8px;font-size:.8rem;line-height:1.15;color:var(--soft);cursor:pointer;padding:2px 4px}
+.seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.seg button:focus-visible{outline:3px solid #7ba9d0;outline-offset:2px}
+.axhit{cursor:pointer;touch-action:manipulation}
+
+/* Lehrermodus */
+.tmode{display:inline-block;margin-left:8px;padding:1px 9px;border-radius:999px;background:#fdf1dc;color:#9a6200;border:1px solid #e0b36a;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;vertical-align:middle}
+details.teacher{margin-top:18px;font-size:.85rem;color:var(--soft)}
+details.teacher summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="titles">
+      <div class="kap">Klasse 7 · 3.1 Achsensymmetrische Figuren<span class="tmode" id="tmode" hidden>Lehrermodus</span></div>
+      <h1>Achsensymmetrie entdecken</h1>
+    </div>
+    <nav class="chips" id="chips" aria-label="Stationen"></nav>
+    <button class="btn quiet sm" id="resetBtn" style="margin-left:auto">Neu starten</button>
+  </div>
+</header>
+
+<main>
+  <div class="layout">
+    <section class="work" id="work" aria-label="Arbeitsbereich"></section>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+  <details class="teacher">
+    <summary>Für Lehrkräfte</summary>
+    <p>Entdeckungs-Lernpfad zum Einstieg in 3.1 (Fokus 7), ca. 20–25 Minuten. Er ersetzt das frühere GeoGebra-Buch „7.3.1 Achsensymmetrie“ (ohne die Konstruktion des Bildpunkts, die im Unterricht im Heft folgt). Die Stationen werden nacheinander freigeschaltet. Anschließend folgt der Hefteintrag „Achsensymmetrische Figuren“.</p>
+    <p>Mit <code>?teacher=1</code> am Ende der Adresse sind alle Stationen sofort anwählbar. Die Aufgaben bleiben ungelöst, es wird nichts gespeichert.</p>
+  </details>
+</main>
+
+<script>
+(function(){
+"use strict";
+var TEACHER=/[?&]teacher=1(&|$)/.test(location.search);
+var NS="http://www.w3.org/2000/svg";
+var STATIONS=[
+  {id:"blatt", t:"Das Blatt"},
+  {id:"ergaenzen", t:"Ergänzen"},
+  {id:"falten", t:"Falten"},
+  {id:"schilder", t:"Schilder"},
+  {id:"eigenschaften", t:"Eigenschaften"},
+  {id:"fertig", t:"Zusammenfassung"}
+];
+
+/* ---------- Hilfsfunktionen ---------- */
+function $(id){ return document.getElementById(id); }
+function el(tag,attrs,parent){ var e=document.createElementNS(NS,tag); for(var k in attrs) e.setAttribute(k,attrs[k]); if(parent) parent.appendChild(e); return e; }
+function num(x,d){ var s=x.toFixed(d===undefined?1:d); return s.replace("-","−").replace(".",","); }
+function svgPt(svg,ev){ var p=svg.createSVGPoint(); p.x=ev.clientX; p.y=ev.clientY; var m=svg.getScreenCTM(); return m?p.matrixTransform(m.inverse()):p; }
+function dist(a,b){ return Math.hypot(a.x-b.x,a.y-b.y); }
+function reflect(P,A,B){ var dx=B.x-A.x, dy=B.y-A.y, L=dx*dx+dy*dy; var t=((P.x-A.x)*dx+(P.y-A.y)*dy)/L; var fx=A.x+t*dx, fy=A.y+t*dy; return {x:2*fx-P.x,y:2*fy-P.y}; }
+function foot(P,A,B){ var dx=B.x-A.x, dy=B.y-A.y, L=dx*dx+dy*dy; var t=((P.x-A.x)*dx+(P.y-A.y)*dy)/L; return {x:A.x+t*dx,y:A.y+t*dy}; }
+function ptsStr(a){ return a.map(function(p){ return p.x.toFixed(2)+","+p.y.toFixed(2); }).join(" "); }
+/* Ziehen eines SVG-Elements: onMove(pt) bekommt Koordinaten im SVG */
+function draggable(svg,handle,onMove,onEnd){
+  handle.classList.add("handle");
+  handle.addEventListener("pointerdown",function(ev){
+    ev.preventDefault();
+    try{ handle.setPointerCapture(ev.pointerId); }catch(e){}
+    var move=function(e){ onMove(svgPt(svg,e)); };
+    var up=function(){ handle.removeEventListener("pointermove",move); handle.removeEventListener("pointerup",up); handle.removeEventListener("pointercancel",up); if(onEnd) onEnd(); };
+    handle.addEventListener("pointermove",move);
+    handle.addEventListener("pointerup",up);
+    handle.addEventListener("pointercancel",up);
+  });
+}
+
+/* ---------- Multiple Choice (wie im Master) ---------- */
+function mcHTML(item,st,label,idx){
+  var h='<div class="qnr">'+label+'</div><p class="qtext">'+item.q+'</p><div class="opts" role="group">';
+  item.o.forEach(function(t,i){ var cls=(st.ok&&i===item.ok)?" ok":(st.tried.indexOf(i)>=0?" no":""); h+='<button type="button" class="opt'+cls+'" data-q="'+idx+'" data-opt="'+i+'"'+((st.ok||st.tried.indexOf(i)>=0)?' disabled':'')+'><span class="k">'+"ABCD"[i]+'</span><span>'+t+'</span></button>'; });
+  h+='</div>';
+  if(st.ok) h+='<div class="fb ok" role="status">'+item.good+'</div>';
+  else if(st.tried.length) h+='<div class="fb hint" role="status">Noch nicht. '+item.hint+'</div>';
+  return h;
+}
+function mcState(n){ var a=[]; for(var i=0;i<n;i++) a.push({ok:false,tried:[]}); return a; }
+/* Fragenblock: im Schülermodus nacheinander, im Lehrermodus alle sichtbar */
+function mcBlock(Q,st){
+  var h="";
+  for(var i=0;i<Q.length;i++){
+    if(!TEACHER && i>0 && !st[i-1].ok) break;
+    h+='<div class="card fade" id="mc'+i+'">'+mcHTML(Q[i],st[i],"Frage "+(i+1)+" von "+Q.length,i)+'</div>';
+  }
+  return h;
+}
+function bindMC(Q,st,after){
+  document.querySelectorAll("#panel [data-opt]").forEach(function(o){
+    o.onclick=function(){
+      var q=+o.getAttribute("data-q"), i=+o.getAttribute("data-opt");
+      if(i===Q[q].ok) st[q].ok=true; else if(st[q].tried.indexOf(i)<0) st[q].tried.push(i);
+      after();
+      var nx=$("mc"+(q+1)); if(st[q].ok && nx){ var b=nx.querySelector(".opt"); if(b) b.focus({preventScroll:true}); }
+    };
+  });
+}
+function allOk(st){ return st.every(function(s){ return s.ok; }); }
+
+/* ---------- Zustand ---------- */
+var S;
+function fresh(){
+  return {
+    cur:0, done:[false,false,false,false,false,false],
+    s1:{ t:null, dist:0, trA:[], trB:[], mc:mcState(2) },
+    s2:{ fig:0, solved:[false,false,false], pos:null, tries:0, hint:0, msg:"" },
+    s3:{ sel:[[],[],[],[],[],[]], checked:false, tries:0 },
+    s4:{ ans:[null,null,null,null,null,null,null,null], checked:false, tries:0 },
+    s5:{ P:null, showLen:false, showAng:false, showLines:false, mc:mcState(4), moved:0 }
+  };
+}
+function unlocked(i){ return TEACHER || i===0 || S.done[i-1]; }
+
+/* ---------- Navigation ---------- */
+function renderChips(){
+  var c=$("chips"); c.innerHTML="";
+  STATIONS.forEach(function(s,i){
+    var b=document.createElement("button");
+    b.type="button"; b.className="chip"+(i===S.cur?" cur":"")+(S.done[i]&&i!==S.cur?" done":"");
+    b.disabled=!unlocked(i);
+    b.setAttribute("aria-current",i===S.cur?"step":"false");
+    b.innerHTML='<span class="nr">'+(i===5?"✓":(S.done[i]?"✓":i+1))+'</span><span class="lbl">'+s.t+'</span>';
+    b.onclick=function(){ go(i); };
+    c.appendChild(b);
+  });
+}
+function go(i){ if(!unlocked(i)) return; S.cur=i; render(); window.scrollTo({top:0}); }
+function finish(i){ if(!S.done[i]){ S.done[i]=true; renderChips(); } }
+function nextBtn(i){ return (S.done[i]||TEACHER)&&i<5 ? '<div class="btnrow"><button class="btn" id="nextSt">Weiter zur nächsten Station</button></div>':""; }
+function bindNext(){ var b=$("nextSt"); if(b) b.onclick=function(){ finish(S.cur); go(S.cur+1); }; }
+
+function render(){
+  renderChips();
+  var w=$("work"), p=$("panel");
+  w.innerHTML=""; p.innerHTML="";
+  [st1,st2,st3,st4,st5,st6][S.cur]();
+}
+
+/* =====================================================
+   Station 1: Das Blatt
+   ===================================================== */
+var LEAF_R=[[0,52],[7,49],[17,52],[24,44],[37,46],[36,33],[52,25],[44,14],[52,0],[38,-4],[42,-20],[29,-18],[26,-34],[15,-28],[10,-46],[0,-60]];
+var LEAF=(function(){ var a=[]; LEAF_R.forEach(function(p){ a.push({x:p[0],y:p[1]}); }); for(var i=LEAF_R.length-2;i>0;i--) a.push({x:-LEAF_R[i][0],y:LEAF_R[i][1]}); return a; })();
+var LEAF_SEG=(function(){ var s=[],L=0; for(var i=0;i<LEAF.length;i++){ var a=LEAF[i],b=LEAF[(i+1)%LEAF.length],l=dist(a,b); s.push({a:a,b:b,s:L,l:l}); L+=l; } s.total=L; return s; })();
+function leafAt(t){ t=((t%LEAF_SEG.total)+LEAF_SEG.total)%LEAF_SEG.total; for(var i=0;i<LEAF_SEG.length;i++){ var g=LEAF_SEG[i]; if(t<=g.s+g.l){ var u=(t-g.s)/g.l; return {x:g.a.x+u*(g.b.x-g.a.x),y:g.a.y+u*(g.b.y-g.a.y)}; } } return LEAF[0]; }
+function leafProject(P){ var best=null,bd=1e9; LEAF_SEG.forEach(function(g){ var dx=g.b.x-g.a.x,dy=g.b.y-g.a.y,u=((P.x-g.a.x)*dx+(P.y-g.a.y)*dy)/(g.l*g.l); u=Math.max(0,Math.min(1,u)); var q={x:g.a.x+u*dx,y:g.a.y+u*dy},d=dist(P,q); if(d<bd){ bd=d; best=g.s+u*g.l; } }); return best; }
+var Q1=[
+  {q:"Ziehe A einmal um das ganze Blatt. Wie verläuft die Strecke <span class=\"m\">AA'</span> im Vergleich zur Symmetrieachse?",
+   o:["Sie ist immer parallel zur Achse.","Sie steht immer senkrecht auf der Achse.","Das hängt davon ab, wo A gerade liegt.","Sie ist immer gleich lang."], ok:1,
+   hint:"Achte auf das kleine Zeichen am Schnittpunkt der Strecke mit der Achse.",
+   good:"Richtig. Die Verbindungsstrecke zweier symmetrischer Punkte steht <b>senkrecht</b> auf der Symmetrieachse."},
+  {q:"<span class=\"m\">M</span> ist der Schnittpunkt von <span class=\"m\">AA'</span> mit der Achse. Was gilt für die Strecken <span class=\"m\">AM</span> und <span class=\"m\">MA'</span>?",
+   o:["AM ist immer länger als MA'.","Sie sind gleich lang: Die Achse halbiert AA'.","Sie sind nur in der Blattspitze gleich lang.","Man kann sie nicht vergleichen."], ok:1,
+   hint:"A und A' sind gleich weit von der Achse entfernt. Was bedeutet das für M?",
+   good:"Richtig. A und A' haben den gleichen Abstand von der Achse. Die Verbindungsstrecke wird also <b>senkrecht halbiert</b>."}
+];
+function st1(){
+  var s=S.s1;
+  if(s.t===null) s.t=leafProject({x:-52,y:2});
+  var w=$("work");
+  w.innerHTML='<div class="card gcard"><div class="gtitle"><span>Blatt mit Symmetrieachse <span class="drag-hint">– ziehe den blauen Punkt A am Blattrand entlang</span></span><button class="btn quiet sm" id="clrTr">Spur löschen</button></div><div id="g1"></div></div>';
+  var svg=el("svg",{class:"g",viewBox:"-80 -72 160 140",role:"img","aria-label":"Blatt mit Symmetrieachse und Punkten A und A'"},$("g1"));
+  svg.style.maxHeight="calc(100vh - 150px)";
+  el("polygon",{points:ptsStr(LEAF),fill:"#d9a441","fill-opacity":".55",stroke:"#9a6c1c","stroke-width":"1.2","stroke-linejoin":"round"},svg);
+  el("line",{x1:0,y1:52,x2:0,y2:66,stroke:"#9a6c1c","stroke-width":"2.4","stroke-linecap":"round"},svg);
+  // Adern
+  [[0,40,22,14],[0,40,-22,14],[0,10,34,-4],[0,10,-34,-4],[0,-14,22,-26],[0,-14,-22,-26]].forEach(function(v){ el("line",{x1:v[0],y1:v[1],x2:v[2],y2:v[3],stroke:"#9a6c1c","stroke-width":".6","stroke-opacity":".6"},svg); });
+  el("line",{x1:0,y1:-70,x2:0,y2:68,stroke:"var(--axis)","stroke-width":"1.2","stroke-dasharray":"4 3"},svg);
+  var ax=el("text",{x:3,y:-63,fill:"var(--axis)","font-size":"5.5"},svg); ax.textContent="Symmetrieachse";
+  var trA=el("polyline",{fill:"none",stroke:"var(--orig)","stroke-width":"1.6","stroke-opacity":".55","stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  var trB=el("polyline",{fill:"none",stroke:"var(--img)","stroke-width":"1.6","stroke-opacity":".55","stroke-linecap":"round","stroke-linejoin":"round"},svg);
+  var seg=el("line",{stroke:"#555","stroke-width":".8","stroke-dasharray":"2.5 2"},svg);
+  var ra=el("path",{fill:"none",stroke:"#333","stroke-width":".6"},svg);
+  var tk1=el("line",{stroke:"#333","stroke-width":".8"},svg), tk2=el("line",{stroke:"#333","stroke-width":".8"},svg);
+  var mDot=el("circle",{r:1.3,fill:"#333"},svg);
+  var mLbl=el("text",{class:"mt lbl-halo","font-size":"6",fill:"#333"},svg); mLbl.textContent="M";
+  var B=el("circle",{r:2.6,fill:"var(--img)"},svg);
+  var bL=el("text",{class:"mt lbl-halo","font-size":"7.5",fill:"var(--img)","font-weight":"700"},svg); bL.textContent="A'";
+  var A=el("circle",{r:2.8,fill:"var(--orig)"},svg);
+  var aL=el("text",{class:"mt lbl-halo","font-size":"7.5",fill:"var(--orig)","font-weight":"700"},svg); aL.textContent="A";
+  var Ah=el("circle",{r:9,fill:"transparent"},svg);
+  function draw(){
+    var a=leafAt(s.t), b={x:-a.x,y:a.y};
+    A.setAttribute("cx",a.x); A.setAttribute("cy",a.y); Ah.setAttribute("cx",a.x); Ah.setAttribute("cy",a.y);
+    B.setAttribute("cx",b.x); B.setAttribute("cy",b.y);
+    var off=a.x<0?-1:1;
+    aL.setAttribute("x",a.x+off*4-(off<0?5:0)); aL.setAttribute("y",a.y-4);
+    bL.setAttribute("x",b.x-off*4-(off>0?6:0)); bL.setAttribute("y",b.y-4);
+    seg.setAttribute("x1",a.x); seg.setAttribute("y1",a.y); seg.setAttribute("x2",b.x); seg.setAttribute("y2",b.y);
+    var big=Math.abs(a.x)>6;
+    [ra,tk1,tk2,mDot,mLbl].forEach(function(e){ e.style.display=big?"":"none"; });
+    if(big){
+      var q=4; ra.setAttribute("d","M "+q+" "+a.y+" L "+q+" "+(a.y-q)+" L 0 "+(a.y-q));
+      var h1=a.x/2, h2=b.x/2;
+      tk1.setAttribute("x1",h1); tk1.setAttribute("x2",h1); tk1.setAttribute("y1",a.y-2.5); tk1.setAttribute("y2",a.y+2.5);
+      tk2.setAttribute("x1",h2); tk2.setAttribute("x2",h2); tk2.setAttribute("y1",a.y-2.5); tk2.setAttribute("y2",a.y+2.5);
+      mDot.setAttribute("cx",0); mDot.setAttribute("cy",a.y);
+      mLbl.setAttribute("x",-7); mLbl.setAttribute("y",a.y+7);
+    }
+    trA.setAttribute("points",ptsStr(s.trA)); trB.setAttribute("points",ptsStr(s.trB));
+  }
+  draggable(svg,Ah,function(P){
+    var t=leafProject(P), T=LEAF_SEG.total;
+    var d=t-s.t; if(d>T/2) d-=T; if(d<-T/2) d+=T;   // kürzerer Weg entlang des Randes
+    var n=Math.max(1,Math.ceil(Math.abs(d)/1.5));
+    for(var i=1;i<=n;i++){ var q=leafAt(s.t+d*i/n); s.trA.push(q); s.trB.push({x:-q.x,y:q.y}); }
+    s.dist+=Math.abs(d); s.t=t;
+    while(s.trA.length>3000){ s.trA.shift(); s.trB.shift(); }
+    draw();
+    if(s.dist>=60 && !$("mc0")) panel1();
+  });
+  $("clrTr").onclick=function(){ s.trA=[]; s.trB=[]; draw(); };
+  draw();
+  panel1();
+}
+function panel1(){
+  var s=S.s1, ready=TEACHER||s.dist>=60;
+  var h='<div class="card"><h2>Station 1: Das Blatt</h2><p>Das Blatt ist <b>achsensymmetrisch</b>. Falte es an der roten Linie, dann liegen beide Hälften genau aufeinander.</p><p>Ziehe den blauen Punkt <span class="m">A</span> am Rand entlang. Der grüne Punkt <span class="m">A\'</span> ist der zu <span class="m">A</span> <b>symmetrische Punkt</b>. Beobachte, wie er sich bewegt.</p></div>';
+  if(!ready) h+='<div class="fb info">Ziehe <span class="m">A</span> zuerst ein gutes Stück am Rand entlang.</div>';
+  else h+=mcBlock(Q1,s.mc);
+  if(allOk(s.mc)&&!TEACHER) finish(0);
+  h+=nextBtn(0);
+  $("panel").innerHTML=h;
+  bindMC(Q1,s.mc,panel1); bindNext();
+}
+
+/* =====================================================
+   Station 2: Figuren ergänzen
+   ===================================================== */
+var FIGS=[
+  { axis:[{x:5,y:0},{x:5,y:10}], name:"senkrechte Achse",
+    poly:[{x:5,y:1},{x:3,y:2},{x:1,y:4},{x:3,y:6},{x:2,y:9},{x:5,y:8},"m0","m1","m2","m3"],
+    sol:[{x:8,y:9},{x:7,y:6},{x:9,y:4},{x:7,y:2}],
+    start:[{x:6,y:10},{x:7,y:10},{x:8,y:10},{x:9,y:10}] },
+  { axis:[{x:0,y:5},{x:10,y:5}], name:"waagrechte Achse",
+    poly:[{x:1,y:5},{x:2,y:3},{x:4,y:1},{x:5,y:3},{x:7,y:2},{x:9,y:5},"m0","m1","m2","m3"],
+    sol:[{x:7,y:8},{x:5,y:7},{x:4,y:9},{x:2,y:7}],
+    start:[{x:3,y:10},{x:5,y:10},{x:7,y:10},{x:9,y:10}] },
+  { axis:[{x:0,y:0},{x:10,y:10}], name:"schräge Achse",
+    poly:[{x:1,y:1},{x:5,y:1},{x:6,y:4},{x:9,y:9},"m0","m1"],
+    sol:[{x:4,y:6},{x:1,y:5}],
+    start:[{x:0,y:10},{x:2,y:10}] }
+];
+function st2(){
+  var s=S.s2, F=FIGS[s.fig];
+  if(!s.pos) s.pos=F.start.map(function(p){ return {x:p.x,y:p.y}; });
+  var w=$("work");
+  var tabs="";
+  if(TEACHER||s.solved[0]){ tabs='<span>'; FIGS.forEach(function(f,i){ var can=TEACHER||i===0||s.solved[i-1]; tabs+='<button class="btn quiet sm" data-fig="'+i+'" aria-pressed="'+(i===s.fig)+'"'+(can?"":" disabled")+' style="margin-left:4px">Figur '+(i+1)+'</button>'; }); tabs+='</span>'; }
+  w.innerHTML='<div class="card gcard"><div class="gtitle"><span>Figur '+(s.fig+1)+' von 3 <span class="drag-hint">– ziehe die orangen Punkte</span></span>'+tabs+'</div><div id="g2"></div></div>';
+  var U=40, svg=el("svg",{class:"g",viewBox:(-0.7*U)+" "+(-0.7*U)+" "+(11.4*U)+" "+(11.4*U),role:"img","aria-label":"Karopapier mit halber Figur und Symmetrieachse"},$("g2"));
+  svg.style.maxHeight="calc(100vh - 150px)";
+  for(var i=0;i<=10;i++){ el("line",{x1:i*U,y1:0,x2:i*U,y2:10*U,stroke:"#d4dbe4","stroke-width":"1"},svg); el("line",{x1:0,y1:i*U,x2:10*U,y2:i*U,stroke:"#d4dbe4","stroke-width":"1"},svg); }
+  var a0=F.axis[0],a1=F.axis[1];
+  el("line",{x1:a0.x*U,y1:a0.y*U,x2:a1.x*U,y2:a1.y*U,stroke:"var(--axis)","stroke-width":"2.5","stroke-dasharray":"10 6"},svg);
+  var hintG=el("g",{},svg);
+  var poly=el("polygon",{fill:"var(--accent)","fill-opacity":".12",stroke:"var(--accent)","stroke-width":"2.5","stroke-linejoin":"round"},svg);
+  var fixG=el("g",{},svg), movG=el("g",{},svg);
+  function coords(){ return F.poly.map(function(p){ if(typeof p==="string"){ var k=+p.slice(1); return s.pos[k]; } return p; }); }
+  function draw(){
+    poly.setAttribute("points",ptsStr(coords().map(function(p){ return {x:p.x*U,y:p.y*U}; })));
+    fixG.innerHTML=""; movG.innerHTML=""; hintG.innerHTML="";
+    F.poly.forEach(function(p){ if(typeof p!=="string") el("circle",{cx:p.x*U,cy:p.y*U,r:5,fill:"var(--accent)"},fixG); });
+    if(s.hint>=2 && !s.solved[s.fig]){
+      // Partnerpunkte markieren: Lot zur Achse, gleich weit dahinter offen lassen
+      F.sol.forEach(function(q){ var p=reflect(q,a0,a1), f=foot(p,a0,a1);
+        el("circle",{cx:p.x*U,cy:p.y*U,r:11,fill:"none",stroke:"var(--hl)","stroke-width":"2.5"},hintG);
+        el("line",{x1:p.x*U,y1:p.y*U,x2:f.x*U,y2:f.y*U,stroke:"var(--hl)","stroke-width":"2","stroke-dasharray":"5 4"},hintG);
+      });
+    }
+    s.pos.forEach(function(p,k){
+      el("circle",{cx:p.x*U,cy:p.y*U,r:8,fill:s.solved[s.fig]?"var(--img)":"var(--hl)",stroke:"#fff","stroke-width":"2"},movG);
+      if(!s.solved[s.fig]){
+        var h=el("circle",{cx:p.x*U,cy:p.y*U,r:22,fill:"transparent"},movG);
+        draggable(svg,h,function(P){ var nx=Math.max(0,Math.min(10,Math.round(P.x/U))), ny=Math.max(0,Math.min(10,Math.round(P.y/U))); if(nx!==p.x||ny!==p.y){ p.x=nx; p.y=ny; s.msg=""; poly.setAttribute("points",ptsStr(coords().map(function(q){ return {x:q.x*U,y:q.y*U}; }))); h.setAttribute("cx",nx*U); h.setAttribute("cy",ny*U); h.previousSibling.setAttribute("cx",nx*U); h.previousSibling.setAttribute("cy",ny*U); } },function(){ panel2(); });
+      }
+    });
+  }
+  draw();
+  w.querySelectorAll("[data-fig]").forEach(function(b){ b.onclick=function(){ var i=+b.getAttribute("data-fig"); if(i===s.fig) return; s.fig=i; s.pos=null; s.tries=0; s.hint=0; s.msg=""; st2Render(); }; });
+  panel2();
+}
+function st2Render(){ $("work").innerHTML=""; $("panel").innerHTML=""; st2(); }
+function panel2(){
+  var s=S.s2, F=FIGS[s.fig], solved=s.solved[s.fig];
+  var h='<div class="card"><h2>Station 2: Figuren ergänzen</h2><p>Die rote Linie ist eine Symmetrieachse ('+F.name+'). Ziehe die orangen Punkte auf die richtigen Kästchenecken, sodass eine <b>achsensymmetrische Figur</b> entsteht.</p><p class="small">Tipp: Zu jedem blauen Eckpunkt gehört ein Partnerpunkt auf der anderen Seite der Achse.</p>';
+  if(!solved) h+='<div class="btnrow"><button class="btn" id="chk2">Prüfen</button>'+(s.tries>0&&s.hint<2?'<button class="btn ghost" id="hint2">'+(s.hint===0?"Hinweis":"Stärkerer Tipp")+'</button>':"")+'</div>';
+  if(s.msg) h+=s.msg;
+  if(s.hint>=1&&!solved) h+='<div class="fb hint">Hinweis: Ein Punkt und sein Partnerpunkt liegen auf einer Linie, die <b>senkrecht</b> zur Achse verläuft, und sie sind <b>gleich weit</b> von der Achse entfernt. Zähle die Kästchen bis zur Achse.'+(s.fig===2?" Bei der schrägen Achse hilft es, diagonal durch die Kästchen zu zählen.":"")+'</div>';
+  if(s.hint>=2&&!solved) h+='<div class="fb hint">Stärkerer Tipp: Die orangen Kreise zeigen die Punkte, deren Partner noch fehlen. Verlängere die gestrichelte Linie gleich weit über die Achse hinaus.</div>';
+  if(solved){
+    h+='<div class="fb ok">Richtig. Die Figur ist achsensymmetrisch.</div>';
+    if(s.fig<2) h+='<div class="btnrow"><button class="btn" id="nextFig">Nächste Figur</button></div>';
+  }
+  h+='</div>';
+  if(s.solved.every(Boolean)&&!TEACHER) finish(1);
+  h+=nextBtn(1);
+  $("panel").innerHTML=h;
+  var b;
+  if((b=$("chk2"))) b.onclick=function(){
+    var okN=0;
+    F.sol.forEach(function(q,k){ if(s.pos[k].x===q.x && s.pos[k].y===q.y) okN++; });
+    if(okN===F.sol.length){ s.solved[s.fig]=true; s.msg=""; st2Render(); return; }
+    s.tries++;
+    s.msg='<div class="fb hint">Noch nicht. '+(okN===0?"Noch kein oranger Punkt liegt richtig.":(okN===1?"Ein oranger Punkt liegt schon richtig.":okN+" orange Punkte liegen schon richtig."))+'</div>';
+    panel2();
+  };
+  if((b=$("hint2"))) b.onclick=function(){ s.hint++; st2Render(); };
+  if((b=$("nextFig"))) b.onclick=function(){ s.fig++; s.pos=null; s.tries=0; s.hint=0; s.msg=""; st2Render(); };
+  bindNext();
+}
+
+/* =====================================================
+   Station 3: Falten
+   ===================================================== */
+function heart(){ var a=[]; for(var i=0;i<48;i++){ var t=-Math.PI+i*2*Math.PI/48; var x=16*Math.pow(Math.sin(t),3), y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)); a.push({x:x*2.6,y:(y+2.5)*2.6}); } return a; }
+function tri(){ var a=[]; [-90,30,150].forEach(function(d){ var r=d*Math.PI/180; a.push({x:46*Math.cos(r),y:46*Math.sin(r)+6}); }); return a; }
+var SHAPES=[
+  {name:"Herz", pts:heart(), c:"#d1495b", ax:[90,0,45]},
+  {name:"Dreieck", pts:tri(), c:"#2e86ab", ax:[90,30,150,0], cy:6},
+  {name:"Kreuz", pts:[{x:-12,y:-44},{x:12,y:-44},{x:12,y:-12},{x:44,y:-12},{x:44,y:12},{x:12,y:12},{x:12,y:44},{x:-12,y:44},{x:-12,y:12},{x:-44,y:12},{x:-44,y:-12},{x:-12,y:-12}], c:"#6a4c93", ax:[0,45,90,135]},
+  {name:"Parallelogramm", pts:[{x:-44,y:20},{x:16,y:20},{x:44,y:-20},{x:-16,y:-20}], c:"#e09a2c", ax:[0,90,-24.4]},
+  {name:"Pfeil", pts:[{x:-46,y:-10},{x:8,y:-10},{x:8,y:-26},{x:46,y:0},{x:8,y:26},{x:8,y:10},{x:-46,y:10}], c:"#2b8a3e", ax:[0,90,45]},
+  {name:"Rechteck", pts:[{x:-42,y:-24},{x:42,y:-24},{x:42,y:24},{x:-42,y:24}], c:"#3d5a80", ax:[0,90,29.7,-29.7]}
+];
+/* Prüft numerisch, ob die Linie (Winkel phi, durch das Zentrum) eine Symmetrieachse ist */
+function isAxis(sh,phi){
+  var cy=sh.cy||0, r=phi*Math.PI/180, A={x:0,y:cy}, B={x:Math.cos(r),y:cy+Math.sin(r)};
+  return sh.pts.every(function(p){ var q=reflect(p,A,B); return sh.pts.some(function(o){ return dist(o,q)<0.6; }); });
+}
+SHAPES.forEach(function(sh){ sh.ok=sh.ax.map(function(phi){ return isAxis(sh,phi); }); });
+function st3(){
+  var s=S.s3, w=$("work");
+  w.innerHTML='<div class="card gcard"><div class="gtitle"><span>Falten <span class="drag-hint">– tippe auf eine gestrichelte Linie, dann wird an ihr gefaltet</span></span></div><div class="grid3" id="g3"></div></div>';
+  var g=$("g3");
+  SHAPES.forEach(function(sh,k){
+    var tile=document.createElement("div");
+    var st=tileState3(k);
+    tile.className="tile"+(st==="good"?" good":st==="bad"?" bad":"");
+    g.appendChild(tile);
+    var svg=el("svg",{class:"g",viewBox:"-60 -58 120 116",role:"img","aria-label":sh.name},tile);
+    var cy=sh.cy||0;
+    el("polygon",{points:ptsStr(sh.pts),fill:sh.c,"fill-opacity":".85",stroke:sh.c,"stroke-width":"1","stroke-linejoin":"round"},svg);
+    var ghost=el("polygon",{points:ptsStr(sh.pts),fill:"#fff","fill-opacity":".25",stroke:"#111","stroke-width":"1.6","stroke-dasharray":"3 2","stroke-linejoin":"round",opacity:"0"},svg);
+    sh.ax.forEach(function(phi,j){
+      var r=phi*Math.PI/180, dx=Math.cos(r)*56, dy=Math.sin(r)*56;
+      var on=s.sel[k].indexOf(j)>=0;
+      el("line",{x1:-dx,y1:cy-dy,x2:dx,y2:cy+dy,stroke:on?"var(--accent)":"#7a8595","stroke-width":on?"2.4":"1.3","stroke-dasharray":on?"":"4 3"},svg);
+      var hit=el("line",{x1:-dx,y1:cy-dy,x2:dx,y2:cy+dy,stroke:"transparent","stroke-width":"12",class:"axhit"},svg);
+      hit.addEventListener("click",function(){ fold(ghost,phi,cy,function(){ var i=s.sel[k].indexOf(j); if(i>=0) s.sel[k].splice(i,1); else s.sel[k].push(j); s.checked=false; st3(); }); });
+    });
+    var cap=document.createElement("div"); cap.className="cap";
+    var n=s.sel[k].length;
+    cap.textContent=n===0?"keine Achse markiert":(n===1?"1 Achse markiert":n+" Achsen markiert");
+    tile.appendChild(cap);
+  });
+  panel3();
+}
+function tileState3(k){ var s=S.s3; if(!s.checked) return ""; var all=SHAPES.every(function(sh,i){ return tileOk3(i); }); if(all) return "good"; return (s.tries>=2&&!tileOk3(k))?"bad":""; }
+function tileOk3(k){ var sh=SHAPES[k], sel=S.s3.sel[k]; return sh.ok.every(function(o,j){ return o===(sel.indexOf(j)>=0); }); }
+var folding=false;
+function fold(ghost,phi,cy,done){
+  if(folding) return; folding=true;
+  var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var T=reduce?1:900, t0=null;
+  ghost.setAttribute("opacity","1");
+  function step(ts){
+    if(t0===null) t0=ts;
+    var u=Math.min(1,(ts-t0)/T), sc=Math.cos(Math.PI*u);
+    ghost.setAttribute("transform","translate(0 "+cy+") rotate("+phi+") scale(1 "+sc.toFixed(4)+") rotate("+(-phi)+") translate(0 "+(-cy)+")");
+    if(u<1) requestAnimationFrame(step); else setTimeout(function(){ folding=false; done(); },reduce?0:650);
+  }
+  requestAnimationFrame(step);
+}
+function panel3(){
+  var s=S.s3;
+  var allGood=SHAPES.every(function(sh,k){ return tileOk3(k); });
+  var h='<div class="card"><h2>Station 3: Falten</h2><p>Eine Figur ist achsensymmetrisch, wenn man sie so <b>falten</b> kann, dass beide Teile genau aufeinanderliegen. Die Faltlinie ist die <b>Symmetrieachse</b>.</p><p>Tippe auf eine gestrichelte Linie: Die Figur wird daran gefaltet (schwarzer Umriss), und die Linie wird markiert bzw. wieder entmarkiert. Markiere bei jeder Figur <b>alle</b> Symmetrieachsen und nur diese.</p><p class="small">Manche Figuren haben mehrere Symmetrieachsen, manche gar keine.</p>';
+  h+='<div class="btnrow"><button class="btn" id="chk3">Prüfen</button></div>';
+  if(s.checked){
+    var bad=SHAPES.filter(function(sh,k){ return !tileOk3(k); }).length;
+    if(bad===0) h+='<div class="fb ok">Richtig. Alle Symmetrieachsen sind gefunden: Herz 1, Dreieck 3, Kreuz 4, Parallelogramm 0, Pfeil 1, Rechteck 2. Beim Falten an einer Symmetrieachse sind beide Teile <b>deckungsgleich</b>.</div>';
+    else h+='<div class="fb hint">Noch nicht. Bei '+(bad===1?"einer Figur":bad+" Figuren")+(s.tries>=2?" (gelb umrandet)":"")+' stimmt es noch nicht. '+(s.tries>=2?"Achte beim Rechteck und beim Parallelogramm genau auf den schwarzen Umriss nach dem Falten. Die Diagonalen sind dort keine Symmetrieachsen!":"Falte noch einmal und achte darauf, ob der Umriss genau auf der Figur liegt.")+'</div>';
+  }
+  h+='</div>';
+  if(s.checked&&allGood&&!TEACHER) finish(2);
+  h+=nextBtn(2);
+  $("panel").innerHTML=h;
+  $("chk3").onclick=function(){ s.checked=true; if(!SHAPES.every(function(sh,k){ return tileOk3(k); })) s.tries++; st3(); };
+  bindNext();
+}
+
+/* =====================================================
+   Station 4: Verkehrsschilder
+   ===================================================== */
+var RED="#c8102e", BLUE="#1f5fae", RIM="#aab2bd", INK="#141414";
+/* Gefahrzeichen: roter Rand mit weißem Saum und abgerundeten Ecken */
+function warnTri(svg,down){
+  var k=down?-1:1;
+  var P0="0,"+(-44*k)+" 47,"+(38*k)+" -47,"+(38*k);
+  var P1="0,"+(-21*k)+" 27.3,"+(26.5*k)+" -27.3,"+(26.5*k);
+  el("polygon",{points:P0,fill:"#fff",stroke:RIM,"stroke-width":"8","stroke-linejoin":"round"},svg);
+  el("polygon",{points:P0,fill:RED,stroke:"#fff","stroke-width":"5.5","stroke-linejoin":"round"},svg);
+  el("polygon",{points:P1,fill:"#fff",stroke:"#fff","stroke-width":"3","stroke-linejoin":"round"},svg);
+  return el("g",{transform:"translate(0 14) scale(.78) translate(0 -14)"},svg);
+}
+function roundSign(svg,col){ el("circle",{r:46.5,fill:"#fff",stroke:RIM,"stroke-width":"1.2"},svg); el("circle",{r:42.5,fill:col},svg); }
+var SIGNS=[
+  {name:"Gefahrstelle", sym:true, draw:function(s){ var g=warnTri(s);
+    el("polygon",{points:"-4.2,-17 4.2,-17 2.6,11 -2.6,11",fill:INK,stroke:INK,"stroke-width":"1.5","stroke-linejoin":"round"},g);
+    el("circle",{cx:0,cy:20,r:4.2,fill:INK},g); }},
+  {name:"Kurve links", sym:false, draw:function(s){ var g=warnTri(s);
+    el("path",{d:"M 6 28 V 15 Q 6 4 -4 4",fill:"none",stroke:INK,"stroke-width":"6.5"},g);
+    el("polygon",{points:"-16,4 -4,-5.5 -4,13.5",fill:INK,stroke:INK,"stroke-width":"1","stroke-linejoin":"round"},g); }},
+  {name:"Vorfahrt gewähren", sym:true, draw:function(s){ warnTri(s,true); }},
+  {name:"Doppelkurve", sym:false, draw:function(s){ var g=warnTri(s);
+    el("path",{d:"M -5 28 V 19 C -5 11 5 10 5 2",fill:"none",stroke:INK,"stroke-width":"6.5"},g);
+    el("polygon",{points:"5,-11 -3.5,2 13.5,2",fill:INK,stroke:INK,"stroke-width":"1","stroke-linejoin":"round"},g); }},
+  {name:"Vorfahrtstraße", sym:true, draw:function(s){
+    el("polygon",{points:"0,-48 48,0 0,48 -48,0",fill:"#fff",stroke:RIM,"stroke-width":"1.5","stroke-linejoin":"round"},s);
+    el("polygon",{points:"0,-42 42,0 0,42 -42,0",fill:"none",stroke:INK,"stroke-width":"1.6","stroke-linejoin":"round"},s);
+    el("polygon",{points:"0,-31 31,0 0,31 -31,0",fill:"#f6c400",stroke:"#f6c400","stroke-width":"2","stroke-linejoin":"round"},s); }},
+  {name:"Verbot der Einfahrt", sym:true, draw:function(s){ roundSign(s,RED); el("rect",{x:-30,y:-7.5,width:60,height:15,fill:"#fff"},s); }},
+  {name:"Steigung", sym:false, draw:function(s){ var g=warnTri(s);
+    el("polygon",{points:"-25,27 23,27 23,9.5",fill:INK,stroke:INK,"stroke-width":"1.5","stroke-linejoin":"round"},g);
+    var t=el("text",{x:-7,y:13,"font-size":"11.5","font-weight":"800",fill:INK,"text-anchor":"middle"},g); t.textContent="10%"; }},
+  {name:"Rechts vorbei", sym:true, draw:function(s){ roundSign(s,BLUE);
+    var g=el("g",{transform:"rotate(45)"},s);
+    el("polygon",{points:"-25,-5.5 5,-5.5 5,-15.5 26,0 5,15.5 5,5.5 -25,5.5",fill:"#fff",stroke:"#fff","stroke-width":"1.5","stroke-linejoin":"round"},g); }}
+];
+function st4(){
+  var s=S.s4, w=$("work");
+  w.innerHTML='<div class="card gcard"><div class="gtitle"><span>Verkehrsschilder <span class="drag-hint">– entscheide bei jedem Schild</span></span></div><div class="grid4" id="g4"></div></div>';
+  var g=$("g4");
+  SIGNS.forEach(function(sg,k){
+    var tile=document.createElement("div");
+    var all=SIGNS.every(function(z,i){ return s.ans[i]===z.sym; });
+    var st=!s.checked?"":(all?" good":((s.tries>=2&&s.ans[k]!==null&&s.ans[k]!==sg.sym)?" bad":""));
+    tile.className="tile"+st;
+    var svg=el("svg",{class:"g",viewBox:"-55 -52 110 104",role:"img","aria-label":"Verkehrsschild"},tile);
+    sg.draw(svg);
+    var seg=document.createElement("div"); seg.className="seg";
+    seg.innerHTML='<button type="button" data-k="'+k+'" data-v="1" aria-pressed="'+(s.ans[k]===true)+'">symmetrisch</button><button type="button" data-k="'+k+'" data-v="0" aria-pressed="'+(s.ans[k]===false)+'">nicht symmetrisch</button>';
+    tile.appendChild(seg);
+    g.appendChild(tile);
+  });
+  g.querySelectorAll("[data-k]").forEach(function(b){ b.onclick=function(){ var k=+b.getAttribute("data-k"); s.ans[k]=b.getAttribute("data-v")==="1"; s.checked=false; st4(); }; });
+  panel4();
+}
+function panel4(){
+  var s=S.s4;
+  var h='<div class="card"><h2>Station 4: Verkehrsschilder</h2><p>Welche Schilder sind <b>achsensymmetrisch</b>, welche nicht? Achte auf das ganze Schild mit Rand und Bild.</p><p class="small">Stell dir vor, du faltest das Schild. Gibt es eine Faltlinie, bei der beide Hälften genau aufeinanderliegen?</p>';
+  h+='<div class="btnrow"><button class="btn" id="chk4">Prüfen</button></div>';
+  if(s.checked){
+    var open=s.ans.filter(function(a){ return a===null; }).length;
+    var wrong=SIGNS.filter(function(sg,k){ return s.ans[k]!==null&&s.ans[k]!==sg.sym; }).length;
+    if(open>0) h+='<div class="fb hint">Entscheide dich zuerst bei allen Schildern.</div>';
+    else if(wrong===0) h+='<div class="fb ok">Richtig. Fünf Schilder sind achsensymmetrisch. Beim Schild „Rechts vorbei“ verläuft die Symmetrieachse schräg, genau entlang des Pfeils.</div>';
+    else h+='<div class="fb hint">Noch nicht. Bei '+(wrong===1?"einem Schild":wrong+" Schildern")+(s.tries>=2?" (gelb umrandet)":"")+' stimmt es noch nicht. '+(s.tries>=2?"Eine Symmetrieachse muss nicht senkrecht verlaufen. Auch eine schräge Faltlinie zählt. Und Kurven, die sich wie ein S winden, passen beim Falten nicht aufeinander.":"Prüfe die gelb umrandeten Schilder noch einmal.")+'</div>';
+  }
+  h+='</div>';
+  var allGood=SIGNS.every(function(sg,k){ return s.ans[k]===sg.sym; });
+  if(s.checked&&allGood&&!TEACHER) finish(3);
+  h+=nextBtn(3);
+  $("panel").innerHTML=h;
+  $("chk4").onclick=function(){ s.checked=true; var ok=SIGNS.every(function(sg,k){ return s.ans[k]===sg.sym; }); if(!ok&&s.ans.indexOf(null)<0) s.tries++; st4(); };
+  bindNext();
+}
+
+/* =====================================================
+   Station 5: Eigenschaften
+   ===================================================== */
+var Q5=[
+  {q:"Blende die <b>Längen</b> ein und ziehe die Punkte. Was gilt für <span class=\"m\">AB</span> und <span class=\"m\">A'B'</span>?",
+   o:["A'B' ist immer länger als AB.","Sie sind immer gleich lang.","Sie sind nur gleich lang, wenn AB parallel zur Achse ist.","A'B' ist immer halb so lang."], ok:1,
+   hint:"Ziehe A und B an verschiedene Stellen und vergleiche jedes Mal die beiden Längen.",
+   good:"Richtig. Zueinander symmetrische <b>Strecken sind gleich lang</b>."},
+  {q:"Blende die <b>Winkel</b> ein. Was gilt für die Winkel bei <span class=\"m\">C</span> und bei <span class=\"m\">C'</span>?",
+   o:["Der Winkel bei C' ist immer größer.","Sie ergeben zusammen immer 180°.","Sie sind immer gleich groß.","Sie sind nur gleich groß, wenn das Dreieck gleichseitig ist."], ok:2,
+   hint:"Verändere das Dreieck und vergleiche die beiden Winkelgrößen.",
+   good:"Richtig. Zueinander symmetrische <b>Winkel sind gleich groß</b>."},
+  {q:"Blende <b>Geraden</b> ein. Die Gerade <span class=\"m\">AB</span> und ihre Bildgerade <span class=\"m\">A'B'</span>: Wo schneiden sie sich?",
+   o:["Immer im Punkt A.","Auf der Symmetrieachse, oder sie sind parallel zueinander.","Sie schneiden sich nie.","An irgendeiner Stelle, das ist jedes Mal anders."], ok:1,
+   hint:"Ziehe die Punkte so, dass sich die beiden Geraden schneiden. Wo liegt der Schnittpunkt im Vergleich zur roten Achse? Und was passiert, wenn AB parallel zur Achse liegt?",
+   good:"Richtig. Zueinander symmetrische Geraden schneiden sich <b>auf der Symmetrieachse</b> oder sind <b>parallel</b>."},
+  {q:"Ziehe <span class=\"m\">A</span> genau auf die Symmetrieachse. Was passiert?",
+   o:["A' verschwindet.","A' liegt dann besonders weit weg.","A und A' fallen zusammen.","A' springt auf die andere Seite von B."], ok:2,
+   hint:"Lass A ganz nah an die rote Linie heran. Wo ist dann A'?",
+   good:"Richtig. Punkte auf der Symmetrieachse sind gleichzeitig Urbild und Bildpunkt. Man nennt sie <b>Fixpunkte</b>."}
+];
+function st5(){
+  var s=S.s5;
+  if(!s.P) s.P={A:{x:2.2,y:5.8},B:{x:4.6,y:1.6},C:{x:1.2,y:2.4},S:{x:6.3,y:7.6},T:{x:5.9,y:0.4}};
+  var w=$("work");
+  w.innerHTML='<div class="card gcard"><div class="gtitle"><span>Dreieck an einer Achse gespiegelt <span class="drag-hint">– ziehe A, B, C und die grünen Achsenpunkte</span></span><span><button class="btn quiet sm" id="tLen" aria-pressed="'+s.showLen+'">Längen</button> <button class="btn quiet sm" id="tAng" aria-pressed="'+s.showAng+'">Winkel</button> <button class="btn quiet sm" id="tLin" aria-pressed="'+s.showLines+'">Geraden</button></span></div><div id="g5"></div></div>';
+  var U=50, W=12, H=8;
+  var svg=el("svg",{class:"g",viewBox:"0 0 "+(W*U)+" "+(H*U),role:"img","aria-label":"Dreieck ABC und sein Spiegelbild A'B'C'"},$("g5"));
+  svg.style.maxHeight="calc(100vh - 150px)";
+  var grid=el("g",{},svg);
+  for(var i=0;i<=W*2;i++) el("line",{x1:i*U/2,y1:0,x2:i*U/2,y2:H*U,stroke:"#eef1f5","stroke-width":"1"},grid);
+  for(var j=0;j<=H*2;j++) el("line",{x1:0,y1:j*U/2,x2:W*U,y2:j*U/2,stroke:"#eef1f5","stroke-width":"1"},grid);
+  var linesG=el("g",{},svg), axisL=el("line",{stroke:"var(--axis)","stroke-width":"2.2"},svg);
+  var triA=el("polygon",{fill:"var(--orig)","fill-opacity":".12",stroke:"var(--orig)","stroke-width":"2.2","stroke-linejoin":"round"},svg);
+  var triB=el("polygon",{fill:"var(--img)","fill-opacity":".12",stroke:"var(--img)","stroke-width":"2.2","stroke-linejoin":"round"},svg);
+  var deco=el("g",{},svg), pts=el("g",{},svg), hits=el("g",{},svg);
+  function X(p){ return {x:p.x*U,y:p.y*U}; }
+  function txt(g,x,y,t,col,cls,size,anchor){ var e=el("text",{x:x,y:y,fill:col,"font-size":size||17,class:(cls||"")+" lbl-halo","text-anchor":anchor||"middle","dominant-baseline":"middle"},g); e.textContent=t; return e; }
+  function angleAt(P,Q,R){ var a=Math.atan2(Q.y-P.y,Q.x-P.x), b=Math.atan2(R.y-P.y,R.x-P.x); var d=Math.abs(a-b); if(d>Math.PI) d=2*Math.PI-d; return d*180/Math.PI; }
+  function arc(g,P,Q,R,col){
+    var r=26, a=Math.atan2(Q.y-P.y,Q.x-P.x), b=Math.atan2(R.y-P.y,R.x-P.x), d=b-a; while(d>Math.PI) d-=2*Math.PI; while(d<-Math.PI) d+=2*Math.PI;
+    var x1=P.x+r*Math.cos(a), y1=P.y+r*Math.sin(a), x2=P.x+r*Math.cos(a+d), y2=P.y+r*Math.sin(a+d);
+    el("path",{d:"M "+P.x+" "+P.y+" L "+x1+" "+y1+" A "+r+" "+r+" 0 0 "+(d>0?1:0)+" "+x2+" "+y2+" Z",fill:col,"fill-opacity":".28",stroke:col,"stroke-width":"1.5"},g);
+    var m=a+d/2; txt(g,P.x+(r+22)*Math.cos(m),P.y+(r+22)*Math.sin(m),Math.round(angleAt(P,Q,R))+"°",col,"",15);
+  }
+  function clipLine(P,Q){ // Gerade durch P,Q auf das Bild begrenzen
+    var dx=Q.x-P.x, dy=Q.y-P.y, L=Math.hypot(dx,dy); if(L<1e-6) return null; dx/=L; dy/=L; var k=2000; return {x1:P.x-k*dx,y1:P.y-k*dy,x2:P.x+k*dx,y2:P.y+k*dy};
+  }
+  function draw(){
+    var P=s.P, Sx=X(P.S), Tx=X(P.T);
+    var c=clipLine(Sx,Tx); axisL.setAttribute("x1",c.x1); axisL.setAttribute("y1",c.y1); axisL.setAttribute("x2",c.x2); axisL.setAttribute("y2",c.y2);
+    var fixA=dist(foot(P.A,P.S,P.T),P.A)<0.02;
+    var A=X(P.A),B=X(P.B),C=X(P.C), A2=X(reflect(P.A,P.S,P.T)),B2=X(reflect(P.B,P.S,P.T)),C2=X(reflect(P.C,P.S,P.T));
+    triA.setAttribute("points",ptsStr([A,B,C])); triB.setAttribute("points",ptsStr([A2,B2,C2]));
+    linesG.innerHTML=""; deco.innerHTML=""; pts.innerHTML="";
+    if(s.showLines){
+      var l1=clipLine(A,B), l2=clipLine(A2,B2);
+      if(l1) el("line",{x1:l1.x1,y1:l1.y1,x2:l1.x2,y2:l1.y2,stroke:"var(--orig)","stroke-width":"1.4","stroke-dasharray":"6 4"},linesG);
+      if(l2) el("line",{x1:l2.x1,y1:l2.y1,x2:l2.x2,y2:l2.y2,stroke:"var(--img)","stroke-width":"1.4","stroke-dasharray":"6 4"},linesG);
+      // Schnittpunkt
+      var d1x=B.x-A.x,d1y=B.y-A.y,d2x=B2.x-A2.x,d2y=B2.y-A2.y, den=d1x*d2y-d1y*d2x;
+      if(Math.abs(den)>1e-3*Math.hypot(d1x,d1y)*Math.hypot(d2x,d2y)){ var t=((A2.x-A.x)*d2y-(A2.y-A.y)*d2x)/den; var Xp={x:A.x+t*d1x,y:A.y+t*d1y}; if(Xp.x>-20&&Xp.x<W*U+20&&Xp.y>-20&&Xp.y<H*U+20) el("circle",{cx:Xp.x,cy:Xp.y,r:6,fill:"none",stroke:"#111","stroke-width":"2.2"},linesG); }
+    }
+    if(s.showLen){
+      var lAB=dist(P.A,P.B), lA2B2=dist(reflect(P.A,P.S,P.T),reflect(P.B,P.S,P.T));
+      txt(deco,(A.x+B.x)/2,(A.y+B.y)/2-14,num(lAB)+" cm","var(--orig)","",15);
+      txt(deco,(A2.x+B2.x)/2,(A2.y+B2.y)/2-14,num(lA2B2)+" cm","var(--img)","",15);
+    }
+    if(s.showAng){ arc(deco,C,A,B,"var(--orig)"); arc(deco,C2,A2,B2,"var(--img)"); }
+    [[P.S,"#2b8a3e"],[P.T,"#2b8a3e"]].forEach(function(q){ el("circle",{cx:q[0].x*U,cy:q[0].y*U,r:8,fill:"#fff",stroke:"var(--axis)","stroke-width":"3"},pts); });
+    var lab=[["A",A,P.A],["B",B,P.B],["C",C,P.C]], lab2=[["A'",A2],["B'",B2],["C'",C2]];
+    lab.forEach(function(q){ el("circle",{cx:q[1].x,cy:q[1].y,r:7,fill:"var(--orig)"},pts); });
+    lab2.forEach(function(q,i){ if(i===0&&fixA) return; el("circle",{cx:q[1].x,cy:q[1].y,r:6,fill:"var(--img)"},pts); });
+    var cen={x:(A.x+B.x+C.x)/3,y:(A.y+B.y+C.y)/3}, cen2={x:(A2.x+B2.x+C2.x)/3,y:(A2.y+B2.y+C2.y)/3};
+    function out(p,c){ var dx=p.x-c.x,dy=p.y-c.y,L=Math.hypot(dx,dy)||1; return {x:p.x+dx/L*20,y:p.y+dy/L*20}; }
+    if(fixA){ var o=out(A,cen); txt(pts,o.x,o.y,"A = A'","#111","mt",19); txt(pts,o.x,o.y+20,"Fixpunkt","#111","",13); }
+    lab.forEach(function(q,i){ if(i===0&&fixA) return; var o=out(q[1],cen); txt(pts,o.x,o.y,q[0],"var(--orig)","mt",19); });
+    lab2.forEach(function(q,i){ if(i===0&&fixA) return; var o=out(q[1],cen2); txt(pts,o.x,o.y,q[0],"var(--img)","mt",19); });
+    buildHits();
+  }
+  function clampP(q){ return {x:Math.max(0.3,Math.min(W-0.3,q.x)),y:Math.max(0.3,Math.min(H-0.3,q.y))}; }
+  var hitEls={};
+  function buildHits(){
+    ["A","B","C","S","T"].forEach(function(k){
+      var p=s.P[k];
+      if(!hitEls[k]){
+        hitEls[k]=el("circle",{r:24,fill:"transparent"},hits);
+        draggable(svg,hitEls[k],function(Pt){
+          var q=clampP({x:Pt.x/U,y:Pt.y/U});
+          if(k==="S"||k==="T"){ var o=k==="S"?s.P.T:s.P.S; if(dist(q,o)<1) return; }
+          if(k==="A"){ var f=foot(q,s.P.S,s.P.T); if(dist(f,q)<0.18) q=f; }
+          if(k!=="S"&&k!=="T"){ var others=["A","B","C"].filter(function(z){ return z!==k; }); if(others.some(function(z){ return dist(s.P[z],q)<0.5; })) return; }
+          s.moved+=dist(s.P[k],q); s.P[k]=q; draw();
+          if(s.moved>3 && !$("mc0")) panel5();
+        });
+      }
+      hitEls[k].setAttribute("cx",p.x*U); hitEls[k].setAttribute("cy",p.y*U);
+    });
+  }
+  draw();
+  $("tLen").onclick=function(){ s.showLen=!s.showLen; this.setAttribute("aria-pressed",s.showLen); draw(); };
+  $("tAng").onclick=function(){ s.showAng=!s.showAng; this.setAttribute("aria-pressed",s.showAng); draw(); };
+  $("tLin").onclick=function(){ s.showLines=!s.showLines; this.setAttribute("aria-pressed",s.showLines); draw(); };
+  panel5();
+}
+function panel5(){
+  var s=S.s5, ready=TEACHER||s.moved>3;
+  var h='<div class="card"><h2>Station 5: Eigenschaften</h2><p>Das blaue Dreieck <span class="m">ABC</span> wird an der roten Achse gespiegelt. So entsteht das grüne Dreieck <span class="m">A\'B\'C\'</span>. <span class="m">A</span> heißt <b>Urbild</b>, <span class="m">A\'</span> heißt <b>Bildpunkt</b>.</p><p>Ziehe die Punkte und untersuche mit den Knöpfen oben, was sich beim Spiegeln ändert und was gleich bleibt.</p></div>';
+  if(!ready) h+='<div class="fb info">Ziehe zuerst ein paar Punkte und beobachte das grüne Dreieck.</div>';
+  else h+=mcBlock(Q5,s.mc);
+  if(allOk(s.mc)&&!TEACHER) finish(4);
+  h+=nextBtn(4);
+  $("panel").innerHTML=h;
+  bindMC(Q5,s.mc,panel5); bindNext();
+}
+
+/* =====================================================
+   Station 6: Zusammenfassung
+   ===================================================== */
+function st6(){
+  $("work").innerHTML='<div class="card merk fade"><div class="ttl">Das hast du entdeckt</div><ol>'+
+    '<li>Eine Figur ist <b>achsensymmetrisch</b>, wenn man sie so falten kann, dass beide Teile deckungsgleich sind. Die Faltlinie heißt <b>Symmetrieachse</b>.</li>'+
+    '<li>Die Verbindungsstrecke zweier symmetrischer Punkte wird von der Symmetrieachse <b>senkrecht halbiert</b>.</li>'+
+    '<li>Punkte auf der Symmetrieachse sind gleichzeitig Urbild und Bildpunkt. Man nennt sie <b>Fixpunkte</b>.</li>'+
+    '<li>Zueinander symmetrische <b>Strecken</b> sind gleich lang.</li>'+
+    '<li>Zueinander symmetrische <b>Winkel</b> sind gleich groß.</li>'+
+    '<li>Zueinander symmetrische <b>Geraden</b> schneiden sich auf der Symmetrieachse oder sind parallel.</li>'+
+    '</ol></div>';
+  $("panel").innerHTML='<div class="card"><h2>Geschafft!</h2><p>Du hast alle Stationen bearbeitet.</p><p>Im Heft halten wir jetzt fest, was du entdeckt hast.</p></div>';
+  finish(5);
+}
+
+/* ---------- Start ---------- */
+function reset(){ S=fresh(); if(TEACHER){ S.s1.dist=999; S.s5.moved=999; } render(); window.scrollTo({top:0}); }
+if(TEACHER) $("tmode").hidden=false;
+$("resetBtn").onclick=reset;
+reset();
+})();
+</script>
+</body>
+</html>

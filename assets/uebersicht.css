@@ -249,3 +249,43 @@ footer{margin-top:40px; text-align:center; color:var(--faint); font-size:.84rem}
 }
 
 @media (prefers-reduced-motion: reduce){ *{transition:none !important} }
+
+/* ---------- Klappbare Kapitel (details.kapitel) ----------
+   Das aktuelle Kapitel bekommt das Attribut "open". */
+.kap-tools{display:flex; justify-content:flex-end; margin:-14px 4px 14px}
+.toggle-all{
+  font:inherit; font-size:.86rem; font-weight:650; color:var(--soft);
+  background:var(--surface); border:1px solid var(--line); border-radius:999px;
+  min-height:36px; padding:0 14px; cursor:pointer;
+}
+@media (hover:hover){ .toggle-all:hover{color:var(--ink); background:var(--surface-2)} }
+details.kapitel{margin-bottom:14px}
+details.kapitel > summary{
+  list-style:none; cursor:pointer; display:flex; align-items:center; gap:12px;
+  min-height:52px; padding:8px 16px 8px 14px; border-radius:var(--radius);
+  background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
+  -webkit-tap-highlight-color:transparent; transition:background .15s;
+}
+details.kapitel > summary::-webkit-details-marker{display:none}
+@media (hover:hover){ details.kapitel > summary:hover{background:var(--surface-2)} }
+details.kapitel > summary h2{
+  display:flex; align-items:center; gap:10px; flex:1 1 auto; min-width:0;
+  margin:0; font-size:1.12rem; font-weight:750; letter-spacing:-.01em;
+}
+details.kapitel > summary h2::before{
+  content:""; width:10px; height:10px; border-radius:3px; flex:none;
+  background:linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+details.kapitel .count{flex:none; color:var(--faint); font-size:.85rem; font-weight:600}
+details.kapitel > summary::after{
+  content:""; flex:none; width:18px; height:18px; background:var(--soft);
+  -webkit-mask:var(--i-arrow) center/contain no-repeat; mask:var(--i-arrow) center/contain no-repeat;
+  transform:rotate(90deg); transition:transform .2s;
+}
+details.kapitel[open] > summary::after{transform:rotate(-90deg)}
+details.kapitel[open] > summary{
+  background:transparent; border-color:transparent; box-shadow:none; padding-left:4px; margin-bottom:6px;
+}
+details.kapitel[open]{margin-bottom:28px}
+details.kapitel > summary:focus-visible{outline:3px solid color-mix(in srgb, var(--accent) 55%, transparent); outline-offset:2px}
+@media (prefers-reduced-motion:reduce){ details.kapitel > summary::after{transition:none} }

@@ -24,9 +24,10 @@
   <span class="st">Übung</span>
   <span class="ex">Experiment</span>
 </div>
+<div class="kap-tools"><button type="button" class="toggle-all" id="toggleAll">Alle aufklappen</button></div>
 
-<section>
-  <h2>Integralrechnung</h2>
+<details class="kapitel">
+  <summary><h2>Integralrechnung</h2><span class="count">9 Themen</span></summary>
   <div class="rows">
 
     <div class="row">
@@ -95,10 +96,10 @@
     </div>
 
   </div>
-</section>
+</details>
 
-<section>
-  <h2>Normalverteilung</h2>
+<details class="kapitel">
+  <summary><h2>Normalverteilung</h2><span class="count">4 Themen</span></summary>
   <div class="rows">
 
     <div class="row">
@@ -130,10 +131,10 @@
     </div>
 
   </div>
-</section>
+</details>
 
-<section>
-  <h2>Geraden und Ebenen im Raum</h2>
+<details class="kapitel" open>
+  <summary><h2>Geraden und Ebenen im Raum</h2><span class="count">1 Thema</span></summary>
   <div class="rows">
 
     <div class="row">
@@ -144,8 +145,18 @@
     </div>
 
   </div>
-</section>
+</details>
 
 </main>
+<script>
+/* Alle Kapitel auf- bzw. zuklappen */
+(function(){
+  var b=document.getElementById("toggleAll"); if(!b) return;
+  var ks=document.querySelectorAll("details.kapitel");
+  function upd(){ var allOpen=[].every.call(ks,function(d){return d.open;}); b.textContent=allOpen?"Alle zuklappen":"Alle aufklappen"; return allOpen; }
+  b.onclick=function(){ var o=!upd(); ks.forEach(function(d){ d.open=o; }); upd(); };
+  ks.forEach(function(d){ d.addEventListener("toggle",upd); }); upd();
+})();
+</script>
 </body>
 </html>

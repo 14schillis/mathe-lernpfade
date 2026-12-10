@@ -24,9 +24,10 @@
   <span class="st">Übungshalle</span>
   <span class="ex">Excel</span>
 </div>
+<div class="kap-tools"><button type="button" class="toggle-all" id="toggleAll">Alle aufklappen</button></div>
 
-<section>
-  <h2>Exponentielles Wachstum und Logarithmus</h2>
+<details class="kapitel">
+  <summary><h2>Exponentielles Wachstum und Logarithmus</h2><span class="count">6 Themen</span></summary>
   <div class="rows">
 
     <div class="row">
@@ -78,10 +79,10 @@
     </div>
 
   </div>
-</section>
+</details>
 
-<section>
-  <h2>Zusammengesetzte Zufallsexperimente und stochastische Simulationen</h2>
+<details class="kapitel" open>
+  <summary><h2>Zusammengesetzte Zufallsexperimente und stochastische Simulationen</h2><span class="count">3 Themen</span></summary>
   <div class="rows">
 
     <div class="row">
@@ -109,10 +110,10 @@
     </div>
 
   </div>
-</section>
+</details>
 
-<section>
-  <h2>BMT 10 – Vorbereitung</h2>
+<details class="kapitel">
+  <summary><h2>BMT 10 – Vorbereitung</h2><span class="count">1 Thema</span></summary>
   <div class="rows">
 
     <div class="row">
@@ -123,8 +124,18 @@
     </div>
 
   </div>
-</section>
+</details>
 
 </main>
+<script>
+/* Alle Kapitel auf- bzw. zuklappen */
+(function(){
+  var b=document.getElementById("toggleAll"); if(!b) return;
+  var ks=document.querySelectorAll("details.kapitel");
+  function upd(){ var allOpen=[].every.call(ks,function(d){return d.open;}); b.textContent=allOpen?"Alle zuklappen":"Alle aufklappen"; return allOpen; }
+  b.onclick=function(){ var o=!upd(); ks.forEach(function(d){ d.open=o; }); upd(); };
+  ks.forEach(function(d){ d.addEventListener("toggle",upd); }); upd();
+})();
+</script>
 </body>
 </html>
