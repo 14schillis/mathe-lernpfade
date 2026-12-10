@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Konstruieren mit Zirkel und Lineal</title>
+<style>
+:root{--ac:#4f46e5;--ac2:#eceaff;--ink:#14172b;--mut:#6a7090;--ok:#0f9d6b;--okb:#e1f7ee;--no:#d9363e;--nob:#fdeced;--pos:#4f46e5;--neg:#ea7a14;--fc:#3730a3;--gc:#0d9488;--con:#8b91b8;--why:#ea7a14;--math:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,"Times New Roman",serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#d9dcec;font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);-webkit-user-select:none;user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+body{display:grid;place-items:center}
+#st{position:relative;width:min(100vw,177.78vh);height:min(56.25vw,100vh);container-type:size;background:linear-gradient(135deg,#f9faff,#eef0fb);display:grid;grid-template-rows:auto auto 1fr auto;gap:1.8cqh;padding:2.6cqh 3cqw;overflow:hidden}
+header{display:flex;align-items:center;gap:1.4cqw}
+.bd{width:4.4cqw;height:4.4cqw;border-radius:1.2cqw;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:2.2cqw;font-weight:700}
+h1{font-size:2.5cqw;font-weight:700;letter-spacing:-.02em;flex:1}
+.std{font-size:1.4cqw;font-weight:700;color:var(--ac);background:var(--ac2);border-radius:99px;padding:.5cqh 1.1cqw}
+.rt{display:flex;align-items:center;gap:1.2cqw;color:var(--mut);font-size:1.6cqw;font-weight:600}
+#pb{height:.6cqh;background:#dcdff3;border-radius:9px;overflow:hidden}
+#pf{display:block;height:100%;background:var(--ac);border-radius:9px;transition:width .5s}
+main{min-height:0;display:flex;flex-direction:column}
+.sc{flex:1;min-height:0;display:flex;flex-direction:column;gap:1.6cqh;animation:in .45s ease both}
+footer{display:flex;justify-content:space-between;align-items:center;gap:1.4cqw}
+.g{display:flex;gap:1.2cqw}
+.btn{font:inherit;font-size:1.7cqw;font-weight:600;min-height:7cqh;padding:0 2.4cqw;border:0;border-radius:1.4cqw;background:#fff;color:var(--ink);box-shadow:0 .2cqw .9cqw rgba(30,35,80,.12);cursor:pointer;transition:transform .15s,opacity .2s}
+.btn:active{transform:scale(.96)}
+.btn.p{background:var(--ac);color:#fff;min-width:24cqw}
+.btn.d{background:var(--ink);color:#fff}
+.btn:disabled{opacity:.35;pointer-events:none}
+.btn.ic{min-height:5cqh;padding:0 1.2cqw}
+.g .btn.ic{min-height:7cqh}
+m,.tx{font-family:var(--math)}
+m{white-space:nowrap;font-style:normal}
+m i{font-style:italic}
+sup,sub{font-size:.62em;line-height:0;font-style:normal;margin-left:.08em}
+sup{vertical-align:.7em}sub{vertical-align:-.3em}
+.q{font-size:2cqw;color:var(--mut);font-weight:500}
+.q m{font-size:1.15em}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:1.6fr 1fr;gap:1.8cqw}
+.gp{position:relative;background:#fff;border-radius:2cqw;box-shadow:0 .4cqw 2cqw rgba(40,45,110,.09);padding:1cqh 1cqw;min-width:0;min-height:0;display:flex;touch-action:none}
+.gp svg{width:100%;height:100%}
+.hint{position:absolute;left:1.6cqw;bottom:1.2cqh;font-size:1.15cqw;color:var(--mut);pointer-events:none}
+.pn{display:flex;flex-direction:column;gap:1cqh;justify-content:center;min-width:0}
+.cd{display:flex;align-items:center;gap:1.1cqw;background:#fff;border-radius:1.6cqw;padding:1.3cqh 1.4cqw;box-shadow:0 .3cqw 1.4cqw rgba(40,45,110,.09);border-left:.7cqw solid var(--ac)}
+.cd.fin{border-left-color:var(--ok);background:var(--okb)}.cd.bad{border-left-color:var(--no);background:var(--nob)}
+.cd.why{border-left-color:var(--why);background:#fff5ea}
+.nm{flex:none;width:3cqw;height:3cqw;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:1.6cqw}
+.cd.why .nm{background:var(--why)}
+.cp{display:block;font-size:1.25cqw;font-weight:600;color:var(--mut);margin-bottom:.3cqh}
+.cm{font-size:1.65cqw;line-height:1.38}
+.rule{background:#fff;border-left:.7cqw solid var(--ac);border-radius:1.6cqw;padding:1.2cqh 2cqw;box-shadow:0 .4cqw 2cqw rgba(40,45,110,.1);font-size:2.1cqw;text-align:center}
+.rv{transition:opacity .5s}
+.rv:not(.on){opacity:0;visibility:hidden;pointer-events:none}
+/* Zeichnung */
+.tx{font-size:38px;fill:var(--ink);text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:8px;stroke-linejoin:round}
+.tx.c{fill:var(--con)}.tx.r{fill:var(--fc)}.tx.w{fill:var(--why)}.tx.sm{font-size:28px}
+.ln-giv{stroke:var(--ink);stroke-width:4;fill:none;stroke-linecap:round}
+.ln-axis{stroke:#c0392b;stroke-width:4;stroke-dasharray:18 10;fill:none}
+.ln-con{stroke:var(--con);stroke-width:3;fill:none;stroke-linecap:round}
+.ln-res{stroke:var(--fc);stroke-width:5.5;fill:none;stroke-linecap:round}
+.ln-dash{stroke:var(--mut);stroke-width:3;stroke-dasharray:10 9;fill:none}
+.ln-why{stroke:var(--why);stroke-width:4;fill:rgba(234,122,20,.13);stroke-linejoin:round}
+.ln-ok{stroke:var(--ok);stroke-width:5;fill:none;stroke-linecap:round}
+.ln-tick{stroke:var(--why);stroke-width:4;stroke-linecap:round}
+.ra{fill:none;stroke:var(--fc);stroke-width:3}
+.pt-giv{fill:var(--ink);stroke:#fff;stroke-width:3}
+.pt-con{fill:var(--con);stroke:#fff;stroke-width:3}
+.pt-res{fill:var(--fc);stroke:#fff;stroke-width:3}
+.pt-ok{fill:var(--ok);stroke:#fff;stroke-width:3}
+.drag{fill:rgba(79,70,229,.08);stroke:rgba(79,70,229,.45);stroke-width:2.5;stroke-dasharray:6 6}
+.town{fill:#fff;stroke:var(--ink);stroke-width:4}
+.an{stroke-dasharray:1;stroke-dashoffset:1;animation:draw var(--du,.8s) ease-in-out forwards;animation-delay:var(--dl,0s)}
+.ap{opacity:0;animation:pop2 .35s ease forwards;animation-delay:var(--dl,0s)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop2{to{opacity:1}}
+.cmp line{stroke:#3d4266;stroke-width:5;stroke-linecap:round}
+.cmp circle{fill:#3d4266}
+/* Abschluss */
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4cqw;flex:1;min-height:0}
+.card{background:#fff;border-radius:2cqw;padding:1.6cqh 1.2cqw;box-shadow:0 .4cqw 2cqw rgba(40,45,110,.09);display:flex;flex-direction:column;gap:1cqh;align-items:center;text-align:center;justify-content:center;min-height:0}
+.card svg{width:100%;height:auto;display:block}
+.card .t1{font-size:1.8cqw;font-weight:700}
+.card .t2{font-size:1.4cqw;color:var(--mut)}
+@keyframes in{from{opacity:0;transform:translateX(2.4cqw)}}
+@keyframes pop{from{opacity:0;transform:translateY(1.4cqh)}}
+@media (prefers-reduced-motion:reduce){.an{animation:none;stroke-dashoffset:0}.ap{animation:none;opacity:1}.sc{animation:none}}
+#ov{position:absolute;inset:0;background:rgba(236,239,251,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:none;flex-direction:column;gap:2.4cqh;padding:3.6cqh 3.4cqw;z-index:5}
+#ov.on{display:flex;animation:pop .3s}
+.oh{display:flex;justify-content:space-between;align-items:center}
+.oh h2{font-size:3cqw}
+.tiles{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:1.2cqw}
+.tile{font:inherit;border:.25cqw solid transparent;background:#fff;border-radius:1.6cqw;padding:1.4cqh 1.2cqw;text-align:left;display:flex;flex-direction:column;gap:.6cqh;cursor:pointer;box-shadow:0 .3cqw 1.4cqw rgba(40,45,110,.09);color:var(--ink)}
+.tile b{color:var(--ac);font-size:1.8cqw}
+.tile span{font-size:1.5cqw;font-weight:700;line-height:1.2}
+.tile em{font-style:normal;font-size:1.3cqw;margin-top:auto;color:var(--mut)}
+.tile.cur{border-color:var(--ac)}
+</style>
+</head>
+<body>
+<div id="st">
+<header><div class="bd" id="bd">1</div><h1 id="ti"></h1><span class="std" id="sd"></span><div class="rt"><span id="pg"></span><button class="btn ic" onclick="fs()">⛶</button></div></header>
+<div id="pb"><i id="pf"></i></div>
+<main id="mn"></main>
+<footer>
+<div class="g"><button class="btn" id="bk" onclick="nav(-1)">‹ Zurück</button><button class="btn" onclick="ov(1)">▦ Übersicht</button></div>
+<div class="g"><button class="btn ic" onclick="bk1()" title="Schritt zurück">↶</button><button class="btn p" id="sb" onclick="nx()"></button><button class="btn" onclick="go(cur)">↺ Zurücksetzen</button></div>
+<div class="g"><button class="btn d" id="fw" onclick="nav(1)">Weiter ›</button></div>
+</footer>
+<div id="ov"></div>
+</div>
+<script>
+const g=id=>document.getElementById(id);
+/* ---------- Mini-Formelsatz (wie im Master, reduziert) ---------- */
+function M(s){let o='',i=0;
+while(i<s.length){const c=s[i];
+if(c=='^'||c=='_'){const tg=c=='^'?'sup':'sub';i++;let t=s[i];i++;o+=`<${tg}>${t}</${tg}>`}
+else if(/[a-z]/i.test(c)){o+='<i>'+c+'</i>';i++}
+else{o+=c=='-'?'−':c=="'"?'′':c;i++}}
+return o}
+const T=s=>s.replace(/\$([^$]+)\$/g,(_,x)=>'<m>'+M(x)+'</m>');
+/* Beschriftung im SVG: "M_1", "P'" */
+const SL=s=>{let o='';for(let i=0;i<s.length;i++){const c=s[i];
+if(c=='_'){i++;o+=`<tspan dy="9" font-size="68%" font-style="normal">${s[i]}</tspan><tspan dy="-9"></tspan>`;continue}
+o+=c=="'"?'<tspan font-style="normal" dx="3">′</tspan>':/[a-z]/i.test(c)?`<tspan font-style="italic">${c}</tspan>`:c}return o};
+
+/* ---------- Geometrie ---------- */
+const W=1000,H=600;
+const P2=(x,y)=>({x,y});
+const add=(a,b)=>P2(a.x+b.x,a.y+b.y), sub=(a,b)=>P2(a.x-b.x,a.y-b.y), mul=(a,k)=>P2(a.x*k,a.y*k);
+const len=a=>Math.hypot(a.x,a.y), dist=(a,b)=>len(sub(a,b)), unit=a=>{const l=len(a)||1;return P2(a.x/l,a.y/l)};
+const perp=a=>P2(-a.y,a.x), mid=(a,b)=>P2((a.x+b.x)/2,(a.y+b.y)/2);
+const ang=(c,p)=>Math.atan2(p.y-c.y,p.x-c.x)*180/Math.PI;
+const onC=(c,r,deg)=>P2(c.x+r*Math.cos(deg*Math.PI/180),c.y+r*Math.sin(deg*Math.PI/180));
+function foot(p,a,b){const d=sub(b,a),t=((p.x-a.x)*d.x+(p.y-a.y)*d.y)/(d.x*d.x+d.y*d.y);return add(a,mul(d,t))}
+function refl(p,a,b){const f=foot(p,a,b);return sub(mul(f,2),p)}
+function cc(m1,r1,m2,r2){const d=dist(m1,m2);if(d<1e-6||d>r1+r2||d<Math.abs(r1-r2))return[];
+const a=(r1*r1-r2*r2+d*d)/(2*d),h=Math.sqrt(Math.max(0,r1*r1-a*a)),u=unit(sub(m2,m1)),p=add(m1,mul(u,a)),n=perp(u);
+return[add(p,mul(n,h)),sub(p,mul(n,h))]}
+function cl(m,r,a,b){const f=foot(m,a,b),d=dist(m,f);if(d>r)return[];const h=Math.sqrt(r*r-d*d),u=unit(sub(b,a));return[sub(f,mul(u,h)),add(f,mul(u,h))]}
+function xLines(a,b,c,d){const r=sub(b,a),s=sub(d,c),den=r.x*s.y-r.y*s.x;if(Math.abs(den)<1e-9)return null;const t=((c.x-a.x)*s.y-(c.y-a.y)*s.x)/den;return add(a,mul(r,t))}
+/* Gerade durch a,b auf die Zeichenfläche begrenzen */
+function clip(a,b){const d=unit(sub(b,a));return[add(a,mul(d,-3000)),add(a,mul(d,3000))]}
+const far=(arr,p)=>arr.length<2?arr[0]:(dist(arr[0],p)>dist(arr[1],p)?arr[0]:arr[1]);
+const near=(arr,p)=>arr.length<2?arr[0]:(dist(arr[0],p)<dist(arr[1],p)?arr[0]:arr[1]);
+const side=(p,a,b)=>Math.sign((b.x-a.x)*(p.y-a.y)-(b.y-a.y)*(p.x-a.x));
+const cm=x=>(x/80).toFixed(1).replace('.',',');   // 80 Einheiten = 1 cm
+
+/* ---------- Zeichenelemente ----------
+   Jedes Element: {k, s (ab Schritt), x (bis vor Schritt), ...}
+   k: line (Gerade), seg, arc, circ, pt, lbl, poly, ra (rechter Winkel), tick, town, angle */
+const L=(a,b,c,s,x)=>({k:'line',a,b,c,s,x});
+const SG=(a,b,c,s,x)=>({k:'seg',a,b,c,s,x});
+const ARC=(m,r,around,s,spread,x)=>({k:'arc',m,r,around,s,spread:spread||26,x});
+const CIRC=(m,r,c,s,x)=>({k:'circ',m,r,c,s,x});
+const PT=(p,c,name,s,dx,dy,x)=>({k:'pt',p,c,name,s,dx,dy,x});
+const LB=(p,t,c,s,x)=>({k:'lbl',p,t,c,s,x});
+const PG=(ps,s,x)=>({k:'poly',ps,s,x});
+const RA=(v,d1,d2,s,x)=>({k:'ra',v,d1,d2,s,x});
+const TK=(a,b,n,s,x)=>({k:'tick',a,b,n,s,x});
+const ANG=(v,a,b,r,t,s,x)=>({k:'angle',v,a,b,r,t,s,x});
+
+/* ---------- Szenen ----------
+   pts: Startpunkte, drag: verschiebbare Punkte (mit optionaler Bindung),
+   cons(P): Liste der Zeichenelemente, side: Karten rechts (data-s) */
+const Cd=(s,h,nm,cls)=>`<div class="cd rv ${cls||''}" data-s="${s}">${nm?`<b class="nm">${nm}</b>`:''}<div><div class="cm">${T(h)}</div></div></div>`;
+const RULE=(s,h)=>`<div class="rule rv" data-s="${s}">${T(h)}</div>`;
+
+/* Hilfen für wiederkehrende Bausteine */
+function symAxis(A,B,R,sA,sB,sLine,opts){ // Symmetrieachse zu A und B: Kreise mit Radius R
+  const X=cc(A,R,B,R);if(X.length<2)return{els:[],X:[]};
+  const els=[ARC(A,R,X,sA),ARC(B,R,X,sB)];
+  if(sLine!=null)els.push(L(X[0],X[1],opts&&opts.c||'res',sLine));
+  return{els,X};
+}
+
+const S=[
+/* 1 Spiegelpunkt */
+{t:'Spiegelpunkt konstruieren',std:'Std. 3',e:'P → P′',q:'Gegeben sind die Symmetrieachse $a$ und ein Punkt $P$. Wie findet man den symmetrischen Punkt $P\'$ – nur mit Zirkel und Lineal?',
+ b:['Punkte M₁, M₂ wählen','Kreis k₁ um M₁ durch P','Kreis k₂ um M₂ durch P','Schnittpunkt P′','Warum funktioniert das?'],
+ pts:{M1:P2(470,120),M2:P2(560,470),P:P2(260,330)},drag:['M1','M2','P'],
+ cons(P){const r1=dist(P.M1,P.P),r2=dist(P.M2,P.P),Q=refl(P.P,P.M1,P.M2);
+  return[L(P.M1,P.M2,'axis',0),LB(add(P.M2,P2(30,70)),'a','axis',0),PT(P.P,'giv','P',0,-30,-28),
+   PT(P.M1,'con','M_1',1,36,-20),PT(P.M2,'con','M_2',1,38,10),
+   ARC(P.M1,r1,[P.P,Q],2,22),LB(onC(P.M1,r1,ang(P.M1,P.P)-30),'k_1','c',2),
+   ARC(P.M2,r2,[P.P,Q],3,22),LB(onC(P.M2,r2,ang(P.M2,P.P)+30),'k_2','c',3),
+   PT(Q,'res',"P'",4,32,-28),
+   PG([P.M1,P.P,P.M2,Q],5),SG(P.M1,P.P,'why',5),SG(P.M1,Q,'why',5),SG(P.M2,P.P,'why',5),SG(P.M2,Q,'why',5),
+   TK(P.M1,P.P,1,5),TK(P.M1,Q,1,5),TK(P.M2,P.P,2,5),TK(P.M2,Q,2,5),SG(P.P,Q,'dash',5)]},
+ side:Cd(1,'Wähle auf der Symmetrieachse $a$ zwei Punkte $M_1$ und $M_2$.','1')+Cd(2,'Zeichne einen Kreis $k_1$ um $M_1$ durch $P$.','2')+Cd(3,'Zeichne einen Kreis $k_2$ um $M_2$ durch $P$.','3')+Cd(4,'$P\'$ ist der zweite Schnittpunkt von $k_1$ und $k_2$.','4','fin')
+  +Cd(5,'Ein Kreis mit Mittelpunkt auf der Achse ist zu sich selbst symmetrisch. Liegt $P$ darauf, dann auch $P\'$.','?','why')},
+
+/* 2 Symmetrieachse */
+{t:'Symmetrieachse konstruieren',std:'Std. 3',e:'P, P′ → a',q:'Gegeben sind zwei symmetrische Punkte $P$ und $P\'$. Wo verläuft die Symmetrieachse?',
+ b:['Kreis k₁ um P','Kreis k₂ um P′ (gleicher Radius)','Schnittpunkte S₁, S₂','Symmetrieachse a','Warum funktioniert das?'],
+ pts:{P:P2(320,390),Q:P2(690,230)},drag:['P','Q'],
+ cons(P){const R=0.72*dist(P.P,P.Q),X=cc(P.P,R,P.Q,R);if(X.length<2)return[PT(P.P,'giv','P',0,-30,30),PT(P.Q,'giv',"P'",0,30,-30)];
+  const[S1,S2]=X;
+  return[PT(P.P,'giv','P',0,-32,30),PT(P.Q,'giv',"P'",0,34,-30),
+   ARC(P.P,R,X,1),LB(onC(P.P,R,ang(P.P,S1)+38),'k_1','c',1),ARC(P.Q,R,X,2),LB(onC(P.Q,R,ang(P.Q,S2)+38),'k_2','c',2),
+   PT(S1,'con','S_1',3,34,-14),PT(S2,'con','S_2',3,34,14),
+   L(S1,S2,'axis',4),LB(add(S2,mul(unit(sub(S2,S1)),70)),'a','axis',4),
+   PG([P.P,S1,P.Q,S2],5),TK(P.P,S1,1,5),TK(S1,P.Q,1,5),TK(P.Q,S2,1,5),TK(S2,P.P,1,5),SG(P.P,P.Q,'dash',5)]},
+ side:Cd(1,'Zeichne einen Kreis $k_1$ um $P$ mit genügend großem Radius.','1')+Cd(2,'Zeichne einen Kreis $k_2$ um $P\'$ mit dem gleichen Radius.','2')+Cd(4,'Die Symmetrieachse $a$ verläuft durch die Schnittpunkte von $k_1$ und $k_2$.','3','fin')
+  +Cd(5,'$S_1$ und $S_2$ sind von $P$ und $P\'$ gleich weit entfernt. Solche Punkte liegen auf der Symmetrieachse. $PS_1P\'S_2$ ist eine Raute.','?','why')},
+
+/* 3 Einstieg Streckenhalbierung */
+{t:'Wo ist die Mitte?',std:'Std. 4',e:'Einstieg',q:'Max, Clara und Rosalie wollen die Strecke $AB$ halbieren. Wer findet die Mitte am genauesten?',
+ b:['Max misst mit dem Lineal','Clara nimmt das Geodreieck','Rosalie nimmt den Zirkel','Vergleich'],
+ pts:{A:P2(220,380),B:P2(800,250)},drag:['A','B'],
+ cons(P){const Mi=mid(P.A,P.B),d=dist(P.A,P.B),u=unit(sub(P.B,P.A)),n=perp(u),els=[SG(P.A,P.B,'giv',0),PT(P.A,'giv','A',0,-30,30),PT(P.B,'giv','B',0,30,30)];
+  // Max: Lineal-Markierungen
+  for(let i=0;i<=Math.floor(d/80);i++){const q=add(P.A,mul(u,i*80));els.push(SG(add(q,mul(n,-12)),add(q,mul(n,12)),'con',1,3))}
+  els.push(LB(add(Mi,mul(n,-46)),cm(d/2)+' cm ?','c',1,3));
+  // Clara: Geodreieck schematisch
+  const g1=add(Mi,mul(u,-150)),g2=add(Mi,mul(u,150)),g3=add(Mi,mul(n,150));
+  els.push({k:'poly',ps:[g1,g2,g3],s:2,x:3,cls:'geo'},SG(Mi,add(Mi,mul(n,40)),'con',2,3));
+  const R=0.7*d,ax=symAxis(P.A,P.B,R,3,3,3);els.push(...ax.els);
+  els.push(PT(Mi,'ok','M',3,-34,-34));
+  return els},
+ side:Cd(1,'<b>Max</b> misst die Länge und teilt durch 2. Wie genau ist sein Lineal?','')+Cd(2,'<b>Clara</b> schiebt die Mittelmarke des Geodreiecks nach Augenmaß zur Mitte.','')+Cd(3,'<b>Rosalie:</b> „Wir kennen doch schon die Symmetrieachse!“ Die Achse zu $A$ und $B$ geht genau durch die Mitte.','','fin')
+  +RULE(4,'Mit Zirkel und Lineal wird die Mitte <b>exakt</b> – ganz ohne Messen.')},
+
+/* 4 Mittelsenkrechte */
+{t:'Mittelsenkrechte',std:'Std. 4',e:'m ⟂ AB',q:'Konstruiere die Mittelsenkrechte $m$ der Strecke $AB$.',
+ b:['Kreis um A','Kreis um B (gleicher Radius)','Mittelsenkrechte m','Mittelpunkt M','Warum funktioniert das?'],
+ pts:{A:P2(250,400),B:P2(740,260)},drag:['A','B'],
+ cons(P){const R=0.68*dist(P.A,P.B),X=cc(P.A,R,P.B,R),Mi=mid(P.A,P.B),u=unit(sub(P.B,P.A)),n=perp(u);
+  const els=[SG(P.A,P.B,'giv',0),PT(P.A,'giv','A',0,-30,30),PT(P.B,'giv','B',0,30,30)];
+  if(X.length<2)return els;
+  els.push(ARC(P.A,R,X,1),ARC(P.B,R,X,2),L(X[0],X[1],'res',3),LB(add(X[1],mul(unit(sub(X[1],X[0])),60)),'m','r',3),
+   PT(X[0],'con','',3),PT(X[1],'con','',3),PT(Mi,'ok','M',4,-34,40),RA(Mi,u,unit(sub(X[0],Mi)),4),TK(P.A,Mi,1,4),TK(Mi,P.B,1,4),
+   PG([P.A,X[0],P.B,X[1]],5));
+  return els},
+ side:Cd(1,'Zeichne einen Kreis um $A$ mit genügend großem Radius.','1')+Cd(2,'Zeichne einen Kreis um $B$ mit dem gleichen Radius.','2')+Cd(3,'Die Gerade durch die beiden Schnittpunkte ist die Mittelsenkrechte $m$.','3')+Cd(4,'$m$ schneidet $AB$ im Mittelpunkt $M$ – und zwar senkrecht.','4','fin')
+  +RULE(5,'Die Mittelsenkrechte von $AB$ ist die <b>Symmetrieachse</b> zu $A$ und $B$.')},
+
+/* 5 Lot fällen */
+{t:'Lot fällen',std:'Std. 4',e:'P liegt nicht auf g',q:'$P$ liegt <b>nicht</b> auf der Geraden $g$. Konstruiere das Lot $l$ von $P$ auf $g$.',
+ b:['Kreis k um P','Schnittpunkte A, B mit g','Symmetrieachse zu A und B','Lot l und Lotfußpunkt F','Warum funktioniert das?'],
+ pts:{G1:P2(120,430),G2:P2(880,370),P:P2(430,140)},drag:['G1','G2','P'],
+ cons(P){const F=foot(P.P,P.G1,P.G2),d=dist(P.P,F),r=Math.max(1.45*d,d+70),AB=cl(P.P,r,P.G1,P.G2);
+  const els=[L(P.G1,P.G2,'giv',0),LB(add(P.G2,P2(20,-36)),'g','',0),PT(P.P,'giv','P',0,-30,-28)];
+  if(AB.length<2||d<15)return els;const[A,B]=AB,R=0.8*dist(A,B),X=cc(A,R,B,R),Wp=far(X,P.P);
+  els.push(ARC(P.P,r,AB,1,18),LB(onC(P.P,r,ang(P.P,AB[0])-22),'k','c',1),PT(A,'con','A',2,-10,40),PT(B,'con','B',2,14,40),
+   ARC(A,R,[Wp],3,20),ARC(B,R,[Wp],3,20),PT(Wp,'con','',3),
+   L(P.P,F,'res',4),LB(add(Wp,mul(unit(sub(Wp,P.P)),50)),'l','r',4),PT(F,'ok','F',4,-34,40),RA(F,unit(sub(P.G2,P.G1)),unit(sub(P.P,F)),4),
+   PG([P.P,A,Wp,B],5),TK(P.P,A,1,5),TK(P.P,B,1,5));
+  return els},
+ side:Cd(1,'Zeichne einen Kreis $k$ um $P$ mit genügend großem Radius, sodass er $g$ in $A$ und $B$ schneidet.','1')+Cd(3,'Konstruiere die Symmetrieachse zu $A$ und $B$.','2')+Cd(4,'Sie ist das Lot $l$ zu $g$ durch $P$. Der Schnittpunkt $F$ heißt <b>Lotfußpunkt</b>.','3','fin')
+  +Cd(5,'$P$ ist von $A$ und $B$ gleich weit entfernt. Also liegt $P$ auf der Symmetrieachse zu $A$ und $B$.','?','why')},
+
+/* 6 Lot errichten */
+{t:'Lot errichten',std:'Std. 4',e:'P liegt auf g',q:'$P$ liegt <b>auf</b> der Geraden $g$. Konstruiere das Lot $l$ zu $g$ im Punkt $P$.',
+ b:['Kreis k um P','Schnittpunkte A, B mit g','Symmetrieachse zu A und B','Lot l','Warum funktioniert das?'],
+ pts:{G1:P2(110,400),G2:P2(890,330),P:P2(470,364)},drag:['G1','G2','P'],bind:{P:(p,P)=>foot(p,P.G1,P.G2)},
+ cons(P){const Pp=foot(P.P,P.G1,P.G2),r=150,AB=cl(Pp,r,P.G1,P.G2),[A,B]=AB,R=1.35*r,X=cc(A,R,B,R),Wp=X[0].y<X[1].y?X[0]:X[1],Wq=X[0].y<X[1].y?X[1]:X[0];
+  return[L(P.G1,P.G2,'giv',0),LB(add(P.G2,P2(20,-36)),'g','',0),PT(Pp,'giv','P',0,-26,40),
+   ARC(Pp,r,AB,1,16),LB(onC(Pp,r,ang(Pp,A)+28),'k','c',1),PT(A,'con','A',2,-8,40),PT(B,'con','B',2,10,40),
+   ARC(A,R,[Wp],3,18),ARC(B,R,[Wp],3,18),PT(Wp,'con','',3),
+   L(Wp,Pp,'res',4),LB(add(Wp,mul(unit(sub(Wp,Pp)),60)),'l','r',4),RA(Pp,unit(sub(P.G2,P.G1)),unit(sub(Wp,Pp)),4),
+   ARC(A,R,[Wq],5,18),ARC(B,R,[Wq],5,18),PG([A,Wp,B,Wq],5),TK(A,Pp,1,5),TK(Pp,B,1,5)]},
+ side:Cd(1,'Zeichne einen Kreis $k$ um $P$ mit beliebigem Radius. Er schneidet $g$ in $A$ und $B$.','1')+Cd(3,'Konstruiere die Symmetrieachse zu $A$ und $B$.','2')+Cd(4,'Sie ist das Lot $l$ zu $g$ im Punkt $P$.','3','fin')
+  +Cd(5,'$P$ ist der Mittelpunkt von $AB$. Das Lot ist also die Mittelsenkrechte von $AB$.','?','why')},
+
+/* 7 Winkelhalbierende */
+{t:'Winkelhalbierende',std:'Std. 5',e:'α halbieren',q:'Halbiere den Winkel $α$ mit Scheitel $S$ – nur mit Zirkel und Lineal.',
+ b:['Kreis um S','Schnittpunkte A, B','Kreise um A und B','Winkelhalbierende w','Warum funktioniert das?'],
+ pts:{S:P2(170,470),U:P2(880,440),V:P2(640,90)},drag:['S','U','V'],
+ cons(P){const r=Math.min(230,0.55*Math.min(dist(P.S,P.U),dist(P.S,P.V))),A=add(P.S,mul(unit(sub(P.U,P.S)),r)),B=add(P.S,mul(unit(sub(P.V,P.S)),r)),R=0.85*dist(A,B),X=cc(A,R,B,R);
+  const els=[SG(P.S,add(P.S,mul(unit(sub(P.U,P.S)),3000)),'giv',0),SG(P.S,add(P.S,mul(unit(sub(P.V,P.S)),3000)),'giv',0),PT(P.S,'giv','S',0,-30,24),ANG(P.S,P.U,P.V,70,'α',0,4)];
+  if(X.length<2)return els;const Wp=far(X,P.S);
+  els.push(ARC(P.S,r,[A,B],1,14),PT(A,'con','A',2,10,40),PT(B,'con','B',2,-34,-6),ARC(A,R,[Wp],3,18),ARC(B,R,[Wp],3,18),PT(Wp,'con','',3),
+   L(P.S,Wp,'res',4),LB(add(Wp,mul(unit(sub(Wp,P.S)),70)),'w','r',4),ANG(P.S,P.U,Wp,95,'α/2',4),ANG(P.S,Wp,P.V,70,'α/2',4),
+   PG([P.S,A,Wp,B],5),TK(P.S,A,1,5),TK(P.S,B,1,5),TK(A,Wp,2,5),TK(B,Wp,2,5));
+  return els},
+ side:Cd(1,'Zeichne einen Kreis um den Scheitel $S$. Er schneidet die Schenkel in $A$ und $B$.','1')+Cd(3,'Konstruiere die Symmetrieachse zu $A$ und $B$.','2')+Cd(4,'Sie ist die Winkelhalbierende $w$: Sie teilt $α$ in zwei gleich große Teile.','3','fin')
+  +Cd(5,'$SAWB$ ist ein Drachenviereck. Seine Symmetrieachse halbiert den Winkel bei $S$.','?','why')},
+
+/* 9 Parallele */
+{t:'Parallele durch einen Punkt',std:'Std. 5',e:'zweimal Lot',q:'Konstruiere die Parallele $h$ zu $g$ durch den Punkt $P$.',
+ b:['Lot l von P auf g fällen','Lot h zu l in P errichten','Warum ist h parallel zu g?'],
+ pts:{G1:P2(110,430),G2:P2(890,390),P:P2(520,170)},drag:['G1','G2','P'],
+ cons(P){const F=foot(P.P,P.G1,P.G2),d=dist(P.P,F);const els=[L(P.G1,P.G2,'giv',0),LB(add(P.G2,P2(20,-36)),'g','',0),PT(P.P,'giv','P',0,-30,-30)];
+  if(d<40)return els;const r=Math.max(1.35*d,d+60),AB=cl(P.P,r,P.G1,P.G2);if(AB.length<2)return els;
+  const R1=0.62*dist(AB[0],AB[1]),X1=cc(AB[0],R1,AB[1],R1),W1=far(X1,P.P);
+  els.push(ARC(P.P,r,AB,1,12),ARC(AB[0],R1,[W1],1,16),ARC(AB[1],R1,[W1],1,16),L(P.P,F,'res',1),LB(add(F,mul(unit(sub(F,P.P)),-d-60)),'l','r',1),RA(F,unit(sub(P.G2,P.G1)),unit(sub(P.P,F)),1));
+  const u=unit(sub(P.P,F)),r2=90,C1=add(P.P,mul(u,r2)),C2=add(P.P,mul(u,-r2)),R2=1.4*r2,X2=cc(C1,R2,C2,R2);
+  els.push(ARC(P.P,r2,[C1,C2],2,20),ARC(C1,R2,X2,2,14),ARC(C2,R2,X2,2,14),L(X2[0],X2[1],'ok',2),LB(add(X2[0],mul(unit(sub(X2[0],X2[1])),40)),'h','',2),RA(P.P,unit(sub(X2[0],X2[1])),mul(u,-1),2));
+  return els},
+ side:Cd(1,'Fälle das Lot $l$ von $P$ auf $g$.','1')+Cd(2,'Errichte in $P$ das Lot $h$ zu $l$.','2','fin')
+  +RULE(3,'$h ⊥ l$ und $g ⊥ l$: Zwei Lote zur selben Geraden sind <b>parallel</b>.')},
+
+/* 10 Tangente */
+{t:'Tangente an einen Kreis',std:'Std. 5',e:'t ⟂ MP',q:'Konstruiere die Tangente $t$ an den Kreis im Punkt $P$.',
+ b:['Gerade MP verlängern','Kreis um P','Schnittpunkte A, B','Symmetrieachse zu A und B','Tangente t'],
+ pts:{M:P2(360,320),P:P2(560,200)},drag:['M','P'],
+ cons(P){const R=dist(P.M,P.P),u=unit(sub(P.P,P.M)),r=Math.min(110,0.6*R),A=add(P.P,mul(u,-r)),B=add(P.P,mul(u,r)),R2=1.5*r,X=cc(A,R2,B,R2);
+  return[CIRC(P.M,R,'giv',0),PT(P.M,'giv','M',0,-30,28),PT(P.P,'giv','P',0,-14,-34),
+   L(P.M,P.P,'con',1),ARC(P.P,r,[A,B],2,18),PT(A,'con','A',3,-30,-14),PT(B,'con','B',3,30,24),
+   ARC(A,R2,X,4,14),ARC(B,R2,X,4,14),L(X[0],X[1],'res',5),LB(add(X[0],mul(unit(sub(X[0],X[1])),40)),'t','r',5),RA(P.P,unit(sub(X[0],X[1])),mul(u,-1),5)]},
+ side:Cd(1,'Eine Tangente berührt den Kreis in genau einem Punkt und steht <b>senkrecht</b> auf dem Radius $MP$.','')+Cd(2,'Verlängere $MP$ und zeichne einen Kreis um $P$. Er schneidet die Gerade in $A$ und $B$.','1')+Cd(4,'Konstruiere die Symmetrieachse zu $A$ und $B$.','2')+Cd(5,'Sie ist die Tangente $t$ – ein Lot zu $MP$ im Punkt $P$.','3','fin')},
+
+/* 11 Ortslinie */
+{t:'Gleich weit von A und B',std:'Std. 6',e:'Lageproblem',q:'Wo liegen <b>alle</b> Punkte, die von $A$ und $B$ gleich weit entfernt sind?',
+ b:['Punkte mit Abstand 2,5 cm','Punkte mit Abstand 3 cm','Punkte mit Abstand 4 cm','Punkte mit Abstand 5 cm','Was fällt auf?','Merksatz'],
+ pts:{A:P2(380,330),B:P2(640,280)},drag:['A','B'],
+ cons(P){const els=[PT(P.A,'giv','A',0,-30,30),PT(P.B,'giv','B',0,30,30)],rs=[200,240,320,400];
+  rs.forEach((r,i)=>{const X=cc(P.A,r,P.B,r);if(X.length<2)return;els.push(ARC(P.A,r,X,i+1,9),ARC(P.B,r,X,i+1,9),PT(X[0],'res','',i+1),PT(X[1],'res','',i+1));
+   if(i==0){els.push(SG(P.A,X[0],'dash',1,2),SG(P.B,X[0],'dash',1,2),LB(mid(P.A,X[0]),'2,5 cm','c sm',1,2),LB(mid(P.B,X[0]),'2,5 cm','c sm',1,2))}});
+  const Mi=mid(P.A,P.B),n=perp(unit(sub(P.B,P.A)));els.push(L(Mi,add(Mi,n),'res',5),SG(P.A,P.B,'dash',5),RA(Mi,unit(sub(P.B,P.A)),n,5));
+  return els},
+ side:Cd(1,'Kreise mit gleichem Radius um $A$ und $B$: Die Schnittpunkte sind von $A$ und $B$ gleich weit entfernt.','')+Cd(5,'Alle diese Punkte liegen auf <b>einer Geraden</b> – senkrecht zu $AB$ durch die Mitte.','')
+  +RULE(6,'Alle Punkte, die von $A$ und $B$ gleich weit entfernt sind, liegen auf der <b>Mittelsenkrechten</b> von $AB$.')},
+
+/* 12 Sendemast */
+{t:'Wo steht der Sendemast?',std:'Std. 6',e:'drei Orte',q:'Ein neuer Sendemast soll von Dorfen, Taufkirchen und Buchbach <b>gleich weit</b> entfernt sein.',
+ b:['Gleich weit von Dorfen und Taufkirchen','Gleich weit von Dorfen und Buchbach','Standort des Masts','Probe: Kreis um den Mast','Und die dritte Mittelsenkrechte?'],
+ pts:{D:P2(520,420),T:P2(260,170),B:P2(800,200)},drag:['D','T','B'],
+ cons(P){const ms=(A,B)=>{const Mi=mid(A,B);return[Mi,add(Mi,perp(unit(sub(B,A))))]};
+  const[m1a,m1b]=ms(P.D,P.T),[m2a,m2b]=ms(P.D,P.B),[m3a,m3b]=ms(P.T,P.B),U=xLines(m1a,m1b,m2a,m2b);
+  const els=[{k:'town',p:P.D,name:'Dorfen',s:0},{k:'town',p:P.T,name:'Taufkirchen',s:0},{k:'town',p:P.B,name:'Buchbach',s:0}];
+  const R1=0.7*dist(P.D,P.T),X1=cc(P.D,R1,P.T,R1),R2=0.7*dist(P.D,P.B),X2=cc(P.D,R2,P.B,R2);
+  els.push(SG(P.D,P.T,'dash',1),ARC(P.D,R1,X1,1,12),ARC(P.T,R1,X1,1,12),L(m1a,m1b,'res',1),
+   SG(P.D,P.B,'dash',2),ARC(P.D,R2,X2,2,12),ARC(P.B,R2,X2,2,12),L(m2a,m2b,'res',2));
+  if(U){els.push({k:'mast',p:U,s:3},CIRC(U,dist(U,P.D),'ok',4),SG(U,P.D,'why',4),SG(U,P.T,'why',4),SG(U,P.B,'why',4),TK(U,P.D,1,4),TK(U,P.T,1,4),TK(U,P.B,1,4),L(m3a,m3b,'con',5))}
+  return els},
+ side:Cd(1,'Gleich weit von Dorfen und Taufkirchen: auf der Mittelsenkrechten dieser beiden Orte.','1')+Cd(2,'Gleich weit von Dorfen und Buchbach: auf der zweiten Mittelsenkrechten.','2')+Cd(3,'Der Mast steht im <b>Schnittpunkt</b> – er liegt auf beiden Geraden.','3','fin')
+  +Cd(5,'Auch die dritte Mittelsenkrechte (Taufkirchen–Buchbach) geht durch diesen Punkt.','?','why')},
+
+/* 13 Abschluss */
+{t:'Immer dieselbe Idee',std:'Abschluss',e:'Überblick',q:'Was haben alle Grundkonstruktionen gemeinsam?',
+ b:['Gemeinsamkeit zeigen'],final:true}
+];
+
+/* ---------- Zeichnen ---------- */
+function svgOf(sc,P,step,animStep,mini){
+  const els=sc.cons(P).filter(e=>e.s<=step&&(e.x==null||step<e.x));
+  let o='',tc=0,last=0,lastArc=null;const anims=[];
+  const ARCT=1.3,LINT=.8;   // Dauer eines Zirkelbogens bzw. einer Linie in Sekunden
+  const dur={line:LINT,seg:LINT,circ:1.6};
+  const dl=e=>{if(e.s!==animStep)return'';const d=tc;last=d;const du=dur[e.k];if(du)tc+=du+.15;else tc+=.25;return` style="--dl:${d.toFixed(2)}s${du?';--du:'+du+'s':''}"`};
+  const lnCls={giv:'ln-giv',axis:'ln-axis',con:'ln-con',res:'ln-res',dash:'ln-dash',why:'ln-why',ok:'ln-ok'};
+  // Reihenfolge: Flächen, Linien, Bögen, Punkte, Beschriftungen
+  const rank={arc:0,poly:1,circ:2,line:3,seg:3,ra:4,tick:4,angle:4,town:5,mast:5,pt:6,lbl:7};
+  els.sort((a,b)=>(a.s-b.s)||(rank[a.k]-rank[b.k]));
+  for(const e of els){const an=e.s===animStep&&!mini;
+   if(e.k=='poly'){if(e.cls=='geo'){o+=`<polygon points="${e.ps.map(p=>p.x+','+p.y).join(' ')}" fill="rgba(13,148,136,.12)" stroke="#0d9488" stroke-width="3"${an?' class="ap"'+dl(e):''}/>`}
+     else{const st=an?';--dl:'+(last=tc,tc+=.3,last).toFixed(2)+'s':'';o+=`<polygon class="ln-why${an?' ap':''}" points="${e.ps.map(p=>p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ')}" style="stroke:none${st}"/>`}}
+   else if(e.k=='line'||e.k=='seg'){const[a,b]=e.k=='line'?clip(e.a,e.b):[e.a,e.b];
+     o+=`<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}" class="${lnCls[e.c]||'ln-giv'}${an?' an':''}"${an?' pathLength="1"'+dl(e):''}${e.c=='why'?' style="fill:none"':''}/>`}
+   else if(e.k=='circ'){o+=`<circle cx="${e.m.x}" cy="${e.m.y}" r="${e.r}" class="${lnCls[e.c]}${an?' an':''}"${an?' pathLength="1"'+dl(e):''}/>`}
+   else if(e.k=='arc'){for(const q of e.around){if(!q)continue;const a0=ang(e.m,q)-e.spread,a1=ang(e.m,q)+e.spread,p0=onC(e.m,e.r,a0),p1=onC(e.m,e.r,a1);
+      const d=` d="M${p0.x.toFixed(1)} ${p0.y.toFixed(1)}A${e.r.toFixed(1)} ${e.r.toFixed(1)} 0 0 1 ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}"`;
+      if(an){const q0=onC(e.m,e.r,a0);let trav=0;if(lastArc){const same=dist(lastArc.m,e.m)<1&&Math.abs(lastArc.r-e.r)<1;let dd=dist(lastArc.q1,q0);if(same){let d=a0-lastArc.a1;while(d>180)d-=360;while(d<-180)d+=360;dd=Math.abs(d)*Math.PI/180*e.r}trav=Math.min(1.1,Math.max(.35,dd/650))}
+        tc+=trav;const de=tc;tc+=ARCT;lastArc={m:e.m,r:e.r,a1,q1:onC(e.m,e.r,a1)};anims.push({m:e.m,r:e.r,a0,a1,de,du:ARCT,trav});o+=`<path${d} class="ln-con an" pathLength="1" style="--dl:${de.toFixed(2)}s;--du:${ARCT}s"/>`}
+      else o+=`<path${d} class="ln-con"/>`}}
+   else if(e.k=='ra'){const s=22,v=e.v,a=add(v,mul(e.d1,s)),c=add(v,mul(e.d2,s)),b=add(a,mul(e.d2,s));o+=`<path d="M${a.x} ${a.y}L${b.x} ${b.y}L${c.x} ${c.y}" class="ra${an?' ap':''}"${an?dl(e):''}/><circle cx="${(v.x+b.x)/2}" cy="${(v.y+b.y)/2}" r="3.5" fill="var(--fc)"${an?' class="ap"'+dl(e):''}/>`}
+   else if(e.k=='tick'){const m=mid(e.a,e.b),u=unit(sub(e.b,e.a)),n=perp(u);let t='';for(let i=0;i<e.n;i++){const c=add(m,mul(u,(i-(e.n-1)/2)*9));t+=`<path d="M${(c.x-n.x*13).toFixed(1)} ${(c.y-n.y*13).toFixed(1)}L${(c.x+n.x*13).toFixed(1)} ${(c.y+n.y*13).toFixed(1)}" class="ln-tick"/>`}o+=`<g${an?' class="ap"'+dl(e):''}>${t}</g>`}
+   else if(e.k=='angle'){const a0=ang(e.v,e.a),a1r=ang(e.v,e.b);let d=a1r-a0;while(d>180)d-=360;while(d<-180)d+=360;const p0=onC(e.v,e.r,a0),p1=onC(e.v,e.r,a0+d),lp=onC(e.v,e.r+34,a0+d/2),col=e.t=='α'?'var(--neg)':'var(--why)';
+     o+=`<g${an?' class="ap"'+dl(e):''}><path d="M${e.v.x} ${e.v.y}L${p0.x.toFixed(1)} ${p0.y.toFixed(1)}A${e.r} ${e.r} 0 0 ${d>0?1:0} ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}Z" fill="${col}" fill-opacity=".18" stroke="${col}" stroke-width="2.5"/><text x="${lp.x.toFixed(1)}" y="${lp.y.toFixed(1)}" class="tx" style="fill:${col};font-size:${e.t.length>1?26:32}px">${e.t}</text></g>`}
+   else if(e.k=='pt'){o+=`<circle cx="${e.p.x.toFixed(1)}" cy="${e.p.y.toFixed(1)}" r="${mini?12:9}" class="pt-${e.c}${an?' ap':''}"${an?dl(e):''}/>`;
+     if(e.name&&!mini)o+=`<text x="${(e.p.x+(e.dx||26)).toFixed(1)}" y="${(e.p.y+(e.dy||-26)).toFixed(1)}" class="tx${e.c=='con'?' c':e.c=='res'?' r':''}${an?' ap':''}"${an?' style="--dl:'+last.toFixed(2)+'s"':''}>${SL(e.name)}</text>`}
+   else if(e.k=='lbl'){if(!mini)o+=`<text x="${e.p.x.toFixed(1)}" y="${e.p.y.toFixed(1)}" class="tx ${e.c=='c'?'c':e.c=='r'?'r':e.c=='c sm'?'c sm':''}${an?' ap':''}" ${e.c=='axis'?'style="fill:#c0392b"':''}${an?dl(e):''}>${SL(e.t)}</text>`}
+   else if(e.k=='town'){o+=`<rect x="${e.p.x-14}" y="${e.p.y-14}" width="28" height="28" rx="6" class="town"/><text x="${e.p.x}" y="${e.p.y-40}" class="tx" style="font-size:30px;font-weight:600">${e.name}</text>`}
+   else if(e.k=='mast'){o+=`<g${an?' class="ap"'+dl(e):''}><path d="M${e.p.x} ${e.p.y-58}L${e.p.x-18} ${e.p.y}M${e.p.x} ${e.p.y-58}L${e.p.x+18} ${e.p.y}M${e.p.x-11} ${e.p.y-22}L${e.p.x+11} ${e.p.y-22}" stroke="var(--ok)" stroke-width="5" stroke-linecap="round" fill="none"/><circle cx="${e.p.x}" cy="${e.p.y}" r="9" class="pt-ok"/><text x="${e.p.x+70}" y="${e.p.y-40}" class="tx" style="fill:var(--ok);font-weight:700">Mast</text></g>`}
+  }
+  // Ziehpunkte
+  if(!mini)(sc.drag||[]).forEach(k=>{const p=sc.bind&&sc.bind[k]?sc.bind[k](P[k],P):P[k];o=`<circle cx="${p.x}" cy="${p.y}" r="30" class="drag"/>`+o});
+  return{html:o,anims};
+}
+
+/* Zirkel, der beim Zeichnen den Bögen folgt.
+   Innerhalb eines Bogens bleibt das Gelenk auf derselben Seite; zwischen zwei Bögen
+   gleitet der Zirkel weich zur nächsten Startlage (kein Springen). */
+let compTimer=null;
+const lerp=(a,b,t)=>P2(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);
+const ease=u=>u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+function runCompass(svg,anims){
+  if(compTimer)cancelAnimationFrame(compTimer);svg.querySelectorAll('.cmp').forEach(e=>e.remove());
+  if(!anims.length||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  // Seite des Gelenks je Bogen einmal festlegen (oben bzw. außen), Höhe je Bogen
+  anims.forEach(a=>{const q0=onC(a.m,a.r,a.a0),n=perp(unit(sub(q0,a.m)));a.sg=n.y<0?1:-1;a.h=Math.max(70,Math.min(160,a.r*0.5))});
+  const pose=(a,deg)=>{const q=onC(a.m,a.r,deg),n=mul(perp(unit(sub(q,a.m))),a.sg),H=add(mid(a.m,q),mul(n,a.h));return{N:a.m,Q:q,H}};
+  const startPose=a=>pose(a,a.a0),endPose=a=>pose(a,a.a1);
+  const gEl=document.createElementNS('http://www.w3.org/2000/svg','g');gEl.setAttribute('class','cmp');gEl.innerHTML='<line/><line/><circle r="9"/>';svg.appendChild(gEl);
+  const[l1,l2,hc]=gEl.children,t0=performance.now();
+  const lastA=anims[anims.length-1],total=lastA.de+lastA.du;
+  function set(p){l1.setAttribute('x1',p.N.x);l1.setAttribute('y1',p.N.y);l1.setAttribute('x2',p.H.x);l1.setAttribute('y2',p.H.y);
+    l2.setAttribute('x1',p.Q.x);l2.setAttribute('y1',p.Q.y);l2.setAttribute('x2',p.H.x);l2.setAttribute('y2',p.H.y);hc.setAttribute('cx',p.H.x);hc.setAttribute('cy',p.H.y)}
+  function at(s){
+    if(s<=anims[0].de)return startPose(anims[0]);
+    for(let i=0;i<anims.length;i++){const a=anims[i],nx=anims[i+1];
+      if(s<=a.de+a.du){const u=ease(Math.min(1,(s-a.de)/a.du));return pose(a,a.a0+(a.a1-a.a0)*u)}
+      if(nx&&s<nx.de){const ts=Math.max(a.de+a.du,nx.de-(nx.trav||.4)),u=ease(Math.max(0,Math.min(1,(s-ts)/(nx.de-ts))));
+        const e=endPose(a),b=startPose(nx);
+        if(dist(a.m,nx.m)<1&&Math.abs(a.r-nx.r)<1){ // gleicher Kreis: Bleistift läuft auf dem Kreis weiter
+          let d=nx.a0-a.a1;while(d>180)d-=360;while(d<-180)d+=360;const q=onC(a.m,a.r,a.a1+d*u);return{N:a.m,Q:q,H:lerp(e.H,b.H,u)}}
+        return{N:lerp(e.N,b.N,u),Q:lerp(e.Q,b.Q,u),H:lerp(e.H,b.H,u)}}}
+    return endPose(lastA)}
+  set(at(0));
+  function frame(t){const s=(t-t0)/1000;set(at(s));
+    if(s<total+.25)compTimer=requestAnimationFrame(frame);
+    else{gEl.style.transition='opacity .35s';gEl.style.opacity='0';setTimeout(()=>gEl.remove(),400)}}
+  compTimer=requestAnimationFrame(frame)}
+
+/* ---------- Abschlussfolie ---------- */
+function miniSvg(i,why){const sc=S[i],P=JSON.parse(JSON.stringify(sc.pts));const st=sc.b.length;const r=svgOf(sc,P,why?st:st-1,-1,true);
+  return`<svg viewBox="0 0 1000 600"><rect width="1000" height="600" fill="none"/>${r.html}</svg>`}
+function finalHTML(){const cs=[[1,'Symmetrieachse','Raute aus vier gleichen Radien'],[3,'Mittelsenkrechte','Symmetrieachse zu A und B'],[4,'Lot','Symmetrieachse zu A und B auf g'],[6,'Winkelhalbierende','Symmetrieachse zu A und B auf den Schenkeln']];
+  return`<div class="g4">${cs.map(([i,t,d])=>`<div class="card"><div class="mini0">${miniSvg(i,false)}</div><div class="t1">${t}</div><div class="t2 rv" data-s="1">${d}</div></div>`).join('')}</div>`+RULE(1,'Zwei Kreise mit <b>gleichem Radius</b>: Ihre Schnittpunkte liegen auf der <b>Symmetrieachse</b>.')}
+
+/* ---------- Steuerung ---------- */
+let cur=0,step=0,P={};
+function go(i){cur=i;step=0;const s=S[i];P=JSON.parse(JSON.stringify(s.pts||{}));
+  g('bd').textContent=i+1;g('ti').textContent=s.t;g('sd').textContent=s.std;g('pg').textContent=(i+1)+' / '+S.length;g('pf').style.width=(i+1)/S.length*100+'%';
+  if(s.final)g('mn').innerHTML='<div class="sc"><div class="q">'+T(s.q)+'</div>'+finalHTML()+'</div>';
+  else g('mn').innerHTML='<div class="sc"><div class="q">'+T(s.q)+'</div><div class="body"><div class="gp" id="gp"><svg id="cv" viewBox="0 0 1000 600"></svg><span class="hint">Die umkreisten Punkte lassen sich verschieben.</span></div><div class="pn">'+s.side+'</div></div></div>';
+  g('bk').disabled=!i;g('fw').disabled=i==S.length-1;upd(-1);if(!s.final)bindDrag()}
+function draw(animStep){const s=S[cur];if(s.final)return;const sv=g('cv');const r=svgOf(s,P,step,animStep);sv.innerHTML=r.html;runCompass(sv,r.anims)}
+function upd(animStep){const s=S[cur],m=g('mn');
+  m.querySelectorAll('[data-s]').forEach(e=>{const a=+e.dataset.s;e.classList.toggle('on',step>=a)});
+  if(s.final){m.querySelectorAll('.mini0').forEach((e,k)=>{const idx=[1,3,4,6][k];e.innerHTML=miniSvg(idx,step>=1)})}
+  else draw(animStep);
+  const d=step>=s.b.length;g('sb').textContent=d?'✓ Alles gezeigt':s.b[step];g('sb').disabled=d}
+function nx(){if(step<S[cur].b.length){step++;upd(step)}}
+function bk1(){if(step>0){step--;upd(-1)}}
+function nav(d){const n=cur+d;if(n>=0&&n<S.length)go(n)}
+function bindDrag(){const gp=g('gp'),sv=g('cv');let dragK=null;
+  const toSvg=ev=>{const pt=sv.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(sv.getScreenCTM().inverse())};
+  gp.addEventListener('pointerdown',ev=>{const s=S[cur],q=toSvg(ev);let best=null,bd=55;
+    (s.drag||[]).forEach(k=>{const p=s.bind&&s.bind[k]?s.bind[k](P[k],P):P[k],d=Math.hypot(p.x-q.x,p.y-q.y);if(d<bd){bd=d;best=k}});
+    if(!best)return;dragK=best;ev.preventDefault();try{gp.setPointerCapture(ev.pointerId)}catch(e){}});
+  gp.addEventListener('pointermove',ev=>{if(!dragK)return;const q=toSvg(ev);P[dragK]={x:Math.max(20,Math.min(980,q.x)),y:Math.max(20,Math.min(580,q.y))};
+    const s=S[cur];if(s.bind&&s.bind[dragK])P[dragK]=s.bind[dragK](P[dragK],P);
+    // ungültige Lagen verhindern (Punkte zu nah beieinander)
+    const ks=Object.keys(P);if(ks.some(k=>k!==dragK&&dist(P[k],P[dragK])<40))return;
+    draw(-1)});
+  const end=()=>{dragK=null};gp.addEventListener('pointerup',end);gp.addEventListener('pointercancel',end)}
+function ov(o){const e=g('ov');if(o){e.innerHTML='<div class="oh"><h2>Übersicht</h2><button class="btn" onclick="ov(0)">✕ Schließen</button></div><div class="tiles">'+S.map((s,i)=>`<button class="tile${i==cur?' cur':''}" onclick="ov(0);go(${i})"><b>${i+1}</b><span>${s.t}</span><em>${s.std} · ${s.e}</em></button>`).join('')+'</div>'}e.classList.toggle('on',!!o)}
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}}
+document.addEventListener('keydown',e=>{if(e.key=='ArrowRight')nav(1);else if(e.key=='ArrowLeft')nav(-1);else if(e.key==' '||e.key=='Enter'){e.preventDefault();nx()}else if(e.key=='Backspace'){e.preventDefault();bk1()}else if(e.key=='Escape')ov(0)});
+/* Direkteinstieg über #Nummer, z. B. …/#4 */
+const h0=parseInt((location.hash||'').slice(1),10);go(h0>=1&&h0<=S.length?h0-1:0);
+</script>
+</body>
+</html>
