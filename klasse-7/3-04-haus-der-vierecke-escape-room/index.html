@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121016">
+<title>Haus der Vierecke – Escape Room</title>
+<style>
+:root{
+  --bg:#f1f5f9; --card:#fff; --ink:#0f172a; --soft:#64748b; --line:#e2e8f0;
+  --blue:#2563eb; --blue-soft:#dbeafe; --blue-dark:#1e3a8a;
+  --g:#16a34a; --gs:#dcfce7; --gd:#166534;
+  --y:#d97706; --ys:#fef3c7; --yd:#92400e;
+  --r:#b91c1c; --rs:#fee2e2; --rd:#991b1b;
+  --vio:#6d28d9;
+  --ui:system-ui,"Segoe UI",Roboto,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mf:"Cambria Math","STIX Two Math","Latin Modern Math",Cambria,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 var(--ui);display:flex;flex-direction:column;
+  height:100vh;height:100dvh;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #93b4f5;outline-offset:2px}
+button:disabled{cursor:default}
+.mf{font-family:var(--mf);font-style:italic}
+
+/* Kopf */
+header{flex:0 0 auto;display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;
+  padding:calc(env(safe-area-inset-top) + 8px) clamp(10px,2vw,22px) 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand svg{width:40px;height:36px;flex:0 0 auto}
+h1{font-size:1.2rem;line-height:1.2;color:var(--blue-dark)}
+h1 small{display:block;font-size:.78rem;font-weight:500;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{min-height:44px;min-width:44px;padding:4px 12px;border-radius:999px;background:#fff;border:2px solid var(--line);font-weight:650;font-size:.92rem}
+.tab[aria-current="true"]{background:var(--blue);color:#fff;border-color:transparent}
+.tab:disabled{opacity:.5}
+.tab.pass{border-color:#86efac}
+.tab .lbl{display:none}
+.tab[aria-current="true"] .lbl{display:inline}
+.sp{flex:1 1 auto}
+.tmode{background:var(--ys);color:var(--yd);border-radius:8px;padding:2px 10px;font-size:.8rem;font-weight:700}
+.rst{min-height:44px;padding:4px 14px;border-radius:999px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:.9rem;color:var(--soft)}
+.rst.ask{border-color:var(--y);color:var(--yd);background:var(--ys)}
+
+/* Layout */
+main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+  gap:12px;padding:0 clamp(10px,2vw,22px) calc(env(safe-area-inset-bottom) + 10px);width:100%;max-width:1360px;margin:0 auto}
+main.one{grid-template-columns:minmax(0,1fr)}
+@media (orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:auto}}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px clamp(14px,2.2vw,24px) 16px;overflow:auto;min-height:0}
+.fig{display:flex;flex-direction:column;gap:6px;padding:10px 12px}
+.fig svg{flex:1;min-height:0;width:100%;touch-action:none}
+@media (orientation:portrait){.fig svg{height:46vh;flex:none}}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.tg{min-height:44px;padding:4px 14px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:600;font-size:.92rem}
+.tg[aria-pressed="true"]{border-color:var(--blue);background:var(--blue-soft);color:var(--blue-dark)}
+.note{font-size:.85rem;color:var(--soft)}
+.crumb{font-size:.82rem;font-weight:650;color:var(--soft);letter-spacing:.03em;text-transform:uppercase;margin-bottom:4px}
+h2{font-size:1.25rem;color:var(--blue-dark);line-height:1.25;margin-bottom:6px}
+p{margin:6px 0}
+.letter{background:#fffbeb;border:2px solid #fde68a;border-radius:12px;padding:8px 14px;font-family:Georgia,"Times New Roman",serif;font-size:1rem;margin:6px 0}
+.letter .sig{margin-top:0}
+.letter .sig{text-align:right;font-style:italic;margin-top:4px}
+.stl{display:flex;flex-direction:column;gap:5px;margin:6px 0}
+.st{display:flex;gap:10px;align-items:center;text-align:left;min-height:44px;padding:4px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;font-size:.98rem;line-height:1.3}
+.st .n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--blue-soft);color:var(--blue-dark);font-weight:800;display:flex;align-items:center;justify-content:center}
+.st.mark{border-color:var(--blue);background:#eff6ff}
+.st.mark .n{background:var(--blue);color:#fff}
+.st.sol{border-color:var(--g);background:var(--gs)}
+.st.sol .n{background:var(--g);color:#fff}
+.codebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.code{min-width:200px;min-height:50px;padding:6px 14px;border:2px solid var(--blue);border-radius:12px;background:#fff;font:700 1.6rem var(--mf);letter-spacing:.25em;display:flex;align-items:center}
+.code.ph{color:#94a3b8;font:600 1rem var(--ui);letter-spacing:0}
+.pad{display:grid;grid-template-columns:repeat(10,minmax(40px,52px));gap:5px;margin-top:6px}
+.k{min-height:46px;border-radius:10px;background:#fff;border:2px solid var(--line);font:700 1.3rem var(--mf)}
+.k.f{font:600 .95rem var(--ui)}
+.k.go{grid-column:span 2;background:var(--blue);color:#fff;border-color:transparent;font:650 1rem var(--ui)}
+.btn{min-height:46px;padding:6px 20px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:650}
+.btn.pri{background:var(--blue);color:#fff;border-color:transparent}
+.btn.gr{background:var(--g);color:#fff;border-color:transparent}
+.btn.big{min-height:56px;font-size:1.1rem;padding:8px 28px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.fb{margin-top:10px;padding:8px 14px;border-radius:10px;font-weight:600}
+.fb.ok{background:var(--gs);color:var(--gd)}
+.fb.bad{background:var(--rs);color:var(--rd)}
+.fb.warn{background:var(--ys);color:var(--yd)}
+.hint{margin-top:8px;padding:8px 14px;border-left:5px solid var(--y);background:#fffbeb;border-radius:0 10px 10px 0}
+.opened{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px;padding:10px 14px;background:var(--gs);border-radius:12px}
+.opened .c{font:700 1.4rem var(--mf);letter-spacing:.2em}
+ul.tl{margin:6px 0 0 20px}
+ul.tl li{margin:3px 0}
+details{margin-top:12px;border:2px solid var(--line);border-radius:12px;padding:8px 14px;background:#f8fafc}
+summary{cursor:pointer;font-weight:650;min-height:32px}
+/* Symmetrieraum */
+.sym{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px 12px;align-items:center;margin:8px 0}
+.sym .h{font-size:.82rem;color:var(--soft);font-weight:650;text-align:center}
+.sym svg{width:58px;height:40px}
+.stp{display:flex;align-items:center;gap:4px}
+.stp button{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:1.2rem}
+.stp b{min-width:26px;text-align:center;font:700 1.4rem var(--mf)}
+/* Haus */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{min-height:48px;padding:4px 12px 4px 6px;border-radius:12px;border:2px solid var(--line);background:#fff;font-weight:650;display:flex;align-items:center;gap:6px}
+.chip svg{width:44px;height:32px}
+.chip.sel{border-color:var(--blue);background:var(--blue-soft)}
+.chip:disabled{opacity:.35}
+.slot{cursor:pointer}
+/* Grafik */
+.gl{stroke:#eef2f7;stroke-width:1}
+.vtx{fill:var(--blue);stroke:#fff;stroke-width:3}
+.hd{fill:rgba(37,99,235,.08);stroke:rgba(37,99,235,.45);stroke-width:2;stroke-dasharray:5 5}
+.lab{font:italic 26px var(--mf);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:6px}
+.val{font:600 19px var(--ui);text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#fff;stroke-width:5px}
+
+/* ================= Schloss-Design ================= */
+:root{--stone:#1c1a22;--stone2:#2a2733;--stone3:#3a3546;--parch:#f3ead6;--parch2:#e9dcbf;--ink2:#2b2116;--brass:#c9a24a;--brass2:#8a6420;--blood:#7a1f1f;
+  --script:"Snell Roundhand","Bradley Hand","Segoe Script","Ink Free","Apple Chancery","Brush Script MT",cursive;--serif:Georgia,"Times New Roman",serif}
+body{background:radial-gradient(ellipse at 50% -10%,#3a3350 0%,#1c1a22 55%,#121016 100%);color:#e9dfc8}
+header{background:linear-gradient(#121016,rgba(18,16,22,.6));border-bottom:1px solid #3a3546}
+h1{color:#ead9ac;font-family:var(--serif);letter-spacing:.02em}
+h1 small{color:#a99f8a;font-family:var(--ui)}
+.tab{background:var(--stone2);border-color:#4a4458;color:#d9cfb8}
+.tab[aria-current="true"]{background:linear-gradient(#d9b45a,#a57c25);color:#1a1408;border-color:transparent}
+.tab.pass{border-color:#6f8f5e;color:#cfe3c2}
+.tab:disabled{opacity:.35}
+.rst{background:var(--stone2);border-color:#4a4458;color:#cfc4ab}
+.rst.ask{background:#4a2a12;border-color:var(--brass);color:#f2d589}
+.tmode{background:#4a3a12;color:#f2d589}
+.card{background:linear-gradient(180deg,#f7f0de,#efe4c8);border:3px solid #4a3b28;box-shadow:inset 0 0 40px rgba(120,90,40,.18),0 8px 24px rgba(0,0,0,.45);color:var(--ink2);position:relative}
+.card.fig{background:#fbf8f0}
+.crumb{color:#7a6a50;font-family:var(--serif);letter-spacing:.08em}
+h2{font-family:var(--serif);color:var(--blood)}
+.note{color:#7a6a50}
+.tg{background:#fffaf0;border-color:#cdbb95;color:#4a3b28}
+.tg[aria-pressed="true"]{background:#3a3546;border-color:#3a3546;color:#f2e6c4}
+.st{background:#fffdf6;border-color:#d8ccb0;color:var(--ink2)}
+.st .n{background:#3a3546;color:#f0e3c0;font-family:var(--serif)}
+.st.mark{border-color:#8a6420;background:#f6e7c4}
+.st{min-height:40px;padding:3px 12px}.stl{gap:4px}
+.card .letter{margin-top:4px}
+.st.mark .n{background:var(--brass2);color:#fff6dc}
+.code{background:#2a2420;border:3px solid #8a6d2f;color:#f2d589;box-shadow:inset 0 2px 8px rgba(0,0,0,.6)}
+.code.ph{color:#9c8a62}
+.k{background:linear-gradient(#45404f,#2c2934);border-color:#1b1820;color:#eadfc6;box-shadow:0 2px 0 #111}
+.k:active{transform:translateY(1px)}
+.btn{background:#fffaf0;border-color:#cdbb95;color:#4a3b28}
+.btn.pri{background:linear-gradient(#dcb85e,#9c7424);color:#1a1408;border-color:#6d5218;box-shadow:0 2px 0 #4d3a10}
+.btn.gr{background:linear-gradient(#7fa36a,#4e7040);color:#fff;border-color:#3b5530}
+.fb.bad{background:#f3d6cf;color:#6b1f1f;border-left:5px solid var(--blood)}
+.fb.ok{background:#dfe9d2;color:#2f4a22}
+.fb.warn{background:#f3e3b8;color:#6b4c10}
+.hint{background:#fbf1d6;border-left-color:var(--brass2);color:var(--ink2)}
+.opened{background:#2e3a2a;color:#dfecd2;border:2px solid #6f8f5e}
+.opened .note{color:#b9cfa9}
+details{background:rgba(255,250,235,.6);border-color:#cdbb95}
+.chip{background:#fffdf6;border-color:#d8ccb0;color:var(--ink2)}
+.chip.sel{background:#f6e7c4;border-color:#8a6420}
+.stp button{background:#fffdf6;border-color:#cdbb95;color:#4a3b28}
+.sym .h{color:#7a6a50}
+
+/* Briefe von Graf Quadratula */
+.letter{position:relative;margin:8px 6px 10px;padding:12px 20px 10px 20px;font-family:var(--script);font-size:1.12rem;line-height:1.38;color:#2e1d0e;
+  background:radial-gradient(circle at 18% 22%,rgba(150,105,40,.18) 0 9%,transparent 10%),radial-gradient(circle at 82% 70%,rgba(150,105,40,.14) 0 12%,transparent 13%),linear-gradient(170deg,#f2e2b6,#e3cb92);
+  border:none;border-radius:2px;transform:rotate(-.8deg);box-shadow:2px 4px 10px rgba(60,35,10,.35);
+  clip-path:polygon(0 3%,4% 0,12% 2%,22% 0,35% 1.5%,48% 0,60% 2%,73% .5%,86% 2%,100% 0,99% 20%,100% 42%,98.5% 63%,100% 85%,99% 100%,84% 98%,70% 100%,55% 98.5%,40% 100%,26% 98%,12% 100%,0 98%,1.2% 76%,0 52%,1.5% 30%)}
+.letter .an{display:block;font-size:1rem;opacity:.85;margin-bottom:2px}
+.letter .sig{text-align:right;font-style:normal;margin-top:2px;font-size:1.2rem;padding-right:46px}
+.letter .seal{position:absolute;right:12px;top:10px;width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#b33a3a,#6e1414);color:#f3d2c2;
+  display:flex;align-items:center;justify-content:center;font:700 1.25rem var(--serif);box-shadow:0 2px 4px rgba(0,0,0,.4);transform:rotate(12deg)}
+.letter .ltxt{padding-right:46px}
+.letter b{font-family:var(--serif);font-weight:700}
+/* Spinnweben */
+.web{position:absolute;width:90px;height:90px;pointer-events:none;opacity:.55}
+.web.tr{top:0;right:0}.web.tl{top:0;left:0;transform:scaleX(-1)}
+/* Szene */
+.scene svg{width:100%;height:100%}
+.card.scene{padding:0;overflow:hidden;background:linear-gradient(#0c0b16 0 45%,#141119 55% 100%);display:flex;align-items:center}
+.card.scene.day{background:linear-gradient(#6aa0d8 0 45%,#5d8350 55% 100%)}
+.bat{animation:batfly 14s linear infinite}
+.bat2{animation:batfly 19s linear infinite;animation-delay:-7s}
+.wing{transform-box:fill-box;transform-origin:center;animation:flap .35s ease-in-out infinite alternate}
+@keyframes batfly{0%{transform:translate(-80px,140px)}50%{transform:translate(330px,60px)}100%{transform:translate(700px,150px)}}
+@keyframes flap{to{transform:scaleY(.35)}}
+.flick{animation:flick 2.6s steps(1) infinite}
+@keyframes flick{0%,100%{opacity:1}43%{opacity:.35}46%{opacity:1}71%{opacity:.6}73%{opacity:1}}
+.fog{animation:fog 22s ease-in-out infinite alternate}
+.fog2{animation:fog 30s ease-in-out infinite alternate-reverse}
+@keyframes fog{from{transform:translateX(-40px)}to{transform:translateX(40px)}}
+.twk{animation:twk 3s ease-in-out infinite alternate}
+@keyframes twk{from{opacity:.25}to{opacity:1}}
+.sunup{animation:sunup 4s ease-out both}
+@keyframes sunup{from{transform:translateY(80px)}}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 40 36" aria-hidden="true"><path d="M6 34 V12 h4 v4 h4 v-4 h4 v4 h4 v-4 h4 v4 h4 v-4 h4 V34Z" fill="#3a3546" stroke="#c9a24a" stroke-width="1.5"/><path d="M17 34 v-8 a3 3 0 0 1 6 0 v8Z" fill="#1c1a22"/><rect x="11" y="20" width="3" height="5" rx="1.5" fill="#e7b74a"/><path d="M20 2 v8" stroke="#c9a24a" stroke-width="1.5"/><path d="M20 2 l7 2 l-7 2Z" fill="#7a1f1f"/></svg>
+    <h1>Schloss Quadratula<small>Escape Room · Haus der Vierecke</small></h1>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="Räume"></nav>
+  <span class="sp"></span>
+  <span class="tmode" id="tmode" hidden>Lehrermodus</span>
+  <button class="rst" id="rst" type="button">Neu starten</button>
+</header>
+<main id="main"></main>
+
+<script>
+(function(){
+"use strict";
+var TEACHER=/[?&]teacher=1(&|$)/.test(location.search);
+function $(s){return document.querySelector(s)}
+function num(x,d){return x.toFixed(d===undefined?1:d).replace(".",",")}
+
+/* ===== Geometrie ===== */
+function P(x,y){return {x:x,y:y}}
+function add(a,b){return P(a.x+b.x,a.y+b.y)}function sub(a,b){return P(a.x-b.x,a.y-b.y)}function mul(a,k){return P(a.x*k,a.y*k)}
+function len(a){return Math.hypot(a.x,a.y)}function dist(a,b){return len(sub(a,b))}
+function unit(a){var l=len(a)||1;return P(a.x/l,a.y/l)}function perp(a){return P(-a.y,a.x)}function mid(a,b){return P((a.x+b.x)/2,(a.y+b.y)/2)}
+function foot(p,a,b){var d=sub(b,a),t=((p.x-a.x)*d.x+(p.y-a.y)*d.y)/(d.x*d.x+d.y*d.y);return add(a,mul(d,t))}
+function refl(p,a,b){return sub(mul(foot(p,a,b),2),p)}
+function rotv(v,deg){var r=deg*Math.PI/180;return P(v.x*Math.cos(r)-v.y*Math.sin(r),v.x*Math.sin(r)+v.y*Math.cos(r))}
+function angAt(v,a,b){var u=sub(a,v),w=sub(b,v),c=(u.x*w.x+u.y*w.y)/(len(u)*len(w));return Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI}
+function xLines(a,b,c,d){var r=sub(b,a),s=sub(d,c),den=r.x*s.y-r.y*s.x;if(Math.abs(den)<1e-9)return null;var t=((c.x-a.x)*s.y-(c.y-a.y)*s.x)/den;return add(a,mul(r,t))}
+var CM=60; // 60 Einheiten = 1 cm
+
+/* ===== Vierecke: Ziehpunkte und Ecken ===== */
+var SHAPES={
+ quadrat:{h:{A:P(230,330),B:P(390,310)},v:function(h){var d=perp(sub(h.B,h.A));return[h.A,h.B,add(h.B,mul(d,-1)),add(h.A,mul(d,-1))]}},
+ rechteck:{h:{A:P(170,330),B:P(430,330),H:P(300,200)},
+   fix:function(h){var n=unit(perp(sub(h.B,h.A))),m=mid(h.A,h.B),t=(h.H.x-m.x)*n.x+(h.H.y-m.y)*n.y;if(Math.abs(t)<50)t=t<0?-50:50;var Lab=dist(h.A,h.B);if(Math.abs(Math.abs(t)-Lab)<16)return false;h.H=add(m,mul(n,t))},
+   v:function(h){var n=unit(perp(sub(h.B,h.A))),m=mid(h.A,h.B),t=(h.H.x-m.x)*n.x+(h.H.y-m.y)*n.y,o=mul(n,t);return[h.A,h.B,add(h.B,o),add(h.A,o)]}},
+ parallelogramm:{h:{A:P(150,340),B:P(390,340),D:P(230,190)},v:function(h){return[h.A,h.B,add(h.B,sub(h.D,h.A)),h.D]}},
+ raute:{h:{A:P(170,320),B:P(370,320),D:P(250,140)},
+   fix:function(h){var r=dist(h.A,h.B),u=unit(sub(h.D,h.A)),a=angAt(h.A,h.B,add(h.A,u));if(a<35||a>145||Math.abs(a-90)<6)return false;h.D=add(h.A,mul(u,r))},
+   v:function(h){var r=dist(h.A,h.B),D=add(h.A,mul(unit(sub(h.D,h.A)),r));return[h.A,h.B,add(h.B,sub(D,h.A)),D]}},
+ drachen:{h:{A:P(300,90),C:P(300,400),B:P(410,170)},
+   fix:function(h){var f=foot(h.B,h.A,h.C);if(dist(h.B,f)<40)return false;var t=dist(h.A,f),mm=dist(h.A,h.C)/2,full=dist(h.A,h.C);if(t>full-20||Math.abs(t-mm)<14)return false;var u=unit(sub(h.C,h.A)),s=((h.B.x-h.A.x)*u.x+(h.B.y-h.A.y)*u.y);if(s<20)return false},
+   v:function(h){return[h.A,h.B,h.C,refl(h.B,h.A,h.C)]}},
+ trapez:{h:{A:P(140,340),B:P(460,340),D:P(220,170)},
+   fix:function(h){var m=mid(h.A,h.B),n=perp(sub(h.B,h.A)),D2=refl(h.D,m,add(m,n));if(dist(h.D,D2)<40)return false;var mAB=dist(h.A,h.B),mDC=dist(h.D,D2);if(Math.abs(mAB-mDC)<30)return false;var f=foot(h.D,h.A,h.B);if(dist(h.D,f)<50)return false},
+   v:function(h){var m=mid(h.A,h.B),n=perp(sub(h.B,h.A)),C=refl(h.D,m,add(m,n));return[h.A,h.B,C,h.D]}}
+};
+
+/* ===== Räume ===== */
+var ROOMS=[
+ {name:"Quadrat",shape:"quadrat",
+  intro:"Herzlich willkommen im quadratischen Raum. Hier ist alles schön gleichmäßig. Oder doch nicht ganz?",
+  st:["Alle vier Seiten sind gleich lang.","Gegenüberliegende Seiten sind parallel.","Alle Winkel sind 90° groß.","Die Diagonalen sind gleich lang.","Die Diagonalen stehen senkrecht aufeinander.","Die Diagonalen halbieren sich.","Das Quadrat hat genau zwei Symmetrieachsen.","Das Quadrat hat kein Symmetriezentrum."],ok:[1,2,3,4,5,6]},
+ {name:"Rechteck",shape:"rechteck",
+  intro:"Das war nur Anfängerglück. Im rechteckigen Raum wird es schon schwerer.",
+  st:["Alle vier Seiten sind gleich lang.","Gegenüberliegende Seiten sind gleich lang.","Alle Winkel sind 90° groß.","Die Diagonalen sind gleich lang.","Die Diagonalen stehen senkrecht aufeinander.","Die Diagonalen halbieren sich.","Die Symmetrieachsen verlaufen durch die Ecken.","Das Rechteck ist punktsymmetrisch."],ok:[2,3,4,6,8]},
+ {name:"Parallelogramm",shape:"parallelogramm",
+  intro:"Kennst du dich auch mit schiefen Sachen aus? Willkommen im Parallelogramm!",
+  st:["Gegenüberliegende Seiten sind parallel.","Gegenüberliegende Seiten sind gleich lang.","Gegenüberliegende Winkel sind gleich groß.","Zwei benachbarte Winkel ergeben zusammen 180°.","Die Diagonalen sind gleich lang.","Die Diagonalen halbieren sich.","Das Parallelogramm hat mindestens eine Symmetrieachse.","Das Parallelogramm ist punktsymmetrisch."],ok:[1,2,3,4,6,8]},
+ {name:"Raute",shape:"raute",
+  intro:"Du kommst in Schwung. Zeit für etwas Kniffliges: die Raute.",
+  st:["Alle vier Seiten sind gleich lang.","Alle Winkel sind 90° groß.","Die Diagonalen stehen senkrecht aufeinander.","Die Diagonalen sind gleich lang.","Die Diagonalen halbieren die Innenwinkel.","Die Diagonalen sind Symmetrieachsen.","Die Raute ist punktsymmetrisch.","Jede Raute ist ein Quadrat."],ok:[1,3,5,6,7]},
+ {name:"Drachenviereck",shape:"drachen",
+  intro:"Zeit, dir Angst einzujagen: Ich lasse den Drachen frei!",
+  st:["Es gibt zwei Paare gleich langer benachbarter Seiten.","Gegenüberliegende Seiten sind parallel.","Die Diagonalen stehen senkrecht aufeinander.","Eine Diagonale ist Symmetrieachse.","Diese Symmetrieachse halbiert die andere Diagonale.","Das Drachenviereck ist punktsymmetrisch.","Zwei gegenüberliegende Winkel sind gleich groß.","Die Diagonalen sind gleich lang."],ok:[1,3,4,5,7]},
+ {name:"Trapez",shape:"trapez",
+  intro:"Den Drachen hast du besiegt. Aber das gleichschenklige Trapez weist dich in deine Schranken!",
+  st:["Zwei gegenüberliegende Seiten sind parallel.","Die beiden Schenkel sind gleich lang.","Die Diagonalen sind gleich lang.","Die Diagonalen stehen senkrecht aufeinander.","Es hat eine Symmetrieachse durch die Mittelpunkte der parallelen Seiten.","Das gleichschenklige Trapez ist punktsymmetrisch.","Die beiden Winkel an einer Grundseite sind gleich groß.","Alle vier Seiten sind gleich lang."],ok:[1,2,3,5,7]},
+ {name:"Symmetrie",kind:"sym",
+  intro:"Du kannst dich offenbar noch an alles erinnern. Jetzt erhöhe ich den Schwierigkeitsgrad: Hast du Achsen- und Punktsymmetrie wirklich verstanden?"},
+ {name:"Haus",kind:"house",
+  intro:"Die letzte Tür! Ordne alle Vierecke richtig in mein Haus der Vierecke ein. Nur dann kommst du in die Freiheit."}
+];
+ROOMS.forEach(function(r){if(r.ok)r.code=r.ok.join("")});
+var SYM=[["Quadrat","quadrat",4,1],["Rechteck","rechteck",2,1],["Parallelogramm","parallelogramm",0,1],["Raute","raute",2,1],["Drachenviereck","drachen",1,0],["Gleichschenkliges Trapez","trapez",1,0]];
+ROOMS[6].code=SYM.map(function(s){return ""+s[2]+s[3]}).join("");
+var HOUSE=[{k:"quadrat",n:"Quadrat",x:300,y:95},{k:"rechteck",n:"Rechteck",x:190,y:215},{k:"raute",n:"Raute",x:410,y:215},{k:"trapez",n:"Gleichschenkliges Trapez",x:110,y:345},{k:"parallelogramm",n:"Parallelogramm",x:300,y:345},{k:"drachen",n:"Drachenviereck",x:490,y:345}];
+var ENTRY="4"; // Code für die erste Tür
+var NR=ROOMS.length;
+
+/* Mini-Symbole */
+function icon(k){var m={quadrat:"14,6 38,6 38,30 14,30",rechteck:"6,9 46,9 46,27 6,27",parallelogramm:"4,28 34,28 46,8 16,8",raute:"26,3 44,18 26,33 8,18",drachen:"26,3 40,14 26,34 12,14",trapez:"4,30 48,30 38,8 14,8"};
+ return '<svg viewBox="0 0 52 36" aria-hidden="true"><polygon points="'+m[k]+'" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/></svg>'}
+
+
+/* ===== Schloss-Grafiken ===== */
+var WEB='<svg class="web tr" viewBox="0 0 90 90" aria-hidden="true"><g fill="none" stroke="#6b5c45" stroke-width="1"><path d="M90 0 L20 0M90 0 L40 30M90 0 L65 55M90 0 L90 72"/><path d="M68 0 Q72 10 80 13 Q86 16 90 22"/><path d="M48 0 Q55 20 70 26 Q82 32 90 44"/><path d="M30 0 Q40 30 60 42 Q76 52 90 62"/></g><path d="M70 47 v12" stroke="#6b5c45"/><circle cx="70" cy="61" r="3" fill="#3a2c1c"/></svg>';
+function letter(txt,greet){return '<div class="letter">'+(greet?'<span class="an">'+greet+'</span>':'')+'<div class="ltxt">'+txt+'</div><div class="sig">Graf Quadratula</div><span class="seal">Q</span></div>'}
+function batG(cls){return '<g class="'+cls+'"><g class="wing"><path d="M0 0 C-8 -8 -18 -6 -24 2 C-18 0 -14 2 -12 6 C-8 2 -4 2 0 6 C4 2 8 2 12 6 C14 2 18 0 24 2 C18 -6 8 -8 0 0Z" fill="#0b0a10"/></g></g>'}
+function castleScene(title,sub){
+  var stars='';[[40,40],[120,70],[200,30],[260,90],[420,40],[520,80],[560,30],[470,120],[90,130],[330,25]].forEach(function(p,i){stars+='<circle class="twk" style="animation-delay:'+(i*.37)+'s" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(i%3?1.4:2)+'" fill="#f3ead6"/>'});
+  return '<svg viewBox="0 0 600 440" role="img" aria-label="Verlassenes Schloss bei Nacht"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0b16"/><stop offset=".7" stop-color="#2b2445"/><stop offset="1" stop-color="#3d3157"/></linearGradient><radialGradient id="moon" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6d8"/><stop offset=".55" stop-color="#f3e3a8"/><stop offset=".56" stop-color="rgba(243,227,168,.25)"/><stop offset="1" stop-color="rgba(243,227,168,0)"/></radialGradient></defs>'
+  +'<rect width="600" height="440" fill="url(#sky)"/>'+stars+'<circle cx="470" cy="95" r="70" fill="url(#moon)"/><circle cx="455" cy="88" r="7" fill="#e6d38f" opacity=".6"/><circle cx="482" cy="104" r="5" fill="#e6d38f" opacity=".5"/>'
+  /* Hügel */+'<path d="M0 360 Q150 300 300 318 Q450 300 600 350 V440 H0Z" fill="#141119"/>'
+  /* Schloss */+'<g fill="#0d0b12"><rect x="190" y="190" width="220" height="140"/><rect x="160" y="140" width="52" height="190"/><rect x="388" y="150" width="52" height="180"/><rect x="270" y="120" width="60" height="90"/>'
+  +'<path d="M156 140 L186 92 L216 140Z M384 150 L414 104 L444 150Z M266 120 L300 70 L334 120Z"/>'
+  +'<path d="M190 190 h14v-12h14v12h14v-12h14v12h14v-12h14v12h14v-12h14v12h14v-12h14v12h14v-12h14v12h14v-12h14v12h12v8h-220Z"/></g>'
+  +'<line x1="300" y1="70" x2="300" y2="48" stroke="#0d0b12" stroke-width="3"/><path d="M300 48 l22 6 l-22 6Z" fill="#3a1414"/>'
+  /* Fenster */+'<rect x="178" y="178" width="14" height="24" rx="7" fill="#e7b74a" class="flick"/><rect x="406" y="200" width="14" height="22" rx="7" fill="#3a3326"/><rect x="290" y="150" width="20" height="30" rx="10" fill="#d99a3a" class="flick" style="animation-delay:-1.3s"/><rect x="230" y="230" width="12" height="20" rx="6" fill="#3a3326"/><rect x="358" y="230" width="12" height="20" rx="6" fill="#3a3326"/>'
+  /* Tor */+'<path d="M276 330 V286 a24 24 0 0 1 48 0 V330Z" fill="#2a1c12" stroke="#4a3520" stroke-width="3"/><circle cx="314" cy="310" r="3" fill="#c9a24a"/>'
+  /* Baum */+'<g stroke="#0b0a10" stroke-linecap="round" fill="none"><path d="M70 365 C72 320 66 290 78 250" stroke-width="9"/><path d="M76 280 C60 262 50 256 36 254M78 262 C92 240 106 236 120 226M75 300 C92 296 104 288 112 276M60 258 C56 246 48 240 44 230" stroke-width="4"/></g>'
+  /* Nebel */+'<g opacity=".35" fill="#b9b2cf"><ellipse class="fog" cx="160" cy="352" rx="200" ry="14"/><ellipse class="fog2" cx="460" cy="362" rx="230" ry="16"/></g>'
+  +batG("bat")+batG("bat2")
+  +(title?'<text x="300" y="402" text-anchor="middle" font-family="Georgia,serif" font-size="30" font-weight="700" fill="#ead9ac" letter-spacing="2">'+title+'</text>':'')
+  +(sub?'<text x="300" y="428" text-anchor="middle" font-family="Georgia,serif" font-size="15" fill="#a99f8a" font-style="italic">'+sub+'</text>':'')+'</svg>';
+}
+function dawnScene(){
+  return '<svg viewBox="0 0 600 440" role="img" aria-label="Sonnenaufgang vor dem Schloss"><defs><linearGradient id="dawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6aa0d8"/><stop offset=".6" stop-color="#f6c98a"/><stop offset="1" stop-color="#f9e2b0"/></linearGradient></defs><rect width="600" height="440" fill="url(#dawn)"/>'
+  +'<circle class="sunup" cx="420" cy="300" r="60" fill="#ffd56b"/>'
+  +'<g fill="#5b5270" opacity=".75"><rect x="60" y="230" width="90" height="80"/><rect x="48" y="200" width="26" height="110"/><rect x="138" y="206" width="26" height="104"/><path d="M46 200 L61 174 L76 200Z M136 206 L151 182 L166 206Z"/></g>'
+  +'<path d="M0 330 Q160 290 320 310 Q470 290 600 320 V440 H0Z" fill="#7fa36a"/><path d="M0 380 Q200 350 420 370 Q520 360 600 375 V440 H0Z" fill="#5d8350"/>'
+  +'<g fill="#3a2a1a"><circle cx="300" cy="352" r="9"/><path d="M291 362 h18 l4 30 h-26Z"/><path d="M292 368 l-18 -14M308 368 l18 -14" stroke="#3a2a1a" stroke-width="5" stroke-linecap="round"/></g>'
+  +'<path d="M170 120 q8 -6 16 0 q8 -6 16 0" fill="none" stroke="#3a3a4a" stroke-width="2.5"/><path d="M230 90 q6 -5 12 0 q6 -5 12 0" fill="none" stroke="#3a3a4a" stroke-width="2.5"/>'
+  +'<text x="300" y="60" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#4a2a12">Freiheit!</text></svg>';
+}
+
+/* ===== Zustand ===== */
+var S;
+function fresh(){
+  return {screen:"intro",room:0,open:TEACHER?NR:-1,door:ROOMS.map(function(){return false}),
+    intro:{code:"",fb:null,entryCode:"",entryFb:null},
+    r:ROOMS.map(function(r){return {h:JSON.parse(JSON.stringify(r.shape?SHAPES[r.shape].h:{})),mark:{},code:"",fb:null,tries:0,show:false,
+      tg:{d:false,l:false,w:false},sym:SYM.map(function(){return[0,0]}),place:{},selChip:null}})};
+}
+
+/* ===== Kopf ===== */
+function renderTabs(){
+  var h="";
+  ROOMS.forEach(function(r,i){
+    var can=TEACHER||i<=S.open,cur=S.screen==="room"&&S.room===i;
+    h+='<button type="button" class="tab'+(S.door[i]?" pass":"")+'" data-a="tab" data-i="'+i+'"'+(can?"":" disabled")+(cur?' aria-current="true"':"")+'>'+(i+1)+'<span class="lbl"> '+r.name+'</span>'+(S.door[i]?" ✓":"")+"</button>";
+  });
+  var fr=S.screen==="free";
+  h+='<button type="button" class="tab'+'" data-a="free"'+((TEACHER||S.door[NR-1])?"":" disabled")+(fr?' aria-current="true"':"")+'>🔓<span class="lbl"> Freiheit</span></button>';
+  $("#tabs").innerHTML=h;
+}
+
+/* ===== Zeichnung eines Vierecks ===== */
+function shapeSVG(ri){
+  var R=ROOMS[ri],st=S.r[ri],sh=SHAPES[R.shape],V=sh.v(st.h),L="ABCD",cen=P((V[0].x+V[1].x+V[2].x+V[3].x)/4,(V[0].y+V[1].y+V[2].y+V[3].y)/4),o="";
+  for(var gx=0;gx<=600;gx+=30)o+='<line class="gl" x1="'+gx+'" y1="0" x2="'+gx+'" y2="460"/>';
+  for(var gy=0;gy<=460;gy+=30)o+='<line class="gl" x1="0" y1="'+gy+'" x2="600" y2="'+gy+'"/>';
+  o+='<polygon points="'+V.map(function(p){return p.x.toFixed(1)+","+p.y.toFixed(1)}).join(" ")+'" fill="rgba(37,99,235,.12)" stroke="#1e3a8a" stroke-width="4" stroke-linejoin="round"/>';
+  if(st.tg.d){var X=xLines(V[0],V[2],V[1],V[3]);o+='<line x1="'+V[0].x+'" y1="'+V[0].y+'" x2="'+V[2].x+'" y2="'+V[2].y+'" stroke="#d97706" stroke-width="3" stroke-dasharray="10 7"/><line x1="'+V[1].x+'" y1="'+V[1].y+'" x2="'+V[3].x+'" y2="'+V[3].y+'" stroke="#d97706" stroke-width="3" stroke-dasharray="10 7"/>';
+    if(X)o+='<circle cx="'+X.x+'" cy="'+X.y+'" r="6" fill="#d97706"/>';
+    if(st.tg.l){var e1=add(V[0],mul(sub(V[2],V[0]),.27)),f1=add(V[1],mul(sub(V[3],V[1]),.27));o+='<text class="val" x="'+e1.x.toFixed(1)+'" y="'+(e1.y-16).toFixed(1)+'" fill="#92400e">e = '+num(dist(V[0],V[2])/CM)+' cm</text><text class="val" x="'+f1.x.toFixed(1)+'" y="'+(f1.y-16).toFixed(1)+'" fill="#92400e">f = '+num(dist(V[1],V[3])/CM)+' cm</text>'}
+    if(st.tg.w&&X){var a=angAt(X,V[0],V[1]);o+='<text class="val" x="'+(X.x+30)+'" y="'+(X.y-30)+'" fill="#92400e">'+Math.round(a)+'°</text>'}}
+  for(var i=0;i<4;i++){var a1=V[i],b1=V[(i+1)%4],m=mid(a1,b1),n=unit(sub(m,cen));
+    if(st.tg.l)o+='<text class="val" x="'+(m.x+n.x*30).toFixed(1)+'" y="'+(m.y+n.y*30).toFixed(1)+'" fill="#1e3a8a">'+num(dist(a1,b1)/CM)+' cm</text>';
+    var c=unit(sub(V[i],cen));
+    o+='<text class="lab" x="'+(V[i].x+c.x*30).toFixed(1)+'" y="'+(V[i].y+c.y*30).toFixed(1)+'">'+L[i]+'</text>';
+    if(st.tg.w){var ang=angAt(V[i],V[(i+3)%4],V[(i+1)%4]),u1=unit(sub(V[(i+3)%4],V[i])),u2=unit(sub(V[(i+1)%4],V[i])),bis=unit(add(u1,u2));
+      o+='<path d="M'+V[i].x+' '+V[i].y+'L'+(V[i].x+u1.x*30)+' '+(V[i].y+u1.y*30)+'A30 30 0 0 '+((u1.x*u2.y-u1.y*u2.x)>0?1:0)+' '+(V[i].x+u2.x*30)+' '+(V[i].y+u2.y*30)+'Z" fill="rgba(109,40,217,.15)" stroke="#6d28d9" stroke-width="2"/>';
+      o+='<text class="val" x="'+(V[i].x+bis.x*58).toFixed(1)+'" y="'+(V[i].y+bis.y*58).toFixed(1)+'" fill="#6d28d9">'+Math.round(ang)+'°</text>'}}
+  Object.keys(st.h).forEach(function(k){var p=st.h[k];if(k==="H"||(R.shape==="raute"&&k==="D")){var q=R.shape==="raute"?V[3]:mid(V[2],V[3]);p=q}
+    o+='<circle class="hd" cx="'+p.x+'" cy="'+p.y+'" r="24"/><circle class="vtx" cx="'+p.x+'" cy="'+p.y+'" r="9"/>'});
+  return o;
+}
+function figCard(ri){
+  var st=S.r[ri];
+  var h='<section class="card fig"><div class="tools"><button type="button" class="tg" data-a="tg" data-k="d" aria-pressed="'+st.tg.d+'">Diagonalen</button><button type="button" class="tg" data-a="tg" data-k="l" aria-pressed="'+st.tg.l+'">Längen</button><button type="button" class="tg" data-a="tg" data-k="w" aria-pressed="'+st.tg.w+'">Winkel</button><span class="note">Ziehe die blauen Punkte.</span></div>';
+  h+='<svg id="fsv" viewBox="0 0 600 460" role="img" aria-label="'+ROOMS[ri].name+'">'+shapeSVG(ri)+'</svg></section>';
+  return h;
+}
+function bindFig(ri){
+  var sv=$("#fsv");if(!sv)return;var st=S.r[ri],sh=SHAPES[ROOMS[ri].shape],dragK=null;
+  function pt(ev){var p=sv.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(sv.getScreenCTM().inverse())}
+  sv.addEventListener("pointerdown",function(ev){var q=pt(ev),V=sh.v(st.h),best=null,bd=40;
+    Object.keys(st.h).forEach(function(k){var p=st.h[k];if(k==="H")p=mid(V[2],V[3]);if(ROOMS[ri].shape==="raute"&&k==="D")p=V[3];var d=dist(p,q);if(d<bd){bd=d;best=k}});
+    if(!best)return;dragK=best;ev.preventDefault();try{sv.setPointerCapture(ev.pointerId)}catch(e){}});
+  sv.addEventListener("pointermove",function(ev){if(!dragK)return;var q=pt(ev);q=P(Math.max(30,Math.min(570,q.x)),Math.max(30,Math.min(430,q.y)));
+    var old=JSON.parse(JSON.stringify(st.h));st.h[dragK]=q;
+    var ok=true;if(sh.fix&&sh.fix(st.h)===false)ok=false;
+    var V=sh.v(st.h);if(V.some(function(p){return p.x<15||p.x>585||p.y<15||p.y>445}))ok=false;
+    for(var i=0;i<4;i++)for(var j=i+1;j<4;j++)if(dist(V[i],V[j])<45)ok=false;
+    if(!ok){st.h=old;return}
+    sv.innerHTML=shapeSVG(ri)});
+  function end(){dragK=null}sv.addEventListener("pointerup",end);sv.addEventListener("pointercancel",end);
+}
+
+/* ===== Codeeingabe ===== */
+function codeHTML(val,ph,pre){pre=pre||"";return '<div class="codebox"><div class="code'+(val?"":" ph")+'">'+(val||ph||"Code eingeben")+'</div><button type="button" class="k f" data-a="'+pre+'del" style="min-width:52px">⌫</button><button type="button" class="btn pri" data-a="'+pre+'open">'+(pre?"Einsteigen":"Tür öffnen")+'</button></div><div class="pad">'+[1,2,3,4,5,6,7,8,9,0].map(function(d){return '<button type="button" class="k" data-a="'+pre+'dig" data-d="'+d+'">'+d+'</button>'}).join("")+'</div>'}
+
+/* ===== Raumkarten ===== */
+function stmtCard(ri){
+  var R=ROOMS[ri],st=S.r[ri],open=S.door[ri];
+  var h='<section class="card"><div class="crumb">Raum '+(ri+1)+' · '+R.name+'</div>'+letter(R.intro)+WEB;
+  h+='<p><b>Welche Aussagen sind richtig?</b> Untersuche das Viereck. Antippen markiert eine Aussage.</p><div class="stl">';
+  R.st.forEach(function(t,i){var n=i+1,sol=(st.show||open)&&R.ok.indexOf(n)>=0;
+    h+='<button type="button" class="st'+(st.mark[n]?" mark":"")+(sol?" sol":"")+'" data-a="mark" data-n="'+n+'"><span class="n">'+n+'</span><span>'+t+'</span></button>'});
+  h+='</div>';
+  h+=doorPart(ri,'<b>Code</b> = Nummern der richtigen Aussagen, der Größe nach (z. B. 2, 5 und 8 richtig → 258).');
+  return h+'</section>';
+}
+function doorPart(ri,how){
+  var R=ROOMS[ri],st=S.r[ri],h='';
+  if(S.door[ri]){
+    var last=ri===NR-1;
+    return '<div class="opened"><div><b>Die Tür ist offen.</b> Schreibe den Code ins Heft: <span class="c">'+R.code+'</span><br><span class="note">'+(last?"Mit diesem Code kommst du an jedem iPad direkt in die Freiheit.":"Mit diesem Code kommst du an jedem iPad direkt in Raum "+(ri+2)+".")+'</span></div><button type="button" class="btn gr big" data-a="next">'+(last?"In die Freiheit":"Weiter in Raum "+(ri+2))+'</button></div>';
+  }
+  h+='<p style="margin-top:10px">'+how+'</p>'+codeHTML(st.code);
+  if(st.fb)h+='<div class="fb '+st.fb.k+'">'+st.fb.t+'</div>';
+  if(st.tries>=3&&R.kind!=="house")h+='<div class="hint"><b>Tipp:</b> '+(R.kind==="sym"?"Zeichne jedes Viereck ins Heft und falte bzw. drehe es in Gedanken. Ein Parallelogramm hat übrigens keine Symmetrieachse.":"Der Code hat "+R.code.length+" Ziffern. Blende Diagonalen, Längen und Winkel ein und ziehe die Ecken. Eine Aussage ist nur richtig, wenn sie <b>immer</b> gilt.")+'</div>';
+  if(TEACHER){h+='<div class="acts"><button type="button" class="btn" data-a="sol">'+(st.show?"Lösung ausblenden":"Lösung anzeigen")+'</button><button type="button" class="btn" data-a="tdoor">Tür direkt öffnen</button></div><p class="note">Lehrermodus: Code dieser Tür: <b>'+R.code+'</b></p>'}
+  return h;
+}
+function symCard(){
+  var ri=6,R=ROOMS[ri],st=S.r[ri],open=S.door[ri],show=st.show||open;
+  var h='<section class="card"><div class="crumb">Raum 7 · Symmetrie</div>'+letter(R.intro)+WEB;
+  h+='<p><b>Wie viele Symmetrieachsen und wie viele Symmetriezentren hat jedes Viereck?</b></p><div class="sym"><span></span><span></span><span class="h">Symmetrie&shy;achsen</span><span class="h">Symmetrie&shy;zentren</span>';
+  SYM.forEach(function(s,i){var v=show?[s[2],s[3]]:st.sym[i];
+    h+=icon(s[1])+'<span>'+s[0]+'</span>';
+    [0,1].forEach(function(j){h+='<span class="stp"><button type="button" data-a="sm" data-i="'+i+'" data-j="'+j+'"'+(show?" disabled":"")+'>−</button><b>'+v[j]+'</b><button type="button" data-a="sp" data-i="'+i+'" data-j="'+j+'"'+(show?" disabled":"")+'>+</button></span>'})});
+  h+='</div>';
+  if(open)h+=doorPart(ri,"");
+  else{
+    h+='<div class="acts"><button type="button" class="btn pri big" data-a="symchk">Tür öffnen</button></div>';
+    if(st.fb)h+='<div class="fb '+st.fb.k+'">'+st.fb.t+'</div>';
+    if(st.tries>=3)h+='<div class="hint"><b>Tipp:</b> Zeichne jedes Viereck ins Heft. Wie oft kannst du es falten, sodass die Hälften aufeinanderliegen? Sieht es nach einer halben Drehung wieder gleich aus?</div>';
+    if(TEACHER)h+='<div class="acts"><button type="button" class="btn" data-a="sol">'+(st.show?"Lösung ausblenden":"Lösung anzeigen")+'</button><button type="button" class="btn" data-a="tdoor">Tür direkt öffnen</button></div>';
+  }
+  return h+'</section>';
+}
+function houseSVG(st,solved,bare){
+  var o='<path d="M14 150 L300 18 L586 150 Z" fill="#e9d9b0" stroke="#6b4f2a" stroke-width="4" stroke-linejoin="round"/><rect x="14" y="150" width="572" height="270" fill="#f7efdc" stroke="#6b4f2a" stroke-width="4"/>';
+  if(solved){[[0,1],[0,2],[1,3],[1,4],[2,4],[2,5]].forEach(function(e){var a=HOUSE[e[0]],b=HOUSE[e[1]];o+='<line x1="'+a.x+'" y1="'+(a.y+34)+'" x2="'+b.x+'" y2="'+(b.y-34)+'" stroke="#8a6420" stroke-width="3" marker-end="url(#ar)"/>'})}
+  o='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8a6420"/></marker></defs>'+o;
+  if(bare)return o;
+  HOUSE.forEach(function(s,i){var pl=solved?s.k:st.place[i],wrong=st.fb&&st.fb.wrong&&st.fb.wrong.indexOf(i)>=0;
+    o+='<g class="slot" data-a="slot" data-i="'+i+'"><rect x="'+(s.x-86)+'" y="'+(s.y-34)+'" width="172" height="68" rx="12" fill="'+(pl?(solved?"#dcfce7":"#fff"):"#ffffff")+'" stroke="'+(wrong?"#d97706":pl?"#2563eb":"#94a3b8")+'" stroke-width="3" stroke-dasharray="'+(pl?"":"8 6")+'"/>';
+    if(pl){var nm=HOUSE.filter(function(x){return x.k===pl})[0].n;var lb=nm.length>14?"gl. Trapez":nm;o+='<g transform="translate('+(s.x-82)+' '+(s.y-18)+')">'+icon(pl).replace('<svg ','<svg width="46" height="36" ')+'</g><text x="'+(s.x+22)+'" y="'+(s.y+2)+'" text-anchor="middle" dominant-baseline="middle" font-size="'+(lb.length>12?15:17)+'" font-weight="700" fill="#1e3a8a">'+lb+'</text>'}
+    else o+='<text x="'+s.x+'" y="'+(s.y+2)+'" text-anchor="middle" dominant-baseline="middle" font-size="26" fill="#94a3b8">?</text>';
+    o+='</g>'});
+  return o;
+}
+function houseCards(){
+  var ri=7,R=ROOMS[ri],st=S.r[ri],open=S.door[ri],show=st.show||open;
+  var used={};Object.keys(st.place).forEach(function(i){used[st.place[i]]=1});
+  var h='<section class="card fig"><svg id="hsv" viewBox="0 0 600 440" role="img" aria-label="Haus der Vierecke">'+houseSVG(st,show)+'</svg></section>';
+  h+='<section class="card"><div class="crumb">Raum 8 · Haus der Vierecke</div>'+letter(R.intro)+WEB;
+  h+='<p><b>So geht’s:</b> Tippe ein Viereck an und dann den passenden Platz im Haus. Oben stehen die Vierecke mit den <b>meisten</b> Symmetrien. Jedes Viereck hat alle Symmetrien der Vierecke, die darunter mit ihm verbunden sind.</p>';
+  if(!show){h+='<div class="chips">'+HOUSE.map(function(s){return '<button type="button" class="chip'+(st.selChip===s.k?" sel":"")+'" data-a="chip" data-k="'+s.k+'"'+(used[s.k]?" disabled":"")+'>'+icon(s.k)+s.n+'</button>'}).join("")+'</div>';
+    h+='<div class="acts"><button type="button" class="btn pri big" data-a="housechk">Tür öffnen</button><button type="button" class="btn" data-a="houseclr">Alle zurücklegen</button></div>'}
+  if(st.fb)h+='<div class="fb '+st.fb.k+'">'+st.fb.t+'</div>';
+  if(open)h+='<div class="opened"><div><b>Das letzte Schloss springt auf!</b></div><button type="button" class="btn gr big" data-a="next">In die Freiheit</button></div>';
+  if(TEACHER&&!open)h+='<div class="acts"><button type="button" class="btn" data-a="sol">'+(st.show?"Lösung ausblenden":"Lösung anzeigen")+'</button><button type="button" class="btn" data-a="tdoor">Tür direkt öffnen</button></div>';
+  return h+'</section>';
+}
+function introCards(){
+  var st=S.intro,entryOpen=S.open>=0;
+  var h='<section class="card">'+WEB+'<div class="crumb">Schloss Quadratula · irgendwann um Mitternacht</div><h2>Du bist gefangen!</h2>';
+  h+='<p>Du wachst auf kaltem Steinboden auf. Es riecht nach Staub und altem Kerzenwachs. Neben dir liegt ein Brief:</p>';
+  h+=letter('Ich habe dich in mein <b>Haus der Vierecke</b> gesperrt! Um zu entkommen, musst du dich durch alle Räume meines Schlosses arbeiten. Nur mit dem richtigen Code öffnest du die Tür zum nächsten Raum. Schaffst du es bis zum Morgengrauen in die Freiheit?','Sei gegrüßt, Gefangene oder Gefangener,');
+  h+='<ul class="tl"><li>Jeder Raum hat ein Viereck: <b>Ecken ziehen</b>, Diagonalen, Längen, Winkel einblenden.</li><li>Die richtigen Aussagen ergeben den <b>Code</b> für die nächste Tür.</li><li>Jeden Code <b>ins Heft</b> schreiben, so kommst du an jedem iPad wieder hinein.</li></ul>';
+  if(!entryOpen){
+    h+='<p style="margin-top:10px"><b>Die erste Tür</b> ist mit einem rostigen Zahlenschloss gesichert. Darauf ist eingeritzt: <i>„Der Graf liebt rechte Winkel. Wie viele hat ein Quadrat?“</i></p>'+codeHTML(st.code,"Antwort eingeben");
+    if(st.fb)h+='<div class="fb '+st.fb.k+'">'+st.fb.t+'</div>';
+  }else h+='<div class="acts"><button type="button" class="btn pri big" data-a="goroom" data-i="0">Zu Raum 1</button></div>';
+  h+='<details id="entryDet"'+(st.det?' open':'')+'><summary>Schon weiter? Mit Code einsteigen</summary><p>Gib den letzten Türcode aus deinem Heft ein.</p>'+codeHTML(st.entryCode,"Code eingeben","e")+(st.entryFb?'<div class="fb '+st.entryFb.k+'">'+st.entryFb.t+'</div>':'')+'</details>';
+  if(TEACHER){h+='<details open><summary>Für Lehrkräfte</summary><p>Alle Räume sind frei wählbar, nichts ist vorausgefüllt. In jedem Raum gibt es „Lösung anzeigen“ und „Tür direkt öffnen“. Es wird nichts gespeichert.</p><ul class="tl"><li>Erste Tür: <b>4</b></li>';
+    ROOMS.forEach(function(r,i){h+='<li>Raum '+(i+1)+' '+r.name+': <b>'+(r.code||"Einordnen ins Haus")+'</b></li>'});h+='</ul><p>Richtwert: etwa 30 bis 40 Minuten. Danach Sicherung mit dem Lückentext-Hefteintrag „III.4 Vierecke“.</p></details>'}
+  h+='</section>';
+  h+='<section class="card fig scene">'+castleScene("Schloss Quadratula","8 Räume · 1 Ausgang · kein Zurück")+'</section>';
+  return h;
+}
+function freeCards(){
+  return '<section class="card"><div class="crumb">Freiheit · im Morgengrauen</div><h2>Geschafft!</h2><p>Das letzte Schloss springt mit einem Knarzen auf. Du trittst hinaus in die kühle Morgenluft, hinter dir versinkt das Schloss im Nebel. An der Außenseite der Tür steckt noch ein Brief:</p>'
+   +letter('Herzlichen Glückwunsch! Diesmal hast du es in die Freiheit geschafft. Aber fühle dich nicht zu sicher. Bald komme ich wieder, mit einem noch schwereren Rätsel!','Nun gut,')
+   .replace('Graf Quadratula</div>','Der immer noch sehr böse Graf Quadratula</div>')
+   +'<p><b>Jetzt im Heft:</b> Halte im Hefteintrag fest, welche Eigenschaften die Vierecke haben.</p></section><section class="card fig scene day">'+dawnScene()+'</section>';
+}
+
+/* ===== Rendern ===== */
+function render(){
+  renderTabs();
+  var m=$("#main"),h;
+  m.className="";
+  if(S.screen==="intro")h=introCards();
+  else if(S.screen==="free")h=freeCards();
+  else{var R=ROOMS[S.room];
+    if(R.kind==="sym"){m.className="one";h=symCard()}
+    else if(R.kind==="house")h=houseCards();
+    else h=figCard(S.room)+stmtCard(S.room)}
+  m.innerHTML=h;
+  if(S.screen==="room"&&ROOMS[S.room].shape)bindFig(S.room);
+  var dt=$("#entryDet");if(dt)dt.addEventListener("toggle",function(){S.intro.det=dt.open});
+}
+
+/* ===== Aktionen ===== */
+function openDoor(ri){S.door[ri]=true;S.open=Math.max(S.open,ri+1);S.r[ri].fb=null}
+function sorted(s){return s.split("").sort().join("")}
+document.addEventListener("click",function(ev){
+  var b=ev.target.closest("[data-a]");if(!b||b.disabled)return;
+  var a=b.getAttribute("data-a"),st=S.screen==="room"?S.r[S.room]:null,ri=S.room;
+  if(a==="tab"){S.screen="room";S.room=+b.getAttribute("data-i");render();return}
+  if(a==="free"){S.screen="free";render();return}
+  if(a==="goroom"){S.screen="room";S.room=+b.getAttribute("data-i");render();return}
+  if(a==="next"){if(ri>=NR-1)S.screen="free";else S.room=ri+1;render();return}
+  if(a==="tg"){var k=b.getAttribute("data-k");st.tg[k]=!st.tg[k];render();return}
+  if(a==="mark"){var n=+b.getAttribute("data-n");st.mark[n]=!st.mark[n];b.classList.toggle("mark",st.mark[n]);return}
+  if(S.screen==="intro"){var it=S.intro;
+    if(a==="dig"&&it.code.length<3){it.code+=b.getAttribute("data-d");it.fb=null}
+    if(a==="del")it.code=it.code.slice(0,-1);
+    if(a==="open"){if(it.code===ENTRY){S.open=0;S.screen="room";S.room=0;render();return}it.fb={k:"bad",t:"Das Schloss knirscht, aber es rührt sich nicht. Denk an die vier Ecken des Quadrats."}}
+    if(a==="edig"&&it.entryCode.length<12){it.entryCode+=b.getAttribute("data-d");it.entryFb=null}
+    if(a==="edel")it.entryCode=it.entryCode.slice(0,-1);
+    if(a==="eopen"){var hit=-1;ROOMS.forEach(function(r,i){if(r.code&&(r.code===it.entryCode||(i<6&&r.code.length===it.entryCode.length&&sorted(r.code)===sorted(it.entryCode))))hit=i});
+      if(hit<0){it.entryFb={k:"bad",t:"Diesen Code kenne ich nicht. Prüfe die Ziffern in deinem Heft."}}
+      else{for(var i=0;i<=hit;i++)S.door[i]=true;S.open=Math.max(S.open,hit+1);if(hit>=NR-2){S.screen="room";S.room=NR-1}else{S.screen="room";S.room=hit+1}render();return}}
+    render();return}
+  if(!st)return;
+  if(a==="dig"&&st.code.length<12){st.code+=b.getAttribute("data-d");st.fb=null}
+  if(a==="del"){st.code=st.code.slice(0,-1)}
+  if(a==="open"){var R=ROOMS[ri];
+    if(!st.code)st.fb={k:"warn",t:"Gib zuerst einen Code ein."};
+    else if(sorted(st.code)===sorted(R.code)&&st.code.length===R.code.length)openDoor(ri);
+    else{st.tries++;st.fb={k:"bad",t:"Die Tür bleibt verschlossen. Prüfe noch einmal jede Aussage: Gilt sie für <b>jedes</b> "+R.name+", egal wie du die Ecken ziehst?"}}}
+  if(a==="sol")st.show=!st.show;
+  if(a==="tdoor")openDoor(ri);
+  if(a==="sm"||a==="sp"){var i2=+b.getAttribute("data-i"),j=+b.getAttribute("data-j"),v=st.sym[i2][j]+(a==="sp"?1:-1);st.sym[i2][j]=Math.max(0,Math.min(4,v));st.fb=null}
+  if(a==="symchk"){var ok=SYM.every(function(s,i){return st.sym[i][0]===s[2]&&st.sym[i][1]===s[3]});
+    if(ok)openDoor(ri);else{st.tries++;var wr=SYM.filter(function(s,i){return st.sym[i][0]!==s[2]||st.sym[i][1]!==s[3]}).length;st.fb={k:"bad",t:"Die Tür bleibt zu. Bei "+(wr===1?"einem Viereck":wr+" Vierecken")+" stimmt es noch nicht."}}}
+  if(a==="chip"){var kk=b.getAttribute("data-k");st.selChip=st.selChip===kk?null:kk}
+  if(a==="slot"){var si=+b.getAttribute("data-i");if(st.place[si]){delete st.place[si]}else if(st.selChip){st.place[si]=st.selChip;st.selChip=null}st.fb=null}
+  if(a==="houseclr"){st.place={};st.selChip=null;st.fb=null}
+  if(a==="housechk"){if(Object.keys(st.place).length<HOUSE.length)st.fb={k:"warn",t:"Ordne zuerst alle sechs Vierecke ein."};
+    else{var wrong=[];HOUSE.forEach(function(s,i){if(st.place[i]!==s.k)wrong.push(i)});
+      if(!wrong.length)openDoor(ri);else{st.tries++;st.fb={k:"bad",t:"Die Tür bleibt zu. "+(wrong.length===1?"Ein Viereck steht":wrong.length+" Vierecke stehen")+" noch am falschen Platz."+(st.tries>=2?" Tipp: Ganz oben steht das Viereck mit vier Symmetrieachsen. Ganz unten stehen die Vierecke mit nur einer Symmetrieachse oder nur einem Symmetriezentrum.":""),wrong:st.tries>=3?wrong:null}}}}
+  render();
+});
+/* Neustart mit Sicherheitsabfrage */
+var ask=false;
+$("#rst").addEventListener("click",function(){
+  if(!ask){ask=true;this.classList.add("ask");this.textContent="Wirklich neu starten?";var me=this;setTimeout(function(){ask=false;me.classList.remove("ask");me.textContent="Neu starten"},3000);return}
+  ask=false;this.classList.remove("ask");this.textContent="Neu starten";S=fresh();render();
+});
+if(TEACHER)$("#tmode").hidden=false;
+S=fresh();render();
+})();
+</script>
+</body>
+</html>
