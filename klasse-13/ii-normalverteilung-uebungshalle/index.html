@@ -1153,6 +1153,12 @@ function plotHTML(o){
   if(o.xlab)s+='<text x="'+(W-ml-mr)/2+'" y="'+(H-8)+'" text-anchor="middle" font-size="14" fill="#4b5b73" font-family="'+FF+'" style="font-style:italic;display:none"></text>';
   (o.vlines||[]).forEach(v=>{s+='<line x1="'+Xp(v.x)+'" y1="'+Yp(v.y0||0)+'" x2="'+Xp(v.x)+'" y2="'+Yp(v.y1)+'" stroke="'+(v.color||"#94a3b8")+'" stroke-width="1.6" stroke-dasharray="'+(v.dash||"5 4")+'"/>';});
   (o.curves||[]).forEach(c=>{s+='<path d="'+(c.pts?ppt(c.pts):pth(c.fn,o.xmin,o.xmax,c.n||320))+'" fill="none" stroke="'+(c.color||"#1f6fb2")+'" stroke-width="'+(c.w||3.4)+'" stroke-linejoin="round" stroke-linecap="round"'+(c.dash?' stroke-dasharray="'+c.dash+'"':"")+'/>';});
+  /* Maßklammer zwischen zwei x-Werten, z. B. „3σ = 4,5“ */
+  (o.brackets||[]).forEach(b=>{
+    const y=Yp(b.y),x1=Xp(b.a),x2=Xp(b.b),c=b.color||"#d1432d",ln=(a,bb,cc,d)=>'<line x1="'+a+'" y1="'+bb+'" x2="'+cc+'" y2="'+d+'" stroke="'+c+'" stroke-width="2.2" stroke-linecap="round"/>';
+    s+=ln(x1,y,x2,y)+ln(x1,y-7,x1,y+7)+ln(x2,y-7,x2,y+7);
+    s+='<text x="'+((x1+x2)/2)+'" y="'+(y-10)+'" text-anchor="middle" font-size="15" fill="'+c+'" font-weight="700" font-family="'+FF+'" style="'+HALO+'">'+b.t+'</text>';
+  });
   (o.marks||[]).forEach(m=>{
     s+='<circle cx="'+Xp(m.x)+'" cy="'+Yp(m.y)+'" r="'+(m.r||6)+'" fill="'+(m.color||"#d1432d")+'" stroke="#fff" stroke-width="2"/>';
     if(m.t)s+='<text x="'+(Xp(m.x)+(m.dx||0))+'" y="'+(Yp(m.y)+(m.dy===undefined?-12:m.dy))+'" text-anchor="'+(m.anchor||"middle")+'" font-size="'+(m.size||15)+'" fill="'+(m.tc||"#243b5e")+'" font-weight="600" font-family="'+FF+'" style="'+HALO+'">'+m.t+'</text>';
@@ -1175,6 +1181,46 @@ function symOpts(shade,extra){
     vlines:[{x:-1.4,y1:phi(-1.4,0,1)},{x:1.4,y1:phi(1.4,0,1)},{x:0,y1:phi(0,0,1)}],label:"Glockenkurve, symmetrisch zu μ"};
   if(extra)Object.assign(o,extra);return o;
 }
+/* ---------- Glocken für Hinweise und Lösungen ----------
+   Alle Lagen in σ-Einheiten z (Abstand von μ), ±9 steht für „bis zum Rand“.
+   q.scale: maßstabsgetreu mit q.m und q.s (für Lösungen). Sonst schematisch, damit σ nicht verraten wird.
+   q.areas [{a,b,col:"b"|"o"|"g",lab,lx,ly}], q.ticks "num"|"sym"|[{z,l}],
+   q.br {a,b,t}, q.mu (Text am Hochpunkt), q.marks [{z,t}], q.cap */
+const GLC={b:["#1f6fb2",.3],o:["#d9730d",.34],g:["#9aa8bb",.2]};
+function glOpts(q){
+  const sc=!!q.scale,m=sc?q.m:0,s=sc?q.s:1,RZ=sc?4:3.4,top=phi(0,0,1)/s;
+  /* Schematisch wie an der Tafel: Lagen gestaucht, damit auch kleine Randflächen sichtbar bleiben */
+  const X=sc?(z)=>m+z*s:(z)=>Math.abs(z)>=RZ?Math.sign(z)*RZ:1.9*Math.tanh(z/1.9);
+  let xt=[];
+  if(q.ticks==="num")for(let j=-3;j<=3;j++)xt.push({x:X(j),l:mnum(X(j),2)});
+  else if(q.ticks==="sym")for(let j=-3;j<=3;j++)xt.push({x:X(j),l:j===0?"μ":"μ "+(j<0?"−":"+")+" "+(Math.abs(j)>1?Math.abs(j):"")+"σ"});
+  else xt=(q.ticks||[]).map(t=>({x:X(t.z),l:t.l}));
+  const shades=[],texts=[];
+  (q.areas||[]).forEach(h=>{
+    const xa=X(Math.max(-RZ,h.a)),xb=X(Math.min(RZ,h.b)),c=GLC[h.col||"b"];
+    shades.push({fn:(x)=>phi(x,m,s),a:xa,b:xb,color:c[0],op:c[1]});
+    if(!h.lab)return;
+    /* Beschriftung: in σ-Einheiten des Bildes (u), innen oder knapp über einer Randfläche */
+    const a=(xa-m)/s,b=(xb-m)/s,zc=(a<=0&&b>=0)?0:(Math.abs(a)<Math.abs(b)?a:b);let u,ly;
+    if(h.lx!==undefined){u=h.lx;ly=h.ly;}
+    else if(phi(zc,0,1)>=.2){const a2=Math.max(a,-2),b2=Math.min(b,2);u=(a2+b2)/2;ly=(q.br?.54:.42)*phi(u,0,1);}
+    else{u=Math.max(-RZ+.5,Math.min(RZ-.5,zc+(zc>0?.6:-.6)));ly=phi(u,0,1)+.045;}
+    texts.push({x:m+u*s,y:ly/s,t:h.lab,size:15,color:h.col==="g"?"#5b6b82":"#243b5e"});
+  });
+  const o={xmin:X(-RZ),xmax:X(RZ),ymax:top*1.18,xticks:xt,curves:[{fn:(x)=>phi(x,m,s)}],shades,texts,
+    vlines:[{x:X(0),y1:top,color:"#94a3b8"}],
+    brackets:q.br?[{a:X(q.br.a),b:X(q.br.b),y:(q.br.y||.035)/s,t:q.br.t}]:[],
+    marks:(q.marks||[]).map(k=>({x:X(k.z),y:0,r:6,color:"#d1432d",t:k.t,dy:-14})),
+    label:sc?"Glockenkurve mit markierten Flächen":"Skizze der Glockenkurve, nicht maßstabsgetreu",
+    cap:q.cap!==undefined?q.cap:(sc?"":"Skizze, nicht maßstabsgetreu.")};
+  if(q.mu)o.marks.push({x:X(0),y:top,r:5,color:"#d1432d",t:q.mu,dy:-12});
+  return o;
+}
+/* Hinweis, der zusätzlich eine Glocke ins Bildfeld zeichnet */
+function glShow(T,q){T.showViz((host)=>drawIn(host,glOpts(q)));}
+const glH=(T,t,q)=>({t,fn:()=>glShow(T,q)});
+/* Zahl ohne Kursivsatz für Beschriftungen im Bild */
+const gn=(v,d)=>mnum(v,d===undefined?2:d);
 Task.prototype.noViz=function(){this.work.classList.add("one");this.viz.style.display="none";};
 Task.prototype.showViz=function(fn){this.work.classList.remove("one");this.viz.style.display="";fn(this.viz);};
 
@@ -1565,7 +1611,12 @@ TR.push({
         note:"Ohne Taschenrechner. Dezimalzahlen mit Komma.",
         msg:(v)=>{const o=[1,2,3].filter(j=>absOK(v,KS[j],.0031)&&j!==k)[0];return o?"Das gehört zu "+M("<i>μ</i> ± "+o+"<i>σ</i>")+". Prüfe, wie weit die Grenzen von "+M(MU+" = "+mnum(m,2))+" entfernt sind.":absOK(v,1-ans,.0031)?"Das ist die Wahrscheinlichkeit der anderen Seite. Prüfe, ob das Intervall gesucht ist oder sein Gegenereignis.":"Wie viele Vielfache von "+M(SG+" = "+mnum(s,2))+" liegen die Grenzen von "+M(MU)+" entfernt?";},
         okHtml:M("["+mnum(a,2)+" ; "+mnum(b,2)+"] = ["+MU+" − "+k+SG+" ; "+MU+" + "+k+SG+"]")+" ⇒ "+M(out?"1 − "+mnum(P,3)+" = "+mnum(ans,3):"<i>P</i> ≈ "+mnum(P,3)),
-        hints:["Berechne den Abstand der oberen Grenze zu "+M(MU)+": "+M(mnum(b,2)+" − "+mnum(m,2))+".","Teile den Abstand durch "+M(SG+" = "+mnum(s,2))+". Du erhältst "+M("<i>k</i>")+" in "+M(MU+" ± <i>k</i>"+SG)+".","Sigma-Regeln: "+M("<i>k</i> = 1")+" → 0,683 · "+M("<i>k</i> = 2")+" → 0,954 · "+M("<i>k</i> = 3")+" → 0,997."]
+        reveal:(host)=>drawIn(host,glOpts({scale:true,m,s,ticks:"sym",
+          areas:out?[{a:-k,b:k,col:"g",lab:gn(P,3)},{a:-9,b:-k,col:"o"},{a:k,b:9,col:"o"}]:[{a:-k,b:k,col:"b",lab:gn(P,3)}],
+          cap:out?"Orange: außerhalb, zusammen 1 − "+gn(P,3)+" = "+gn(ans,3)+".":""})),
+        hints:[glH(T,"Berechne den Abstand der oberen Grenze zu "+M(MU)+": "+M(mnum(b,2)+" − "+mnum(m,2))+".",{scale:true,m,s,ticks:"num",areas:[{a:-k,b:k,col:out?"g":"b"}],br:{a:0,b:k,t:gn(b)+" − "+gn(m)+" = "+gn(k*s)}}),
+          glH(T,"Teile den Abstand durch "+M(SG+" = "+mnum(s,2))+". Du erhältst "+M("<i>k</i>")+" in "+M(MU+" ± <i>k</i>"+SG)+".",{scale:true,m,s,ticks:"sym",areas:[{a:-k,b:k,col:out?"g":"b"}],br:{a:0,b:k,t:gn(k*s)+" = "+(k===1?"σ":k+"σ")},cap:"Die Achse ist jetzt in Vielfachen von σ beschriftet."}),
+          "Sigma-Regeln: "+M("<i>k</i> = 1")+" → 0,683 · "+M("<i>k</i> = 2")+" → 0,954 · "+M("<i>k</i> = 3")+" → 0,997."]
       });
     }else if(eff===2){
       const ty=R(easy?["half","tailR","leftk","halfL"]:["half","tailR","leftk","halfL","mix"]);let k=R([1,2]),c,P,txt,shade,sol;
@@ -1574,6 +1625,13 @@ TR.push({
       else if(ty==="tailR"){c=m+k*s;P=(1-KS[k])/2;txt=M("<i>P</i>(<i>X</i> ≥ "+mnum(c,2)+")");shade=[c,m+4*s];sol=M("(1 − "+mnum(KS[k],3)+") : 2 = "+mnum(P,4));}
       else if(ty==="leftk"){k=R([1,2,3]);c=m+k*s;P=.5+KS[k]/2;txt=M("<i>P</i>(<i>X</i> ≤ "+mnum(c,2)+")");shade=[m-4*s,c];sol=M("0,5 + "+mnum(KS[k],3)+" : 2 = "+mnum(P,4));}
       else{const a=m-s,b=m+2*s;P=KS[1]/2+KS[2]/2;txt=M("<i>P</i>("+mnum(a,2)+" ≤ <i>X</i> ≤ "+mnum(b,2)+")");shade=[a,b];sol=M(mnum(KS[1],3)+" : 2 + "+mnum(KS[2],3)+" : 2 = "+mnum(P,4));}
+      /* Bilder für Hinweise und Lösung, Lagen in σ-Einheiten */
+      const kS="μ ± "+(k===1?"":k)+"σ",cut="Zerlege die Fläche an der Stelle μ.";let zA,h2A,h2c,solA;
+      if(ty==="half"){zA=[{a:0,b:k}];h2A=[{a:0,b:k,col:"b"},{a:-k,b:0,col:"g"}];h2c="Blau und grau zusammen bilden "+kS+".";solA=[{a:0,b:k,col:"b",lab:gn(P,4)},{a:-k,b:0,col:"g",lab:gn(P,4)}];}
+      else if(ty==="halfL"){zA=[{a:-k,b:0}];h2A=[{a:-k,b:0,col:"b"},{a:0,b:k,col:"g"}];h2c="Blau und grau zusammen bilden "+kS+".";solA=[{a:-k,b:0,col:"b",lab:gn(P,4)},{a:0,b:k,col:"g",lab:gn(P,4)}];}
+      else if(ty==="tailR"){zA=[{a:k,b:9}];h2A=[{a:-k,b:k,col:"g",lab:kS},{a:k,b:9,col:"b"},{a:-9,b:-k,col:"o"}];h2c="Orange und blau sind gleich groß.";solA=[{a:-k,b:k,col:"g",lab:gn(KS[k],3)},{a:k,b:9,col:"b",lab:gn(P,4)},{a:-9,b:-k,col:"o",lab:gn(P,4)}];}
+      else if(ty==="leftk"){zA=[{a:-9,b:k}];h2A=[{a:-9,b:0,col:"o"},{a:0,b:k,col:"b"}];h2c=cut;solA=[{a:-9,b:0,col:"o",lab:"0,5"},{a:0,b:k,col:"b",lab:gn(KS[k]/2,4)}];}
+      else{zA=[{a:-1,b:2}];h2A=[{a:-1,b:0,col:"o"},{a:0,b:2,col:"b"}];h2c=cut;solA=[{a:-1,b:0,col:"o",lab:gn(KS[1]/2,4)},{a:0,b:2,col:"b",lab:gn(KS[2]/2,4)}];}
       numTask(T,{
         prompt:normTxt(m,s)+" Bestimme mit den Sigma-Regeln und der Symmetrie der Glockenkurve "+txt+".",
         viz:(host)=>drawIn(host,bellOpts(m,s,[[shade[0],shade[1],"#1f6fb2",.3]])),
@@ -1581,7 +1639,10 @@ TR.push({
         note:"Ohne Taschenrechner. Dezimalzahlen mit Komma.",
         msg:(v)=>absOK(v,KS[k]||0,.0041)&&ty!=="mix"?"Das ist die Wahrscheinlichkeit für das <b>ganze</b> symmetrische Intervall. Die Fläche in der Skizze ist ein Teil davon.":absOK(v,1-P,.0041)?"Das ist das Gegenereignis.":"Zerlege die markierte Fläche in Teile, deren Wahrscheinlichkeit du kennst: halbe Intervalle um "+M(MU)+", und links beziehungsweise rechts von "+M(MU)+" liegt jeweils 0,5.",
         okHtml:sol,
-        hints:["Skizziere die Glocke und markiere die gesuchte Fläche. Wo liegen die Grenzen im Verhältnis zu "+M(MU)+" und "+M(SG)+"?","Die Sigma-Regeln gelten für das symmetrische Intervall "+M(MU+" ± <i>k</i>"+SG)+". Wegen der Symmetrie gehört die Hälfte davon zu jeder Seite von "+M(MU)+".","Links von "+M(MU)+" liegt die Fläche 0,5, rechts ebenso. Ein Rand ist das, was von 0,5 übrig bleibt."]
+        reveal:(host)=>drawIn(host,glOpts({scale:true,m,s,ticks:"sym",areas:solA})),
+        hints:[glH(T,"Im Bild ist die Achse jetzt in Vielfachen von "+M(SG)+" beschriftet. Wo liegen die Grenzen der markierten Fläche im Verhältnis zu "+M(MU)+"?",{scale:true,m,s,ticks:"sym",areas:zA}),
+          glH(T,"Die Sigma-Regeln gelten für das symmetrische Intervall "+M(MU+" ± <i>k</i>"+SG)+". Wegen der Symmetrie gehört die Hälfte davon zu jeder Seite von "+M(MU)+".",{scale:true,m,s,ticks:"sym",areas:h2A,cap:h2c}),
+          "Links von "+M(MU)+" liegt die Fläche 0,5, rechts ebenso. Ein Rand ist das, was von 0,5 übrig bleibt."]
       });
     }else{
       let ty=R(["in","out","abs","left","right","interval"]),pr=R([.90,.95,.99]),kk=KZ[pr];let ans,txt,fields,sol,shade;
@@ -1591,27 +1652,36 @@ TR.push({
       else if(ty==="left"){ans=.5+pr/2;txt="Berechne "+M("<i>P</i>(<i>X</i> ≤ "+MU+" + "+mnum(kk,2)+SG+")")+".";shade=[m-4*s,m+kk*s];sol=M("0,5 + "+f2(pr)+" : 2 = "+mnum(ans,3));}
       else if(ty==="right"){ans=(1-pr)/2;txt="Berechne "+M("<i>P</i>(<i>X</i> ≥ "+MU+" + "+mnum(kk,2)+SG+")")+".";shade=[m+kk*s,m+4*s];sol=M("(1 − "+f2(pr)+") : 2 = "+mnum(ans,3));}
       else{ty="interval";}
+      /* Bilder für Hinweise und Lösung, Lagen in σ-Einheiten */
+      const kt=gn(kk),tk1=[{z:-kk,l:"μ − "+kt+"σ"},{z:0,l:"μ"},{z:kk,l:"μ + "+kt+"σ"}],tq=gn((1-pr)/2,3);
+      const zA=ty==="out"?[{a:-9,b:-kk,col:"o"},{a:kk,b:9,col:"o"}]:ty==="left"?[{a:-9,b:kk}]:ty==="right"?[{a:kk,b:9}]:[{a:-kk,b:kk}];
+      const solA=ty==="out"?[{a:-kk,b:kk,col:"g",lab:f2(pr)},{a:-9,b:-kk,col:"o",lab:tq},{a:kk,b:9,col:"o",lab:tq}]
+        :ty==="left"?[{a:-9,b:0,col:"o",lab:"0,5"},{a:0,b:kk,col:"b",lab:gn(pr/2,3)}]
+        :ty==="right"?[{a:-kk,b:kk,col:"g",lab:f2(pr)},{a:kk,b:9,col:"b",lab:tq},{a:-9,b:-kk,col:"o",lab:tq}]
+        :[{a:-kk,b:kk,col:"b",lab:f2(pr)}];
       if(ty==="interval"){
         const lo=m-kk*s,hi=m+kk*s,tolI=.015*s+.006;
         numTask(T,{
           prompt:normTxt(m,s)+" In welchem Intervall um <i class='m'>μ</i> liegt <i class='m'>X</i> mit einer Wahrscheinlichkeit von etwa <b>"+Math.round(pr*100)+" %</b>? Gib die Grenzen an.",
-          reveal:(host)=>drawIn(host,bellOpts(m,s,[[lo,hi,"#1f6fb2",.3]],{marks:[{x:lo,y:0,r:5},{x:hi,y:0,r:5}]})),
+          reveal:(host)=>drawIn(host,glOpts({scale:true,m,s,ticks:[{z:-kk,l:gn(lo)},{z:0,l:gn(m)},{z:kk,l:gn(hi)}],areas:[{a:-kk,b:kk,col:"b",lab:f2(pr)}],br:{a:0,b:kk,t:kt+"σ = "+gn(kk*s,3)}})),
           fields:[{label:"von",ans:lo,tol:tolI,aria:"untere Grenze",dec:2},{label:"bis",ans:hi,tol:tolI,aria:"obere Grenze",dec:2}],
           note:"Runde auf zwei Nachkommastellen. Dezimalzahlen mit Komma.",
           msg:(v,ok)=>"Für "+Math.round(pr*100)+" % brauchst du den Faktor "+M(mnum(kk,2))+": Das Intervall ist "+M("["+MU+" − "+mnum(kk,2)+SG+" ; "+MU+" + "+mnum(kk,2)+SG+"]")+".",
           okHtml:M("["+mnum(m,2)+" − "+mnum(kk,2)+" · "+mnum(s,2)+" ; "+mnum(m,2)+" + "+mnum(kk,2)+" · "+mnum(s,2)+"] = ["+mnum(lo,2)+" ; "+mnum(hi,2)+"]"),
-          hints:["Die Faktoren der Sigma-Regeln: 90 % → 1,64 · 95 % → 1,96 · 99 % → 2,58.","Das Intervall hat die Form "+M("["+MU+" − <i>k</i>"+SG+" ; "+MU+" + <i>k</i>"+SG+"]")+" mit dem passenden <i>k</i>.","Rechne "+M("<i>k</i> · "+SG+" = "+mnum(kk,2)+" · "+mnum(s,2)+" = "+mnum(kk*s,3))+" und ziehe das von "+M(MU)+" ab beziehungsweise addiere es."]
+          hints:["Die Faktoren der Sigma-Regeln: 90 % → 1,64 · 95 % → 1,96 · 99 % → 2,58.",
+            glH(T,"Das Intervall hat die Form "+M("["+MU+" − <i>k</i>"+SG+" ; "+MU+" + <i>k</i>"+SG+"]")+" mit dem passenden <i>k</i>.",{ticks:tk1,areas:[{a:-kk,b:kk,col:"b",lab:f2(pr)}]}),
+            "Rechne "+M("<i>k</i> · "+SG+" = "+mnum(kk,2)+" · "+mnum(s,2)+" = "+mnum(kk*s,3))+" und ziehe das von "+M(MU)+" ab beziehungsweise addiere es."]
         });
       }else{
         numTask(T,{
           prompt:normTxt(m,s)+" "+txt+" Nutze die Sigma-Regeln, <b>ohne</b> Taschenrechner.",
           viz:shade?(host)=>drawIn(host,bellOpts(m,s,[[shade[0],shade[1],"#1f6fb2",.3]])):null,
-          reveal:shade?null:(host)=>drawIn(host,bellOpts(m,s,[[m-4*s,m-kk*s,"#d9730d",.34],[m+kk*s,m+4*s,"#d9730d",.34]],{cap:"Orange: die beiden Randflächen."})),
+          reveal:(host)=>drawIn(host,glOpts({scale:true,m,s,ticks:tk1,areas:solA,cap:ty==="out"?"Orange: zusammen 1 − "+f2(pr)+" = "+f2(1-pr)+".":""})),
           fields:[{label:M("<i>P</i> ≈"),ans:ans,tol:.0041,aria:"Wahrscheinlichkeit",dec:3}],
           note:"Ohne Taschenrechner. Dezimalzahlen mit Komma.",
           msg:(v)=>absOK(v,1-ans,.0041)?"Das ist das Gegenereignis.":"Sigma-Regeln für das symmetrische Intervall: "+M(MU+" ± 1,64"+SG)+" → 0,90 · "+M(MU+" ± 1,96"+SG)+" → 0,95 · "+M(MU+" ± 2,58"+SG)+" → 0,99. Für einseitige Flächen verwendest du die Symmetrie.",
           okHtml:sol,
-          hints:["Welcher Faktor steht vor "+M(SG)+"? Die Regeln gelten für "+M("1,64")+", "+M("1,96")+" und "+M("2,58")+".","Die Betragsschreibweise "+M("|<i>X</i> − "+MU+"| ≤ <i>c</i>")+" bedeutet "+M(MU+" − <i>c</i> ≤ <i>X</i> ≤ "+MU+" + <i>c</i>")+".","Bei einseitigen Flächen: Die Randfläche außerhalb ist "+M("1 − <i>P</i>")+", jede Seite hat die Hälfte davon."]
+          hints:[glH(T,"Welcher Faktor steht vor "+M(SG)+"? Die Regeln gelten für "+M("1,64")+", "+M("1,96")+" und "+M("2,58")+".",{scale:true,m,s,ticks:tk1,areas:zA,cap:""}),"Die Betragsschreibweise "+M("|<i>X</i> − "+MU+"| ≤ <i>c</i>")+" bedeutet "+M(MU+" − <i>c</i> ≤ <i>X</i> ≤ "+MU+" + <i>c</i>")+".","Bei einseitigen Flächen: Die Randfläche außerhalb ist "+M("1 − <i>P</i>")+", jede Seite hat die Hälfte davon."]
         });
       }
     }
@@ -1633,34 +1703,38 @@ TR.push({
       const k=R(easy?[1,2]:[1,2,3]),a=m-k*s,b=m+k*s;
       if(!easy&&Math.random()<.45){
         const d=k*s,out=Math.random()<.4,Pq=out?1-KS[k]:KS[k];
+        const kS=k===1?"σ":k+"σ",gA1=out?[{a:-k,b:k,col:"g",lab:gn(KS[k],3)},{a:-9,b:-k,col:"o"},{a:k,b:9,col:"o"}]:[{a:-k,b:k,col:"b",lab:gn(Pq,3)}];
+        const g1={ticks:[{z:-k,l:"μ − "+gn(d)},{z:0,l:"μ = "+gn(m)},{z:k,l:"μ + "+gn(d)}],areas:gA1,cap:"Skizze, nicht maßstabsgetreu."+(out?" Orange: zusammen "+gn(Pq,3)+".":"")};
         numTask(T,{
           prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>(|<i>X</i> − "+MU+"| "+(out?"&gt;":"≤")+" "+mnum(d,2)+") ≈ "+mnum(Pq,3))+". Bestimme <i class='m'>σ</i>.",
-          reveal:(host)=>drawIn(host,bellOpts(m,s,out?[[m-4*s,a,"#d9730d",.34],[b,m+4*s,"#d9730d",.34]]:[[a,b,"#1f6fb2",.3]],{cap:"Die Glocke mit dem gefundenen σ."})),
+          reveal:(host)=>drawIn(host,glOpts({scale:true,m,s,ticks:"num",areas:gA1,br:{a:0,b:k,t:kS+" = "+gn(d)},cap:"Die Glocke mit dem gefundenen σ."})),
           fields:[{label:M(SG+" ="),ans:s,tol:Math.max(.02,.01*s),aria:"Wert von σ",dec:2}],
           msg:(v)=>absOK(v,d,.02)?"Das ist der Abstand "+M(mnum(d,2))+" der Grenzen von "+M(MU)+", also "+M("<i>k</i>"+SG)+" mit "+M("<i>k</i> = "+k)+". Teile noch durch "+k+".":"Die Betragsschreibweise "+M("|<i>X</i> − "+MU+"| ≤ "+mnum(d,2))+" bedeutet "+M(MU+" − "+mnum(d,2)+" ≤ <i>X</i> ≤ "+MU+" + "+mnum(d,2))+". "+(out?"Außerhalb liegen "+M(mnum(Pq,3))+", im Intervall also "+M("1 − "+mnum(Pq,3)+" = "+mnum(KS[k],3))+". ":"")+"Die Wahrscheinlichkeit "+mnum(KS[k],3)+" gehört zu "+M(MU+" ± "+k+SG)+".",
           okHtml:M((out?"1 − "+mnum(Pq,3)+" = "+mnum(KS[k],3)+" ⇒ ":"")+MU+" ± "+k+SG+" mit "+k+SG+" = "+mnum(d,2)+" ⇒ "+SG+" = "+mnum(s,2)),
-          hints:[(out?"Die Wahrscheinlichkeit "+M(mnum(Pq,3))+" gehört zum Rand außerhalb. Im Intervall liegen "+M("1 − "+mnum(Pq,3)+" = "+mnum(KS[k],3))+". ":"")+"Die Wahrscheinlichkeit "+M(mnum(KS[k],3))+" gehört zu "+M(MU+" ± "+k+SG)+". Zu welchem <i>k</i>?","Der Betrag "+M("|<i>X</i> − "+MU+"| ≤ "+mnum(d,2))+" beschreibt das Intervall "+M("["+MU+" − "+mnum(d,2)+" ; "+MU+" + "+mnum(d,2)+"]")+". Es ist also "+M(k+SG+" = "+mnum(d,2))+".","Löse "+M(k+SG+" = "+mnum(d,2))+" nach "+M(SG)+" auf."]
+          hints:[glH(T,(out?"Die Wahrscheinlichkeit "+M(mnum(Pq,3))+" gehört zum Rand außerhalb. Im Intervall liegen "+M("1 − "+mnum(Pq,3)+" = "+mnum(KS[k],3))+". ":"")+"Die Wahrscheinlichkeit "+M(mnum(KS[k],3))+" gehört zu "+M(MU+" ± "+k+SG)+". Zu welchem <i>k</i>?",g1),glH(T,"Der Betrag "+M("|<i>X</i> − "+MU+"| ≤ "+mnum(d,2))+" beschreibt das Intervall "+M("["+MU+" − "+mnum(d,2)+" ; "+MU+" + "+mnum(d,2)+"]")+". Es ist also "+M(k+SG+" = "+mnum(d,2))+".",{...g1,br:{a:0,b:k,t:kS+" = "+gn(d)}}),"Löse "+M(k+SG+" = "+mnum(d,2))+" nach "+M(SG)+" auf."]
         });
         return;
       }
+      const kS2=k===1?"σ":k+"σ",g1B={ticks:[{z:-k,l:gn(a)},{z:0,l:"μ = "+gn(m)},{z:k,l:gn(b)}],areas:[{a:-k,b:k,col:"b",lab:gn(KS[k],3)}]};
       numTask(T,{
         prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(MU+" = "+mnum(m,2))+". Es gilt "+M("<i>P</i>("+mnum(a,2)+" ≤ <i>X</i> ≤ "+mnum(b,2)+") ≈ "+mnum(KS[k],3))+". Bestimme <i class='m'>σ</i>.",
-        reveal:(host)=>drawIn(host,bellOpts(m,s,[[a,b,"#1f6fb2",.3]],{cap:"Die Glocke mit dem gefundenen σ."})),
+        reveal:(host)=>drawIn(host,glOpts({scale:true,m,s,ticks:"num",areas:[{a:-k,b:k,col:"b",lab:gn(KS[k],3)}],br:{a:0,b:k,t:kS2+" = "+gn(k*s)},cap:"Die Glocke mit dem gefundenen σ."})),
         fields:[{label:M(SG+" ="),ans:s,tol:Math.max(.02,.01*s),aria:"Wert von σ",dec:2}],
         msg:(v)=>absOK(v,(b-a),.02)?"Das ist die ganze Breite des Intervalls. Das Intervall reicht von "+M(MU+" − "+k+SG)+" bis "+M(MU+" + "+k+SG)+".":(absOK(v,(b-a)/2,.02)&&k>1)?"Das ist <i>k</i>·<i>σ</i> mit <i>k</i> = "+k+". Teile noch durch "+k+".":"Die Wahrscheinlichkeit "+mnum(KS[k],3)+" gehört zu "+M(MU+" ± "+k+SG)+". Die halbe Breite des Intervalls ist "+M(k+SG)+".",
         okHtml:M(MU+" ± "+k+SG+" = ["+mnum(a,2)+" ; "+mnum(b,2)+"] ⇒ "+k+SG+" = "+mnum(k*s,2)+" ⇒ "+SG+" = "+mnum(s,2)),
-        hints:["Die Wahrscheinlichkeit "+M(mnum(KS[k],3))+" gehört zu einer der Sigma-Regeln. Zu welchem <i>k</i> in "+M(MU+" ± <i>k</i>"+SG)+"?","Das Intervall hat die Form "+M("["+MU+" − "+k+SG+" ; "+MU+" + "+k+SG+"]")+". Die obere Grenze ist "+M(mnum(b,2)),"Es gilt "+M(MU+" + "+k+SG+" = "+mnum(b,2))+". Löse nach "+M(SG)+" auf."]
+        hints:[glH(T,"Die Wahrscheinlichkeit "+M(mnum(KS[k],3))+" gehört zu einer der Sigma-Regeln. Zu welchem <i>k</i> in "+M(MU+" ± <i>k</i>"+SG)+"?",g1B),glH(T,"Das Intervall hat die Form "+M("["+MU+" − "+k+SG+" ; "+MU+" + "+k+SG+"]")+". Die obere Grenze ist "+M(mnum(b,2)),{...g1B,br:{a:0,b:k,t:kS2}}),"Es gilt "+M(MU+" + "+k+SG+" = "+mnum(b,2))+". Löse nach "+M(SG)+" auf."]
       });
     }else if(eff===2){
       const k=R([1,2,3]),right=Math.random()<.5,c=right?m+k*s:m-k*s,P=KS[k]/2;
       const pt=right?"<i>P</i>("+MU+" ≤ <i>X</i> ≤ "+mnum(c,2)+")":"<i>P</i>("+mnum(c,2)+" ≤ <i>X</i> ≤ "+MU+")";
+      const kS3=k===1?"σ":k+"σ",zz=right?{a:0,b:k}:{a:-k,b:0},g2={ticks:[{z:0,l:"μ = ?"},{z:right?k:-k,l:gn(c)}],areas:[{...zz,col:"b",lab:gn(P,4)}]};
       numTask(T,{
         prompt:"Die Zufallsgröße <i class='m'>X</i> ist normalverteilt mit "+M(SG+" = "+mnum(s,2))+". Es gilt "+M(pt+" ≈ "+mnum(P,4))+". Bestimme <i class='m'>μ</i>.",
-        reveal:(host)=>drawIn(host,bellOpts(m,s,[right?[m,c,"#1f6fb2",.3]:[c,m,"#1f6fb2",.3]],{marks:[{x:m,y:phi(m,m,s),color:"#d1432d",t:"μ = "+mnum(m,2),dy:-12}],cap:"Die Glocke mit dem gefundenen μ."})),
+        reveal:(host)=>drawIn(host,glOpts({scale:true,m,s,ticks:"num",areas:[{...zz,col:"b",lab:gn(P,4)}],br:{...zz,t:kS3+" = "+gn(k*s)},mu:"μ = "+gn(m),cap:"Die Glocke mit dem gefundenen μ."})),
         fields:[{label:M(MU+" ="),ans:m,tol:.02,aria:"Wert von μ",dec:2}],
         msg:(v)=>absOK(v,c,.02)?"Das ist der Rand "+M(mnum(c,2))+", nicht "+M(MU)+". Der Abstand von "+M(MU)+" zum Rand beträgt "+M(k+SG+" = "+mnum(k*s,2))+".":absOK(v,right?c+k*s:c-k*s,.02)?"Prüfe die Richtung: "+(right?"Der Rand "+M(mnum(c,2))+" liegt <b>rechts</b> von "+M(MU)+". Also liegt "+M(MU)+" links vom Rand.":"Der Rand "+M(mnum(c,2))+" liegt <b>links</b> von "+M(MU)+". Also liegt "+M(MU)+" rechts vom Rand."):"Die Fläche "+mnum(P,4)+" ist die Hälfte von "+mnum(KS[k],3)+". Sie gehört zu "+M(MU+" bis "+MU+" "+(right?"+":"−")+" "+k+SG)+". Der Abstand von "+M(MU)+" zum Rand ist also "+M(k+SG+" = "+mnum(k*s,2))+".",
         okHtml:M(mnum(P,4)+" · 2 = "+mnum(KS[k],3)+" ⇒ "+k+SG+" = "+mnum(k*s,2)+" ⇒ "+MU+" = "+mnum(c,2)+(right?" − ":" + ")+mnum(k*s,2)+" = "+mnum(m,2)),
-        hints:["Die Fläche "+M(mnum(P,4))+" ist die Hälfte von "+M(mnum(KS[k],3))+". Das gehört zu "+M(MU+" ± "+k+SG)+" mit "+M("<i>k</i> = "+k)+".","Das markierte Intervall reicht von "+M(MU)+" bis zum Rand "+M(mnum(c,2))+" "+(right?"(nach rechts)":"(nach links)")+". Der Abstand ist "+M(k+SG+" = "+k+" · "+mnum(s,2)+" = "+mnum(k*s,2))+".","Der Rand liegt "+(right?"rechts":"links")+" von "+M(MU)+": "+M(MU+" = "+mnum(c,2)+(right?" − ":" + ")+mnum(k*s,2))+"."]
+        hints:[glH(T,"Die Fläche "+M(mnum(P,4))+" ist die Hälfte von "+M(mnum(KS[k],3))+". Das gehört zu "+M(MU+" ± "+k+SG)+" mit "+M("<i>k</i> = "+k)+".",g2),glH(T,"Das markierte Intervall reicht von "+M(MU)+" bis zum Rand "+M(mnum(c,2))+" "+(right?"(nach rechts)":"(nach links)")+". Der Abstand ist "+M(k+SG+" = "+k+" · "+mnum(s,2)+" = "+mnum(k*s,2))+".",{...g2,br:{...zz,t:kS3+" = "+gn(k*s)}}),"Der Rand liegt "+(right?"rechts":"links")+" von "+M(MU)+": "+M(MU+" = "+mnum(c,2)+(right?" − ":" + ")+mnum(k*s,2))+"."]
       });
     }else{
       const pr=R([.90,.95,.99]),kk=KZ[pr],tl=(1-pr)/2,kt=mnum(kk,2),pc=f2(pr),big=mnum(1-tl,3);
@@ -1712,13 +1786,48 @@ TR.push({
           graphSigma:sg};
       }
       const gs=sp.graphSigma||s;
+      /* Bilder für Hinweise (schematisch) und Lösung (maßstabsgetreu), Lagen in σ-Einheiten */
+      const tq=gn(tl,3),KT=kt+"σ";let gA,g2A=null,gT,gTs,gB,gBt,gBs,muS="";
+      if(ty==="cL"||ty==="cR"||ty==="cM"){
+        const c=ty==="cL"?m-dd:m+dd,cz=ty==="cL"?-kk:kk;
+        gA=ty==="cM"?[{a:0,b:kk,col:"b",lab:gn(pr/2,3)},{a:-kk,b:0,col:"g",lab:gn(pr/2,3)}]
+          :[{a:-9,b:-kk,col:ty==="cL"?"b":"g",lab:tq},{a:-kk,b:kk,col:"g",lab:pc},{a:kk,b:9,col:ty==="cR"?"b":"g",lab:tq}];
+        gT=[{z:0,l:"μ = "+gn(m)},{z:cz,l:"c"}];gTs=[{z:0,l:gn(m)},{z:cz,l:"c = "+gn(c)}];
+        gB=ty==="cL"?{a:-kk,b:0}:{a:0,b:kk};gBt=gBs=KT+" = "+gn(dd,3);
+      }else if(ty==="sAbs"||ty==="sOut"){
+        gA=ty==="sOut"?[{a:-9,b:-kk,col:"o"},{a:-kk,b:kk,col:"g",lab:pc},{a:kk,b:9,col:"o"}]:[{a:-kk,b:kk,col:"b",lab:pc}];
+        gT=[{z:-kk,l:"μ − "+gn(dd)},{z:0,l:"μ = "+gn(m)},{z:kk,l:"μ + "+gn(dd)}];gTs=[{z:-kk,l:gn(m-dd)},{z:0,l:gn(m)},{z:kk,l:gn(m+dd)}];
+        gB={a:0,b:kk};gBt=gBs=KT+" = "+gn(dd);
+      }else if(ty==="sTail"){
+        gA=[{a:-9,b:-kk,col:"o",lab:tq},{a:-kk,b:kk,col:"g"},{a:kk,b:9,col:"b",lab:tq}];
+        g2A=[{a:-9,b:-kk,col:"o",lab:tq},{a:-kk,b:kk,col:"g",lab:pc},{a:kk,b:9,col:"b",lab:tq}];
+        gT=gTs=[{z:0,l:"μ = "+gn(m)},{z:kk,l:gn(m+dd)}];
+        gB={a:0,b:kk};gBt=KT;gBs=KT+" = "+gn(dd);
+      }else if(ty==="mTail"){
+        gA=[{a:-9,b:-kk,col:"g",lab:tq},{a:-kk,b:kk,col:"g",lab:pc},{a:kk,b:9,col:"b",lab:tq}];
+        gT=[{z:0,l:"μ = ?"},{z:kk,l:gn(m+dd)}];gTs=[{z:0,l:gn(m)},{z:kk,l:gn(m+dd)}];
+        gB={a:0,b:kk};gBt=gBs=KT+" = "+gn(dd);muS="μ = "+gn(m);
+      }else if(ty==="mTailL"){
+        gA=[{a:-9,b:-kk,col:"o",lab:tq},{a:-kk,b:9,col:"b",lab:big}];
+        gT=[{z:-kk,l:gn(m-dd)},{z:0,l:"μ = ?"}];gTs=[{z:-kk,l:gn(m-dd)},{z:0,l:gn(m)}];
+        gB={a:-kk,b:0};gBt=gBs=KT+" = "+gn(dd);muS="μ = "+gn(m);
+      }else{
+        const d=Math.round(dd*100)/100;
+        gA=[{a:-kk,b:kk,col:"b",lab:pc}];
+        gT=gTs=[{z:-kk,l:gn(m-d)},{z:0,l:"μ = "+gn(m)},{z:kk,l:gn(m+d)}];
+        gB={a:0,b:kk};gBt=gBs=KT+" ≤ "+gn(d);
+      }
+      const oc=ty==="sOut"?" Orange: zusammen "+f2(1-pr)+".":"";
+      const g1={ticks:gT,areas:gA,cap:"Skizze, nicht maßstabsgetreu."+oc};
+      const g2={ticks:gT,areas:g2A||gA,br:{...gB,t:gBt},cap:g1.cap};
+      const gS={scale:true,m,s:gs,ticks:gTs,areas:g2A||gA,br:{...gB,t:gBs},mu:muS,cap:"Die Glocke mit dem gefundenen Wert."+oc};
       numTask(T,{
         prompt:sp.prompt,
-        reveal:(host)=>drawIn(host,bellOpts(m,gs,sp.shade.map(h=>h),{marks:sp.mark?[sp.mark]:[],cap:"Die Glocke mit dem gefundenen Wert."})),
+        reveal:(host)=>drawIn(host,glOpts(gS)),
         fields:[sp.f],
         msg:sp.msg,
         okHtml:sp.ok,
-        hints:sp.hints,
+        hints:[glH(T,sp.hints[0],g1),glH(T,sp.hints[1],g2),sp.hints[2]],
         note:"Dezimalzahlen mit Komma, auf zwei Nachkommastellen."
       });
     }
