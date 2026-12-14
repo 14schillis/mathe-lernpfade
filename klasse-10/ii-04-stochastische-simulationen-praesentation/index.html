@@ -151,7 +151,7 @@ sup{vertical-align:.7em}sub{vertical-align:-.3em}
 .br2 .bar i{display:block;height:100%;background:var(--ac);border-radius:9px}
 .br2 .v{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .hint{font-size:1.9cqw;color:var(--mut);font-weight:600;text-align:center}
-.tiles{grid-template-columns:repeat(4,1fr)!important;grid-template-rows:repeat(3,1fr)!important}
+.tiles{grid-template-columns:repeat(5,1fr)!important;grid-template-rows:repeat(3,1fr)!important}
 .tile span{font-size:1.45cqw}
 .tile em{font-size:1.6cqw}
 .sm2{font-size:1.9cqw;color:var(--mut);font-weight:600}
@@ -284,6 +284,60 @@ g('ln').setAttribute('d',d);g('ld').setAttribute('cx',CH.X(n));g('ld').setAttrib
 set('k1',grp(n));set('k2',grp(CUM[n]));set('k3',pc(CUM[n]/n))};
 if(s==0){g('ln').setAttribute('d','');g('ld').setAttribute('cx',-50);set('k1','0');set('k2','0');set('k3','–');return}
 if(a&&s<=4){const l0=Math.log10(P),l1=Math.log10(Q);tween(gen,1500,k=>draw(Math.pow(10,l0+(l1-l0)*k)))}else draw(Q)}},
+/* ---------- Szene 2b: Zugang 3 Briefe ---------- */
+{t:'Erst einmal mit 3 Briefen',e:'Abzählen',q:'Woher kommt so ein Wert? Mit 3 Briefen kann man alle Möglichkeiten noch vollständig aufschreiben.',
+b:['Alle 6 Möglichkeiten','Treffer markieren','Zählen'],
+h:(()=>{const P3=[[1,2,3],[1,3,2],[2,1,3],[2,3,1],[3,1,2],[3,2,1]];
+const Y=i=>70+i*82,X0=34,X1=170,X2=330,X3=486,XB=536,BW=46,BS=50;
+let ed='',nd='',lb='',hit='',box='';
+nd+=`<circle cx="${X0}" cy="${Y(2.5)}" r="11" fill="#14172b"/>`;
+lb+=`<text class="tl" x="${(X0+X1)/2}" y="26" style="font-size:22px">Umschlag 1</text><text class="tl" x="${(X1+X2)/2}" y="26" style="font-size:22px">Umschlag 2</text><text class="tl" x="${(X2+X3)/2}" y="26" style="font-size:22px">Umschlag 3</text><text class="tl" x="${XB+1.5*BS}" y="26">Ergebnis</text>`;
+for(let gi=0;gi<3;gi++){const yc=(Y(2*gi)+Y(2*gi+1))/2;
+ ed+=`<line x1="${X0}" y1="${Y(2.5)}" x2="${X1}" y2="${yc}" class="te"/>`;
+ lb+=`<text class="en" x="${(X0+X1)/2}" y="${(Y(2.5)+yc)/2-12}">Brief ${P3[2*gi][0]}</text>`;
+ nd+=`<circle cx="${X1}" cy="${yc}" r="13" class="tn2"/>`;
+ for(let k=0;k<2;k++){const i=2*gi+k;
+  ed+=`<line x1="${X1}" y1="${yc}" x2="${X2}" y2="${Y(i)}" class="te"/>`;
+  lb+=`<text class="en" x="${(X1+X2)/2}" y="${(yc+Y(i))/2-12}">Brief ${P3[i][1]}</text>`;
+  nd+=`<circle cx="${X2}" cy="${Y(i)}" r="13" class="tn2"/>`;
+  ed+=`<line x1="${X2}" y1="${Y(i)}" x2="${X3}" y2="${Y(i)}" class="te"/>`;
+  lb+=`<text class="en" x="${(X2+X3)/2}" y="${Y(i)-12}" style="fill:var(--mut)">Brief ${P3[i][2]}</text>`;
+  nd+=`<circle cx="${X3}" cy="${Y(i)}" r="13" class="tn2"/>`;}}
+P3.forEach((p,i)=>{p.forEach((v,j)=>{const x=XB+j*BS,y=Y(i)-22;
+ box+=`<rect x="${x}" y="${y}" width="${BW}" height="44" rx="9" fill="#eef0fb" stroke="#b9bfdc" stroke-width="3"/><text class="lb" x="${x+BW/2}" y="${y+32}" style="font-size:29px">${v}</text>`;
+ if(v==j+1)hit+=`<rect x="${x}" y="${y}" width="${BW}" height="44" rx="9" fill="var(--okb)" stroke="var(--ok)" stroke-width="4"/><text class="lb" x="${x+BW/2}" y="${y+32}" style="font-size:29px;fill:var(--ok)">${v}</text>`;});
+ const f=p.reduce((a,v,j)=>a+(v==j+1),0);
+ hit+=`<text class="lb s" x="${XB+3*BS+14}" y="${Y(i)+10}" style="text-anchor:start;fill:${f?'var(--ok)':'var(--mut)'}">${f?f+' Treffer':'kein Treffer'}</text>`;});
+const svg=`<svg viewBox="0 0 870 560" preserveAspectRatio="xMidYMid meet"><g class="rv" data-s="1">${ed}${lb}${nd}${box}</g><g class="rv" data-s="2">${hit}</g></svg>`;
+return `<div class="body wide compact"><div class="gp">${svg}</div><div class="pn">
+${C(1,'','Für Umschlag 1 gibt es 3 Briefe, für Umschlag 2 noch 2, für Umschlag 3 bleibt der letzte übrig: $3 * 2 * 1 = 6$ Pfade. Rechts steht, welcher Brief dann in Umschlag 1, 2 und 3 liegt.','Der ganze Baum')}
+${C(2,'','Grün heißt: Brief <i>k</i> steckt im Umschlag <i>k</i>.','Treffer')}
+${C(3,'fin','$4$ von $6$ Pfaden haben mindestens einen Treffer: $P = {4|6} = {2|3} ≈ 66{,}7$ %','Zählen')}
+</div></div>`})(),
+on(){}},
+/* ---------- Szene 2c: alle 24 Anordnungen ---------- */
+{t:'Und jetzt alle 24 mit 4 Briefen',e:'Abzählen',q:'Bei 4 Briefen hat der Baum 4 · 3 · 2 · 1 = 24 Pfade. Hier sind alle 24 Enden nebeneinander.',
+b:['Alle 24 Anordnungen','Treffer markieren','Die ohne Treffer','Die Rechnung'],
+h:(()=>{const P=[];(function perm(rest,cur){if(!rest.length){P.push(cur);return}rest.forEach((v,i)=>{const r=rest.slice();r.splice(i,1);perm(r,cur.concat(v))})})([1,2,3,4],[]);
+const cw=152,ch=124,x0=22,y0=46;
+let box='',hit='',dim='',frame='';
+P.forEach((p,n)=>{const cx=x0+(n%6)*cw,cy=y0+Math.floor(n/6)*ch;
+ const f=p.reduce((a,v,j)=>a+(v==j+1),0);
+ box+=`<rect x="${cx}" y="${cy}" width="${cw-14}" height="${ch-26}" rx="12" fill="#fff" stroke="#dfe2f3" stroke-width="3"/>`;
+ p.forEach((v,j)=>{const x=cx+10+j*30,y=cy+24;
+  box+=`<rect x="${x}" y="${y}" width="26" height="46" rx="7" fill="#eef0fb" stroke="#b9bfdc" stroke-width="2.5"/><text class="lb" x="${x+13}" y="${y+33}" style="font-size:28px">${v}</text>`;
+  if(v==j+1)hit+=`<rect x="${x}" y="${y}" width="26" height="46" rx="7" fill="var(--okb)" stroke="var(--ok)" stroke-width="3"/><text class="lb" x="${x+13}" y="${y+33}" style="font-size:28px;fill:var(--ok)">${v}</text>`;});
+ if(f)dim+=`<rect x="${cx-2}" y="${cy-2}" width="${cw-10}" height="${ch-22}" rx="13" fill="#eef0fb" opacity=".82"/>`;
+ else frame+=`<rect x="${cx}" y="${cy}" width="${cw-14}" height="${ch-26}" rx="12" fill="var(--nob)" stroke="var(--no)" stroke-width="4"/>`+
+   p.map((v,j)=>{const x=cx+10+j*30,y=cy+24;return `<rect x="${x}" y="${y}" width="26" height="46" rx="7" fill="#fff" stroke="var(--no)" stroke-width="2.5"/><text class="lb" x="${x+13}" y="${y+33}" style="font-size:28px">${v}</text>`}).join('');});
+const svg=`<svg viewBox="0 0 940 560" preserveAspectRatio="xMidYMid meet"><text class="tl" x="22" y="26" style="text-anchor:start">Jede Kachel: welcher Brief in Umschlag 1, 2, 3, 4 steckt</text><g class="rv" data-s="1">${box}</g><g class="rv" data-s="2">${hit}</g><g class="rv" data-s="3">${dim}${frame}</g></svg>`;
+return `<div class="body wide compact"><div class="gp">${svg}</div><div class="pn">
+${C(1,'','$4 * 3 * 2 * 1 = 24$ Möglichkeiten, die Briefe zu verteilen. Alle sind gleich wahrscheinlich.','24 Pfade')}
+${C(2,'','Grün: Brief <i>k</i> liegt im Umschlag <i>k</i>.','Treffer')}
+${C(3,'bad','Nur <b>9</b> Anordnungen haben <b>keinen einzigen</b> Treffer.','Gegenereignis')}
+${C(4,'fin','$P = 1 - {9|24} = {15|24} = 62{,}5$ %','Mindestens ein Treffer')}
+</div></div>`})(),
+on(){}},
 /* ---------- Szene 3: wie viele Briefe? ---------- */
 {t:'Und mit mehr Briefen?',e:'n Briefe',q:'Wie ändert sich die Wahrscheinlichkeit, wenn es mehr Briefe gibt?',
 b:['4 Briefe','10 Briefe','100 Briefe','1000 Briefe','Überraschung'],
