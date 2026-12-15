@@ -525,13 +525,15 @@ function stepsM2(t){
     '2':'In $(a-b)^2$ gehört das Minus zur Formel. $b$ ist die Zahl ohne Vorzeichen.',
     '3':'$b$ ist die Zahl, die in beiden Klammern vorkommt.'}[t.f];
   var plugOpts=shuffle(t.plug.map(function(p,i){return {v:String(i),html:m('='+p.e),why:p.why};}));
+  var pickOpts=shuffle(t.aOpts);
+  for(var pk=0;pk<20&&pickOpts[0]===t.a&&pickOpts[1]===t.b;pk++)pickOpts=shuffle(t.aOpts);
   return [
     {type:'mc',title:'Schritt 1 von 4: Formel auswählen',q:'Welche binomische Formel passt zu diesem Term?',opts:classifyOpts(false),ans:t.f,
      hint:function(n,ch){return n===1?'Schau dir die Klammern an: Wird eine Summe oder eine Differenz quadriert – oder stehen zwei verschiedene Klammern da?':classifyWhy(t.f,ch);},
      ok:'Richtig – das ist die '+f.name+'.',
      log:{k:'Formel',h:m(f.full)}},
     {type:'pick2',title:'Schritt 2 von 4: $a$ und $b$ erkennen',q:'Vergleiche den Term mit $'+f.pat+'$. Wähle für $a$ und für $b$ je einen Teil.',
-     opts:t.aOpts,ans:{a:t.a,b:t.b},
+     opts:pickOpts,ans:{a:t.a,b:t.b},
      hint:function(n,sel){
        if(n===1)return 'Vergleiche den Term mit $'+f.pat+'$: Was steht an der Stelle von $a$, was an der Stelle von $b$?';
        if(sel.a===t.b&&sel.b===t.a)return '$a$ steht in der Klammer vorn, $b$ danach.';
